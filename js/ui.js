@@ -1,0 +1,398 @@
+// Shared UI components, icons, navigation chrome, search engine, and banners
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+  <path d="M18 4L5 30h8l5-10V4z" fill="#B91C1C"/>
+  <path d="M18 4l13 26h-8l-5-10V4z" fill="#0B2239"/>
+  <path d="M12 22h12l-2 4H10l2-4z" fill="#0B2239"/>
+</svg>`;
+
+const I = {
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  rupee: '<path d="M7 5h10M7 9h10M7 5c6 0 6 8 0 8l7 6"/>',
+  brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.3.6 4 2.3 4 5.2"/>',
+  home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  building: '<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7 9h2M7 13h2M7 17h2"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  factory: '<path d="M3 21V11l6 4v-4l6 4V5h4v16zM7 18h2M12 18h2"/>',
+  welder: '<rect x="6" y="4" width="12" height="15" rx="4"/><rect x="9" y="8" width="6" height="4" rx="1"/><path d="M18 15l4-2M18 17l4 1M18 19l3 2"/>',
+  flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  wrench: '<path d="M15 4a5 5 0 0 0-4.6 6.9L3.5 17.8a2 2 0 0 0 2.8 2.8l6.9-6.9A5 5 0 0 0 20 9l-3 3-3-1-1-3z"/>',
+  crane: '<path d="M4 21V9M2 21h6M4 9l16-5M4 9h10M18 4.5V12"/><rect x="16" y="12" width="4" height="4"/>',
+  cycle: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  truck: '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  hat: '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M10 9V5h4v4"/>',
+  helmet: '<path d="M4 15h16M6 15a6 6 0 0 1 12 0M12 5v4"/><path d="M8 19c1.2 1.2 6.8 1.2 8 0"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  sliders: '<path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M11 16v4"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chevR: '<path d="M9 6l6 6-6 6"/>',
+  chevD: '<path d="M6 9l6 6 6-6"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  headset: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19v1a2 2 0 0 1-2 2h-4"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'
+};
+
+const ic = (n, s = 18) =>
+  `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ""}</svg>`;
+
+function av(u, s = 48) {
+  const initials = esc((u?.name || u?.company || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase());
+  if (u?.photo) {
+    return `<span class="av" style="--s:${s}px"><img src="${u.photo}" alt="${esc(u.name || "Profile photo")}"></span>`;
+  }
+  return `<span class="av" style="--s:${s}px">${initials}</span>`;
+}
+
+const badge = j => jobVerified(j)
+  ? `<span class="tag v">${ic("shield", 12)}Verified</span>`
+  : `<span class="tag u">Unverified</span>`;
+
+const sal = j => `₹${Number(j.min || 0).toLocaleString("en-IN")} – ₹${Number(j.max || 0).toLocaleString("en-IN")}/mo`;
+
+function relDate(dateStr) {
+  if (!dateStr) return "Recent";
+  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 864e5);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  if (diff < 7) return `${diff}d ago`;
+  if (diff < 30) return `${Math.floor(diff / 7)}w ago`;
+  return dateStr;
+}
+
+function toast(msg) {
+  const old = $(".toast");
+  if (old) old.remove();
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.setAttribute("role", "status");
+  t.textContent = msg;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function jobLogo(j) {
+  const photo = companyPhoto(j);
+  if (photo) return `<span class="lg"><img src="${photo}" alt="${esc(j.company)}"></span>`;
+  return `<span class="lg">${esc((j.company || "LD").slice(0, 2).toUpperCase())}</span>`;
+}
+
+function jobMeta(j) {
+  return `<ul class="meta">
+    <li>${ic("pin", 15)}${esc(j.city)}, ${esc(j.state)}</li>
+    <li>${ic("rupee", 15)}${sal(j)}</li>
+    <li>${ic("brief", 15)}${j.exp ? j.exp + "+ yrs" : "Fresher ok"}</li>
+    <li>${ic("clock", 15)}${esc(j.type)} · ${esc(j.hire)} hiring</li>
+  </ul>`;
+}
+
+function jobCard(j) {
+  const u = currentUser();
+  const sv = u && D.saved.some(s => s.u === u.id && s.j === j.id);
+  const applied = u && D.apps.some(a => a.u === u.id && a.j === j.id);
+  return `<article class="jc">
+    ${jobLogo(j)}
+    <div>
+      <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
+      <p class="co">${esc(j.company)} ${badge(j)} <span class="pill recent">${relDate(j.date)}</span></p>
+      ${jobMeta(j)}
+      <div class="job-pills">
+        ${j.shift ? `<span class="pill">${esc(j.shift)}</span>` : ""}
+        ${j.edu ? `<span class="pill">${esc(j.edu)}</span>` : ""}
+        ${j.joining ? `<span class="pill perk">${esc(j.joining)}</span>` : ""}
+      </div>
+    </div>
+    <div class="ac">
+      <button class="ib ${sv ? "sv" : ""}" data-a="save" data-v="${esc(j.id)}" aria-label="${sv ? "Unsave" : "Save"} job" title="${sv ? "Saved" : "Save job"}">${ic("bookmark", 20)}</button>
+      <a class="btn sm ${applied ? "alt" : ""}" href="job.html?id=${encodeURIComponent(j.id)}">${applied ? ic("check", 15) + "Applied" : "View & Apply"}</a>
+    </div>
+  </article>`;
+}
+
+function companiesList() {
+  const map = {};
+  liveJobs().forEach(j => {
+    const key = j.company.toLowerCase();
+    const c = map[key] || (map[key] = {
+      n: j.company,
+      sector: j.sector || "Steel & Manufacturing",
+      city: `${j.city}, ${j.state}`,
+      state: j.state,
+      cats: new Set(),
+      v: false,
+      c: 0,
+      photo: companyPhoto(j)
+    });
+    c.c++;
+    c.cats.add(jobCat(j));
+    c.v = c.v || jobVerified(j);
+    if (!c.photo) c.photo = companyPhoto(j);
+  });
+  return Object.values(map);
+}
+
+function filterJobs(f) {
+  const q = (f.q || "").trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+  const loc = (f.loc || "").trim().toLowerCase();
+  const now = Date.now();
+
+  const res = liveJobs().filter(j => {
+    if (tokens.length) {
+      const catName = CATS[jobCat(j)]?.n || "";
+      const hay = [
+        j.title, j.company, j.sector, j.skills, j.dept, j.edu, j.shift,
+        j.desc, j.city, j.state, j.address, catName, ...(j.benefits || [])
+      ].join(" ").toLowerCase();
+      if (!tokens.every(tk => hay.includes(tk))) return false;
+    }
+
+    if (loc) {
+      if (loc === "other") {
+        const known = STATES.slice(0, -1).map(s => s.toLowerCase());
+        if (known.includes(String(j.state || "").toLowerCase())) return false;
+      } else {
+        const locHay = `${j.city} ${j.state} ${j.address || ""}`.toLowerCase();
+        if (!locHay.includes(loc)) return false;
+      }
+    }
+
+    if (f.cat !== "" && f.cat != null && jobCat(j) !== Number(f.cat)) return false;
+    if (f.type && j.type !== f.type) return false;
+    if (f.hire && j.hire !== f.hire) return false;
+    if (f.edu && j.edu !== f.edu) return false;
+    if (f.shift && j.shift !== f.shift) return false;
+    if (f.benefit && !(j.benefits || []).includes(f.benefit)) return false;
+    if (f.vo && !jobVerified(j)) return false;
+
+    if (f.exp) {
+      const e = Number(j.exp || 0);
+      if (f.exp === "0" && e !== 0) return false;
+      if (f.exp === "1-2" && (e < 1 || e > 2)) return false;
+      if (f.exp === "3-5" && (e < 3 || e > 5)) return false;
+      if (f.exp === "5+" && e < 5) return false;
+    }
+
+    if (f.minSal && Number(j.max || 0) < Number(f.minSal)) return false;
+
+    if (f.posted) {
+      const days = Math.floor((now - new Date(j.date).getTime()) / 864e5);
+      if (days > Number(f.posted)) return false;
+    }
+
+    return true;
+  });
+
+  res.sort((a, b) => {
+    if (f.sort === "lo") return (a.min || 0) - (b.min || 0);
+    if (f.sort === "hi") return (b.max || 0) - (a.max || 0);
+    if (f.sort === "exp_lo") return (a.exp || 0) - (b.exp || 0);
+    return (b.date || "").localeCompare(a.date || "");
+  });
+
+  return res;
+}
+
+function innerBanner({ crumb, titleHtml, subtitle, bgImg, hasOverlap = false }) {
+  return `<section class="page-banner ${hasOverlap ? "has-overlap" : ""}">
+    <div class="page-banner-bg" style="background-image:url('${bgImg}')"></div>
+    <div class="bn-in">
+      <div class="crumbs"><a href="index.html">Home</a> &nbsp;&rsaquo;&nbsp; ${esc(crumb)}</div>
+      <div class="banner-title">
+        <h1>${titleHtml}</h1>
+        <p>${esc(subtitle)}</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function authSplitLeft() {
+  const jobsCount = liveJobs().length;
+  const coCount = companiesList().length;
+  return `<div class="auth-left">
+    <div>
+      <strong style="font-size:1.15rem;letter-spacing:-.01em">LD Steel Jobs</strong>
+      <div style="width:42px;height:3px;background:#EF4444;border-radius:99px;margin:.45rem 0 .9rem"></div>
+      <h1>Connect Talent with India's Steel Industry</h1>
+      <p style="color:#CBD5E1;margin:0 0 1.4rem">Explore opportunities, hire skilled professionals, and grow your career in the steel &amp; manufacturing sector.</p>
+      <div class="auth-stat">
+        <span class="auth-stat-ic">${ic("brief", 20)}</span>
+        <div><strong style="display:block;font-size:1.15rem">${jobsCount}+ Active Jobs</strong><span style="color:#CBD5E1;font-size:.88rem">Across ${TITLES.length} steel roles</span></div>
+      </div>
+      <div class="auth-stat">
+        <span class="auth-stat-ic">${ic("building", 20)}</span>
+        <div><strong style="display:block;font-size:1.15rem">${coCount}+ Hiring Companies</strong><span style="color:#CBD5E1;font-size:.88rem">Verified plants &amp; contractors</span></div>
+      </div>
+      <div class="auth-stat">
+        <span class="auth-stat-ic">${ic("users", 20)}</span>
+        <div><strong style="display:block;font-size:1.15rem">Pan-India Network</strong><span style="color:#CBD5E1;font-size:.88rem">Engineers, welders, fitters &amp; operators</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderChrome(active) {
+  const u = currentUser();
+  const on = p => active === p ? " on" : "";
+
+  const headerEl = $("#site-header");
+  if (headerEl) {
+    headerEl.innerHTML = `<div class="bar">
+      <a class="logo" href="index.html" aria-label="LD Steel Jobs home">
+        ${BRAND_MARK}<span>LD Steel Jobs</span>
+      </a>
+      <nav id="nav" aria-label="Main">
+        <div class="nav-links">
+          <a class="nl${on("home")}" href="index.html">Home</a>
+          <a class="nl${on("jobs")}" href="jobs.html">Find Jobs</a>
+          <div class="nav-item">
+            <a class="nl${on("categories")}" href="categories.html">Categories ${ic("chevD", 14)}</a>
+            <div class="nav-dd">
+              ${CATS.map((c, i) => `<a href="jobs.html?cat=${i}">${ic(c.i, 16)}<span>${esc(c.n)}</span></a>`).join("")}
+            </div>
+          </div>
+          <a class="nl${on("companies")}" href="companies.html">Companies</a>
+          <a class="nl${on("locations")}" href="locations.html">Locations</a>
+          <a class="nl${on("post")}" href="post-job.html">Post a Job</a>
+        </div>
+        <div class="nav-auth">
+          ${u ? `
+            <a class="pill-btn outline" href="dashboard.html">${ic("grid", 15)}Dashboard</a>
+            <a class="pill-btn outline" href="profile.html" style="padding:.28rem .85rem .28rem .35rem">${av(u, 28)}<span>Profile</span></a>
+            <button type="button" class="pill-btn solid" data-a="out">${ic("out", 15)}Logout</button>
+          ` : `
+            <a class="pill-btn outline" href="login.html">Login</a>
+            <a class="pill-btn solid" href="register.html">Register</a>
+          `}
+        </div>
+      </nav>
+      <a class="pill-btn solid" id="mlog" href="${u ? "dashboard.html" : "login.html"}" style="display:none;padding:.38rem .95rem;font-size:.86rem">${u ? "Account" : "Login"}</a>
+    </div>`;
+  }
+
+  const footerEl = $("#site-footer");
+  if (footerEl) {
+    footerEl.innerHTML = `<div class="wrap">
+      <div>
+        <b>LD Steel Jobs</b>
+        <p style="margin:.4rem 0 0">Dedicated job portal for the steel industry across India: engineers, welders, fitters, operators, supervisors, and plant labour.</p>
+      </div>
+      <div>
+        <b>For job seekers</b>
+        <a href="jobs.html">Find jobs</a>
+        <a href="categories.html">Categories</a>
+        <a href="locations.html">Locations</a>
+        <a href="profile.html">My profile</a>
+      </div>
+      <div>
+        <b>For employers</b>
+        <a href="post-job.html">Post a job</a>
+        <a href="companies.html">Companies</a>
+        <a href="register.html?type=employer">Employer register</a>
+        <a href="dashboard.html">Employer dashboard</a>
+      </div>
+      <div>
+        <b>LD Steel Jobs</b>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="help.html">Help &amp; Support</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+      </div>
+    </div>`;
+  }
+
+  const bnEl = $("#bn");
+  if (bnEl) {
+    const bnItems = [
+      ["home", "Home", "home", "index.html"],
+      ["jobs", "Jobs", "search", "jobs.html"],
+      ["categories", "Categories", "grid", "categories.html"],
+      ["post", "Post", "plus", "post-job.html"],
+      [u ? "dash" : "login", u ? "Account" : "Login", "user", u ? "dashboard.html" : "login.html"]
+    ];
+    bnEl.innerHTML = bnItems.map(x => `<a href="${x[3]}" class="${active === x[0] ? "on" : ""}">${ic(x[2], 20)}${x[1]}</a>`).join("");
+  }
+}
+
+function openModal(title, bodyHtml) {
+  closeModal();
+  const bd = document.createElement("div");
+  bd.className = "modal-backdrop";
+  bd.id = "ld-modal";
+  bd.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 style="margin:0">${title}</h2>
+      <button type="button" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div>${bodyHtml}</div>
+  </div>`;
+  bd.addEventListener("click", e => {
+    if (e.target === bd || e.target.closest(".modal-close")) closeModal();
+  });
+  document.body.append(bd);
+  return bd;
+}
+
+function closeModal() {
+  const m = $("#ld-modal");
+  if (m) m.remove();
+}
+
+function toggleSave(jobId) {
+  const u = currentUser();
+  if (!u) {
+    toast("Please login to save jobs");
+    setTimeout(() => { location.href = "login.html"; }, 700);
+    return false;
+  }
+  const idx = D.saved.findIndex(s => s.u === u.id && s.j === jobId);
+  if (idx < 0) D.saved.push({ u: u.id, j: jobId });
+  else D.saved.splice(idx, 1);
+  saveDB();
+  toast(idx < 0 ? "Job saved" : "Removed from saved");
+  document.dispatchEvent(new CustomEvent("ld:saved-changed", { detail: { jobId, saved: idx < 0 } }));
+  return true;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-a]");
+  if (!btn) return;
+  const act = btn.dataset.a;
+  if (act === "out") {
+    D.me = null;
+    saveDB();
+    location.href = "index.html";
+  } else if (act === "save") {
+    if (toggleSave(btn.dataset.v)) btn.classList.toggle("sv");
+  }
+});
+
+const SEEK_FIELDS = ["photo", "headline", "about", "skills", "edu", "exp", "sal", "ploc", "cv", "phone"];
+const BIZ_FIELDS = ["photo", "headline", "about", "company", "web", "city", "phone"];
+function profilePct(u) {
+  const fields = u.role === "seeker" ? SEEK_FIELDS : BIZ_FIELDS;
+  return Math.round(fields.filter(k => u[k]).length / fields.length * 100);
+}

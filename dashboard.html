@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="dash-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      const u = currentUser();
+      if (!u) {
+        location.href = "login.html?next=" + encodeURIComponent("dashboard.html");
+        return;
+      }
+      renderChrome("dash");
+
+      let tab = getQuery().get("tab") || "";
+      let jobFilter = "";
+
+      const tabsHtml = list => {
+        if (!list.includes(tab)) tab = list[0];
+        return `<div class="tabs">${list.map(t => `<button type="button" class="${t === tab ? "on" : ""}" data-tab="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+      };
+
+      function showAppDetailsModal(appId) {
+        const a = D.apps.find(x => x.id === appId);
+        if (!a) return;
+        const j = findJob(a.j) || { title: "Job", company: "" };
+        const cand = D.users.find(x => x.id === a.u) || {};
+        const d = a.details || {};
+        const photo = d.photo || cand.photo || "";
+
+        openModal(`Application: ${esc(d.name || cand.name || "Applicant")}`, `
+          <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem">
+            ${av({ name: d.name || cand.name, photo }, 68)}
+            <div>
+              <h3 style="margin:0">${esc(d.name || cand.name)}</h3>
+              <p class="mut" style="margin:.15rem 0">${esc(j.title)} at ${esc(j.company)} · Status: <strong>${esc(a.status)}</strong></p>
+              <span class="pill recent">Applied ${esc(d.submittedAt || (a.hist[0] && a.hist[0][1]) || "")}</span>
+            </div>
+          </div>
+          <div class="specs-grid">
+            <div class="spec-box"><small>Phone / WhatsApp</small><b>${esc(d.phone || cand.phone || "—")}</b></div>
+            <div class="spec-box"><small>Email</small><b>${esc(d.email || cand.email || "—")}</b></div>
+            <div class="spec-box"><small>Current Location</small><b>${esc(d.currentLoc || cand.ploc || "—")}</b></div>
+            <div class="spec-box"><small>Relocation</small><b>${esc(d.relocate || "—")}</b></div>
+            <div class="spec-box"><small>Total Experience</small><b>${d.exp != null ? d.exp + " years" : (cand.exp ? cand.exp + " years" : "0 years")}</b></div>
+            <div class="spec-box"><small>Last / Current Role</small><b>${esc(d.lastRole || cand.headline || "—")}</b></div>
+            <div class="spec-box"><small>Education</small><b>${esc(d.edu || cand.edu || "—")}</b></div>
+            <div class="spec-box"><small>Expected Salary</small><b>${d.expSal ? "₹" + Number(d.expSal).toLocaleString("en-IN") + "/mo" : "—"}</b></div>
+            <div class="spec-box"><small>Current Salary</small><b>${d.curSal ? "₹" + Number(d.curSal).toLocaleString("en-IN") + "/mo" : "—"}</b></div>
+            <div class="spec-box"><small>Can Join In</small><b>${esc(d.notice || "—")}</b></div>
+            <div class="spec-box"><small>Shift Comfort</small><b>${esc(d.shiftOk || "—")}</b></div>
+            <div class="spec-box"><small>Resume / CV</small><b>${d.cv || cand.cv ? esc(d.cv || cand.cv) : "Not uploaded"}</b></div>
+          </div>
+          ${(d.skills || cand.skills) ? `<p><strong>Skills:</strong> ${esc(d.skills || cand.skills)}</p>` : ""}
+          ${(d.docsReady || []).length ? `<p><strong>Documents Ready:</strong> ${d.docsReady.map(x => `<span class="pill perk">${esc(x)}</span>`).join(" ")}</p>` : ""}
+          ${d.note ? `<div class="panel" style="background:#F8FAFC"><strong>Cover Message / Work Summary:</strong><p style="margin:.3rem 0 0;white-space:pre-line">${esc(d.note)}</p></div>` : ""}
+          ${d.cvData ? `<p style="margin-top:.8rem"><a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
+        `);
+      }
+
+      function renderSeeker() {
+        const mine = D.apps.filter(a => a.u === u.id);
+        const sv = D.saved.filter(s => s.u === u.id);
+        let body = "";
+
+        if (tab === "Saved Jobs") {
+          body = `<div class="jobs">${sv.map(s => findJob(s.j)).filter(Boolean).map(jobCard).join("") || `<div class="panel">No saved jobs yet. <a href="jobs.html">Browse steel jobs</a></div>`}</div>`;
+        } else {
+          body = mine.map(a => {
+            const j = findJob(a.j) || { title: "Removed job", company: "", id: "" };
+            const d = a.details || {};
+            return `<div class="panel" style="margin-bottom:.75rem">
+              <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+                <div>
+                  <strong style="font-size:1.08rem">${j.id ? `<a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</strong>
+                  <span class="mut"> · ${esc(j.company)}</span>
+                  <div style="margin:.35rem 0">Status: <span class="tag b">${esc(a.status)}</span></div>
+                  <div class="mut" style="font-size:.86rem">${a.hist.map(h => `${esc(h[0])} (${esc(h[1])})`).join(" &rarr; ")}</div>
+                  ${d.expSal ? `<div class="mut" style="font-size:.86rem;margin-top:.25rem">Expected: ₹${Number(d.expSal).toLocaleString("en-IN")}/mo · Join: ${esc(d.notice || "Immediate")}</div>` : ""}
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                  <button type="button" class="btn sm alt" data-viewapp="${esc(a.id)}">View Application</button>
+                  ${["Applied", "Under Review"].includes(a.status) ? `<button type="button" class="btn sm alt" data-wd="${esc(a.id)}">Withdraw</button>` : ""}
+                </div>
+              </div>
+            </div>`;
+          }).join("") || `<div class="panel">No applications yet. <a href="jobs.html">Find jobs</a></div>`;
+        }
+
+        $("#dash-root").innerHTML = `
+          ${innerBanner({
+            crumb: "Dashboard",
+            titleHtml: `Hello, <span class="txt-red">${esc(u.name)}</span>`,
+            subtitle: u.headline || "Track your steel job applications, saved openings, and profile strength.",
+            bgImg: "images/banner-coils.jpg"
+          })}
+          <div class="wrap">
+            <div class="sec-head">
+              <div style="display:flex;gap:.9rem;align-items:center">
+                ${av(u, 54)}
+                <div>
+                  <h2 style="margin:0">My Applications &amp; Saved Jobs</h2>
+                  <span class="mut">Profile strength: ${profilePct(u)}%</span>
+                </div>
+              </div>
+              <a class="btn alt sm" href="profile.html">${ic("user", 15)} Edit Profile &amp; Photo</a>
+            </div>
+            <div class="kp">
+              <div><b>${mine.length}</b>Applied</div>
+              <div><b>${mine.filter(a => ["Shortlisted", "Interview", "Offered"].includes(a.status)).length}</b>In progress</div>
+              <div><b>${mine.filter(a => a.status === "Hired").length}</b>Hired</div>
+              <div><b>${sv.length}</b>Saved</div>
+            </div>
+            ${tabsHtml(["Applied Jobs", "Saved Jobs"])}
+            ${body}
+          </div>`;
+      }
+
+      function renderEmployer() {
+        const myJobs = D.jobs.filter(j => j.owner === u.id);
+        const allApps = D.apps.filter(a => myJobs.some(j => j.id === a.j));
+        const vs = u.vs || "Unverified";
+        let body = "";
+
+        if (tab === "Applicants") {
+          const filteredApps = jobFilter ? allApps.filter(a => a.j === jobFilter) : allApps;
+          body = `
+            <div class="panel" style="margin-bottom:.85rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+              <label style="margin:0">Filter by Job:</label>
+              <select id="app-job-flt" style="max-width:320px">
+                <option value="">All Posted Jobs (${allApps.length})</option>
+                ${myJobs.map(j => `<option value="${esc(j.id)}" ${jobFilter === j.id ? "selected" : ""}>${esc(j.title)} (${allApps.filter(a => a.j === j.id).length})</option>`).join("")}
+              </select>
+            </div>
+            ${filteredApps.map(a => {
+              const j = findJob(a.j) || { title: "Job" };
+              const c = D.users.find(x => x.id === a.u) || {};
+              const d = a.details || {};
+              const photo = d.photo || c.photo || "";
+              return `<div class="panel" style="margin-bottom:.75rem">
+                <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+                  <div style="display:flex;gap:.85rem;align-items:flex-start">
+                    ${av({ name: d.name || c.name, photo }, 54)}
+                    <div>
+                      <strong style="font-size:1.06rem">${esc(d.name || c.name)}</strong>
+                      <span class="mut"> applied for <strong>${esc(j.title)}</strong></span>
+                      <div class="mut" style="font-size:.88rem;margin:.2rem 0">
+                        ${esc(d.phone || c.phone || "")} · ${esc(d.email || c.email || "")} · ${esc(d.currentLoc || c.ploc || "")}
+                      </div>
+                      <div class="job-pills">
+                        <span class="pill">${d.exp != null ? d.exp + " yrs exp" : (c.exp ? c.exp + " yrs" : "Fresher")}</span>
+                        ${(d.edu || c.edu) ? `<span class="pill">${esc(d.edu || c.edu)}</span>` : ""}
+                        ${d.expSal ? `<span class="pill">Expected ₹${Number(d.expSal).toLocaleString("en-IN")}/mo</span>` : ""}
+                        ${d.notice ? `<span class="pill perk">Join: ${esc(d.notice)}</span>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div style="min-width:200px">
+                    <label style="margin-top:0">Application Status</label>
+                    <select data-st="${esc(a.id)}">
+                      ${ST.map(s => `<option ${s === a.status ? "selected" : ""}>${s}</option>`).join("")}
+                    </select>
+                    <button type="button" class="btn sm alt" style="width:100%;margin-top:.45rem" data-viewapp="${esc(a.id)}">View Full Application</button>
+                  </div>
+                </div>
+              </div>`;
+            }).join("") || `<div class="panel">No applicants yet.</div>`}`;
+        } else if (tab === "My Jobs") {
+          body = myJobs.map(j => {
+            const count = D.apps.filter(a => a.j === j.id).length;
+            return `<div class="panel" style="margin-bottom:.75rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+              <div>
+                <strong><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></strong> · ${esc(j.city)}, ${esc(j.state)}
+                <div class="mut" style="font-size:.88rem">${sal(j)} · ${esc(j.shift || "Day Shift")} · ${count} applicant${count === 1 ? "" : "s"} · <strong>${j.open ? "Open" : "Closed"}</strong></div>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <a class="btn sm alt" href="post-job.html?edit=${encodeURIComponent(j.id)}">Edit</a>
+                <button type="button" class="btn sm alt" data-closejob="${esc(j.id)}">${j.open ? "Close Vacancy" : "Reopen"}</button>
+              </div>
+            </div>`;
+          }).join("") || `<div class="panel">No jobs posted yet. <a href="post-job.html">Post your first job</a></div>`;
+        } else {
+          body = `
+            <div class="kp">
+              <div><b>${myJobs.length}</b>Jobs posted</div>
+              <div><b>${allApps.length}</b>Applications</div>
+              <div><b>${allApps.filter(a => a.status === "Shortlisted").length}</b>Shortlisted</div>
+              <div><b>${allApps.filter(a => a.status === "Hired").length}</b>Hired</div>
+            </div>
+            <div class="panel">
+              <div style="display:flex;gap:.9rem;align-items:center;margin-bottom:.6rem">
+                ${av(u, 52)}
+                <div>
+                  <strong>${esc(u.company)}</strong>
+                  <span class="tag ${vs === "Verified" ? "v" : "u"}">${vs}</span>
+                  <div class="mut" style="font-size:.88rem">${esc(u.city || "Add city in profile")}</div>
+                </div>
+              </div>
+              <p class="mut">The Verified badge is issued after admin reviews your company registration / GST / business document.</p>
+              ${vs === "Unverified" || vs === "Rejected" ? `
+                <label>Business Document (GST / Udyam / Incorporation PDF or Image)</label>
+                <input type="file" id="vdoc" accept=".pdf,.jpg,.jpeg,.png">
+                <button type="button" class="btn sm" id="vsub-btn" style="margin-top:.65rem">Submit for Verification</button>
+              ` : vs === "Pending" ? `<p class="ok-msg">Verification document submitted (${esc(u.vdoc || "document")}). Waiting for admin review.</p>` : ""}
+            </div>`;
+        }
+
+        $("#dash-root").innerHTML = `
+          ${innerBanner({
+            crumb: "Employer Dashboard",
+            titleHtml: `${esc(u.company)}`,
+            subtitle: `Manage posted steel jobs, verify your company, and review candidate applications.`,
+            bgImg: "images/banner-post-job.jpg"
+          })}
+          <div class="wrap">
+            <div class="sec-head">
+              <div style="display:flex;gap:.9rem;align-items:center">
+                ${av(u, 52)}
+                <div><h2 style="margin:0">Employer Workspace</h2><span class="mut">${esc(u.name)}</span></div>
+              </div>
+              <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+                <a class="btn alt sm" href="profile.html">Edit Profile &amp; Logo</a>
+                <a class="btn sm" href="post-job.html">${ic("plus", 15)} Post a Job</a>
+              </div>
+            </div>
+            ${tabsHtml(["Overview", "My Jobs", "Applicants"])}
+            ${body}
+          </div>`;
+      }
+
+      function renderAdmin() {
+        const us = D.users;
+        const cos = us.filter(x => x.company);
+        let body = "";
+
+        if (tab === "Companies") {
+          body = `<div class="card scroll"><table>
+            <tr><th>Company</th><th>Status / Document</th><th>Actions</th></tr>
+            ${cos.map(c => `<tr>
+              <td><div style="display:flex;gap:.6rem;align-items:center">${av(c, 36)}<div><strong>${esc(c.company)}</strong><br><span class="mut">${esc(c.email)}</span></div></div></td>
+              <td>${esc(c.vs || "Unverified")}<br><span class="mut">${esc(c.vdoc || "")}</span></td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn sm" data-vset="${esc(c.id)}|Verified">Verify</button>
+                <button type="button" class="btn sm alt" data-vset="${esc(c.id)}|Rejected">Reject</button>
+                <button type="button" class="btn sm bad" data-vset="${esc(c.id)}|Suspended">Suspend</button>
+              </td>
+            </tr>`).join("") || `<tr><td colspan="3">No companies registered yet</td></tr>`}
+          </table></div>`;
+        } else if (tab === "Jobs") {
+          body = `<div class="card scroll"><table>
+            <tr><th>Job</th><th>Company</th><th>Status</th><th>Action</th></tr>
+            ${D.jobs.map(j => `<tr>
+              <td><a href="job.html?id=${encodeURIComponent(j.id)}"><strong>${esc(j.title)}</strong></a></td>
+              <td>${esc(j.company)}</td>
+              <td>${j.open ? "Active" : "Closed"}</td>
+              <td><button type="button" class="btn sm bad" data-deljob="${esc(j.id)}">Remove</button></td>
+            </tr>`).join("")}
+          </table></div>`;
+        } else if (tab === "Inquiries") {
+          body = `<div class="card scroll"><table>
+            <tr><th>From</th><th>Subject</th><th>Message</th><th>Date</th></tr>
+            ${(D.inquiries || []).map(q => `<tr>
+              <td><strong>${esc(q.name)}</strong><br><span class="mut">${esc(q.email)} · ${esc(q.phone || "")}</span></td>
+              <td>${esc(q.subject)}</td>
+              <td>${esc(q.message)}</td>
+              <td>${esc(q.date)}</td>
+            </tr>`).join("") || `<tr><td colspan="4">No contact inquiries yet</td></tr>`}
+          </table></div>`;
+        } else {
+          body = `<div class="kp">
+            <div><b>${us.length}</b>Users</div>
+            <div><b>${us.filter(x => x.role === "seeker").length}</b>Job seekers</div>
+            <div><b>${cos.length}</b>Companies</div>
+            <div><b>${cos.filter(c => c.vs === "Verified").length}</b>Verified</div>
+            <div><b>${cos.filter(c => c.vs === "Pending").length}</b>Pending</div>
+            <div><b>${liveJobs().length}</b>Active jobs</div>
+            <div><b>${D.apps.length}</b>Applications</div>
+          </div>`;
+        }
+
+        $("#dash-root").innerHTML = `
+          ${innerBanner({
+            crumb: "Admin Panel",
+            titleHtml: `Platform <span class="txt-red">Administration</span>`,
+            subtitle: "Verify companies, moderate job listings, and review support inquiries.",
+            bgImg: "images/banner-coils.jpg"
+          })}
+          <div class="wrap">
+            ${tabsHtml(["Overview", "Companies", "Jobs", "Inquiries"])}
+            ${body}
+          </div>`;
+      }
+
+      function render() {
+        if (u.role === "admin") renderAdmin();
+        else if (u.role === "seeker") renderSeeker();
+        else renderEmployer();
+      }
+
+      render();
+
+      document.addEventListener("click", e => {
+        const t = e.target.closest("[data-tab]");
+        if (t) { tab = t.dataset.tab; render(); }
+
+        const va = e.target.closest("[data-viewapp]");
+        if (va) showAppDetailsModal(va.dataset.viewapp);
+
+        const wd = e.target.closest("[data-wd]");
+        if (wd) {
+          const a = D.apps.find(x => x.id === wd.dataset.wd);
+          if (a) { a.status = "Withdrawn"; a.hist.push(["Withdrawn", today()]); saveDB(); toast("Application withdrawn"); render(); }
+        }
+
+        const cj = e.target.closest("[data-closejob]");
+        if (cj) {
+          const j = findJob(cj.dataset.closejob);
+          if (j) { j.open = !j.open; saveDB(); toast(j.open ? "Vacancy reopened" : "Vacancy closed"); render(); }
+        }
+
+        if (e.target.closest("#vsub-btn")) {
+          const f = $("#vdoc").files[0];
+          if (!f) { toast("Choose a business document first"); return; }
+          u.vs = "Pending";
+          u.vdoc = f.name;
+          saveDB();
+          toast("Document submitted for verification");
+          render();
+        }
+
+        const vs = e.target.closest("[data-vset]");
+        if (vs) {
+          const [id, st] = vs.dataset.vset.split("|");
+          const comp = D.users.find(x => x.id === id);
+          if (comp) { comp.vs = st; saveDB(); toast("Company marked " + st); render(); }
+        }
+
+        const dj = e.target.closest("[data-deljob]");
+        if (dj) {
+          D.jobs = D.jobs.filter(j => j.id !== dj.dataset.deljob);
+          saveDB();
+          toast("Job removed");
+          render();
+        }
+      });
+
+      document.addEventListener("change", e => {
+        if (e.target.id === "app-job-flt") { jobFilter = e.target.value; render(); }
+        if (e.target.dataset.st) {
+          const a = D.apps.find(x => x.id === e.target.dataset.st);
+          if (a) {
+            a.status = e.target.value;
+            a.hist.push([e.target.value, today()]);
+            saveDB();
+            toast("Applicant status updated to " + e.target.value);
+          }
+        }
+      });
+
+      document.addEventListener("ld:saved-changed", render);
+    })();
+  </script>
+</body>
+</html>

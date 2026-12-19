@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hiring Companies – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="co-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("companies");
+
+      $("#co-root").innerHTML = `
+        ${innerBanner({
+          crumb: "Companies",
+          titleHtml: `Hiring <span class="txt-red">Companies</span>`,
+          subtitle: "Explore verified steel plants, rolling mills, fabrication shops, and industrial contractors hiring right now.",
+          bgImg: "images/banner-coils.jpg",
+          hasOverlap: true
+        })}
+
+        <div class="overlap-search">
+          <form class="float-sb cols-4" id="co-search-form">
+            <div class="sb-fld">
+              <span id="ic-s"></span>
+              <input id="co-q" placeholder="Search company name...">
+            </div>
+            <div class="sb-fld">
+              <span id="ic-p"></span>
+              <select id="co-loc">
+                <option value="">All Locations</option>
+                ${STATES.filter(s => s !== "Other").map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="sb-fld">
+              <span id="ic-g"></span>
+              <select id="co-cat">
+                <option value="">All Categories</option>
+                ${CATS.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join("")}
+              </select>
+            </div>
+            <button type="submit" class="btn">Search Companies</button>
+          </form>
+        </div>
+
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="co-count"><span class="txt-crimson">0</span> Companies Hiring</h2>
+            <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+              <label class="chk-item" style="margin:0"><input type="checkbox" id="co-vo"> Verified only</label>
+              <label style="margin:0;color:var(--mut);font-weight:500">Sort by:</label>
+              <select id="co-sort" style="width:auto;min-width:150px">
+                <option value="active">Most Active</option>
+                <option value="az">Name A – Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="co-grid" id="co-grid"></div>
+        </div>`;
+
+      $("#ic-s").innerHTML = ic("search", 18);
+      $("#ic-p").innerHTML = ic("pin", 18);
+      $("#ic-g").innerHTML = ic("grid", 18);
+
+      function render() {
+        const q = $("#co-q").value.trim().toLowerCase();
+        const loc = $("#co-loc").value.toLowerCase();
+        const cat = $("#co-cat").value;
+        const vo = $("#co-vo").checked;
+        const sort = $("#co-sort").value;
+
+        let list = companiesList().filter(c =>
+          (!q || (c.n + " " + c.sector + " " + c.city).toLowerCase().includes(q)) &&
+          (!loc || c.state.toLowerCase() === loc) &&
+          (cat === "" || c.cats.has(Number(cat))) &&
+          (!vo || c.v)
+        );
+
+        list.sort((a, b) => sort === "az" ? a.n.localeCompare(b.n) : b.c - a.c);
+        $("#co-count").innerHTML = `<span class="txt-crimson">${list.length}</span> Companies Hiring`;
+
+        $("#co-grid").innerHTML = list.map(c => `
+          <div class="co-card">
+            <div class="co-top">
+              <span class="co-logo">${c.photo ? `<img src="${c.photo}" alt="${esc(c.n)}">` : esc(c.n.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span>
+              <div style="min-width:0">
+                <b>${esc(c.n)}</b>
+                <small>${esc(c.sector)}</small>
+                ${c.v ? `<span class="tag v" style="margin-top:.25rem">${ic("shield", 11)}Verified</span>` : `<span class="tag u" style="margin-top:.25rem">Unverified</span>`}
+              </div>
+            </div>
+            <div class="co-bot">
+              <span class="co-jobs-num">${ic("brief", 14)} ${c.c} Job${c.c === 1 ? "" : "s"}</span>
+              <span class="co-loc-txt" title="${esc(c.city)}">${ic("pin", 13)} ${esc(c.city.split(",")[0])}</span>
+              <a class="btn sm alt" href="jobs.html?q=${encodeURIComponent(c.n)}" style="min-height:30px;padding:.2rem .75rem;font-size:.8rem">View Jobs</a>
+            </div>
+          </div>`).join("") || `<div class="panel" style="grid-column:1/-1">No matching companies found.</div>`;
+      }
+
+      render();
+      $("#co-search-form").addEventListener("submit", e => { e.preventDefault(); render(); });
+      ["#co-q", "#co-loc", "#co-cat", "#co-vo", "#co-sort"].forEach(s => {
+        $(s).addEventListener("input", render);
+        $(s).addEventListener("change", render);
+      });
+    })();
+  </script>
+</body>
+</html>

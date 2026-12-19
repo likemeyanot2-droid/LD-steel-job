@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="auth-split" id="reg-root"></main>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("register");
+
+      const qs = getQuery();
+      const next = qs.get("next");
+      const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
+      let mode = qs.get("type") === "employer" ? "employer" : "seeker";
+      let regPhoto = "";
+
+      $("#reg-root").innerHTML = `
+        ${authSplitLeft()}
+        <div class="auth-right">
+          <div class="auth-card" style="max-width:490px">
+            <div class="seg-toggle">
+              <a href="login.html${nextQ}">Login</a>
+              <a class="on" href="register.html${nextQ}">Register</a>
+            </div>
+
+            <div style="text-align:center;margin-bottom:1rem">
+              <h2 style="font-size:1.7rem;margin-bottom:.2rem">Create Your Account</h2>
+              <p class="mut" style="margin:0;font-size:.9rem">Join India's dedicated steel industry job portal</p>
+            </div>
+
+            <div class="choice" style="margin-bottom:1rem">
+              <button type="button" id="choose-seeker">
+                <span class="tic" style="width:38px;height:38px">${ic("search", 18)}</span>
+                <span><strong style="display:block;font-size:.95rem">Find a Job</strong><small class="mut">Job Seeker</small></span>
+              </button>
+              <button type="button" id="choose-emp">
+                <span class="tic" style="width:38px;height:38px">${ic("building", 18)}</span>
+                <span><strong style="display:block;font-size:.95rem">Hire Workers</strong><small class="mut">Employer / HR</small></span>
+              </button>
+            </div>
+
+            <div id="rf"></div>
+          </div>
+        </div>`;
+
+      function renderForm() {
+        $("#choose-seeker").classList.toggle("active", mode === "seeker");
+        $("#choose-emp").classList.toggle("active", mode === "employer");
+
+        const roleOpts = mode === "seeker"
+          ? `<option value="seeker">Job Seeker</option>`
+          : `<option value="employer">Employer / Steel Company</option>
+             <option value="hr">HR Manager</option>
+             <option value="agency">Recruitment Agency</option>
+             <option value="contractor">Contractor</option>
+             <option value="supplier">Labour Supplier</option>`;
+
+        $("#rf").innerHTML = `
+          <form id="reg-form">
+            <div class="photo-upload-row" style="padding:.65rem .85rem">
+              <span id="reg-av">${av({ name: "User", photo: regPhoto }, 52)}</span>
+              <div>
+                <strong style="display:block;font-size:.9rem">${mode === "seeker" ? "Profile Photo (Optional)" : "Company Logo / Photo (Optional)"}</strong>
+                <label class="btn sm alt" style="margin-top:.3rem;cursor:pointer;min-height:32px;padding:.2rem .75rem;font-size:.82rem">
+                  ${ic("camera", 14)} Choose Photo
+                  <input type="file" id="reg-photo-in" accept="image/*" style="display:none">
+                </label>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Register as</label>
+                <select name="role">${roleOpts}</select>
+              </div>
+              <div>
+                <label>Full Name *</label>
+                <input name="name" required placeholder="Your full name">
+              </div>
+            </div>
+
+            ${mode === "seeker" ? "" : `<label>Company / Business Name *</label><input name="company" required placeholder="e.g. Jindal Fab Works">`}
+
+            <div class="row">
+              <div>
+                <label>Email *</label>
+                <input name="email" type="email" required placeholder="you@example.com">
+              </div>
+              <div>
+                <label>Phone / WhatsApp *</label>
+                <input name="phone" inputmode="tel" pattern="[0-9+ ]{10,14}" required placeholder="10-digit mobile">
+              </div>
+            </div>
+
+            <label>Password (min 8 characters) *</label>
+            <input name="pw" type="password" minlength="8" required placeholder="Create password">
+
+            <p class="err" id="fe"></p>
+            <button type="submit" class="btn" style="width:100%;margin-top:.4rem">Create Account</button>
+            <p style="text-align:center;font-size:.9rem;margin:.85rem 0 0">
+              Already have an account? <a href="login.html${nextQ}" style="font-weight:700;text-decoration:none">Login Now</a>
+            </p>
+          </form>`;
+
+        $("#reg-photo-in").addEventListener("change", async e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            regPhoto = await compressPhoto(f, 240, 0.82);
+            $("#reg-av").innerHTML = av({ name: "User", photo: regPhoto }, 52);
+          } catch (err) {
+            $("#fe").textContent = err.message;
+          }
+        });
+
+        $("#reg-form").addEventListener("submit", async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const em = String(fd.get("email") || "").trim().toLowerCase();
+          const err = $("#fe");
+          err.textContent = "";
+
+          if (D.users.some(u => u.email === em)) {
+            err.textContent = "This email is already registered. Please login.";
+            return;
+          }
+
+          const company = String(fd.get("company") || "").trim();
+          const user = {
+            id: uid(),
+            role: fd.get("role"),
+            name: String(fd.get("name") || "").trim(),
+            email: em,
+            phone: String(fd.get("phone") || "").trim(),
+            company,
+            vs: company ? "Unverified" : "",
+            photo: regPhoto,
+            pw: await sha256(em + fd.get("pw"))
+          };
+          D.users.push(user);
+          D.me = user.id;
+          saveDB();
+          toast("Account created!");
+          location.href = next || "profile.html";
+        });
+      }
+
+      renderForm();
+      $("#choose-seeker").addEventListener("click", () => { mode = "seeker"; renderForm(); });
+      $("#choose-emp").addEventListener("click", () => { mode = "employer"; renderForm(); });
+    })();
+  </script>
+</body>
+</html>

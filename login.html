@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="auth-split" id="auth-root"></main>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("login");
+
+      const next = getQuery().get("next");
+      const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
+
+      $("#auth-root").innerHTML = `
+        ${authSplitLeft()}
+        <div class="auth-right">
+          <div class="auth-card">
+            <div class="seg-toggle">
+              <a class="on" href="login.html${nextQ}">Login</a>
+              <a href="register.html${nextQ}">Register</a>
+            </div>
+
+            <div style="text-align:center;margin-bottom:1.1rem">
+              <h2 style="font-size:1.75rem;margin-bottom:.2rem">Welcome Back</h2>
+              <p class="mut" style="margin:0;font-size:.92rem">Login to your LD Steel Jobs account</p>
+            </div>
+
+            <form id="login-form">
+              <label for="em">Email or Mobile Number</label>
+              <div class="inp-ic">
+                <span class="left-ic">${ic("mail", 17)}</span>
+                <input id="em" name="email" type="text" autocomplete="username" required placeholder="Email or 10-digit mobile">
+              </div>
+
+              <label for="pw">Password</label>
+              <div class="inp-ic">
+                <span class="left-ic">${ic("lock", 17)}</span>
+                <input id="pw" name="pw" type="password" autocomplete="current-password" required placeholder="Enter your password">
+                <button type="button" class="right-btn" id="toggle-pw" aria-label="Show password">${ic("eye", 17)}</button>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin:.8rem 0 1rem;font-size:.88rem">
+                <label class="chk-item" style="margin:0"><input type="checkbox" checked> Remember me</label>
+                <a href="#" id="forgot-link" style="font-weight:600;text-decoration:none">Forgot Password?</a>
+              </div>
+
+              <p class="err" id="fe" role="alert"></p>
+              <button type="submit" class="btn" style="width:100%">Login</button>
+            </form>
+
+            <p class="mut" style="text-align:center;font-size:.82rem;margin:1rem 0 .2rem">
+              Admin demo: <strong>admin@ldsteeljobs.in</strong> / <strong>Admin@123</strong>
+            </p>
+            <p style="text-align:center;font-size:.9rem;margin:.85rem 0 0">
+              Don't have an account? <a href="register.html${nextQ}" style="font-weight:700;text-decoration:none">Register Now</a>
+            </p>
+          </div>
+        </div>`;
+
+      $("#toggle-pw").addEventListener("click", () => {
+        const inp = $("#pw");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      $("#forgot-link").addEventListener("click", e => {
+        e.preventDefault();
+        toast("Please contact support@ldsteeljobs.in or create a new account for demo.");
+      });
+
+      function lockLeft(em) {
+        const now = Date.now();
+        D.rl = D.rl || {};
+        for (const k in D.rl) D.rl[k] = D.rl[k].filter(t => now - t < WIN);
+        const check = (k, m) => {
+          const a = D.rl[k] || [];
+          return a.length >= m ? a[0] + WIN - now : 0;
+        };
+        return Math.max(check(em, 5), check("*", 10));
+      }
+
+      $("#login-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const idVal = String(fd.get("email") || "").trim().toLowerCase();
+        const pw = String(fd.get("pw") || "");
+        const err = $("#fe");
+        err.textContent = "";
+
+        const left = lockLeft(idVal);
+        if (left > 0) {
+          err.textContent = `Too many attempts. Try again in ${Math.ceil(left / 6e4)} minute(s).`;
+          return;
+        }
+
+        const u = D.users.find(x => x.email === idVal || (x.phone && x.phone.replace(/\s+/g, "") === idVal.replace(/\s+/g, "")));
+        await new Promise(r => setTimeout(r, 350));
+        if (!u || u.pw !== await sha256(u.email + pw)) {
+          for (const key of [idVal, "*"]) (D.rl[key] = D.rl[key] || []).push(Date.now());
+          saveDB();
+          err.textContent = `Wrong credentials. ${Math.max(0, 5 - D.rl[idVal].length)} tries left.`;
+          return;
+        }
+
+        if (u.vs === "Suspended") {
+          err.textContent = "This account is suspended.";
+          return;
+        }
+
+        delete D.rl[idVal];
+        D.me = u.id;
+        saveDB();
+        location.href = next || "dashboard.html";
+      });
+    })();
+  </script>
+</body>
+</html>

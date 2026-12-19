@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Find Steel Industry Jobs – LD Steel Jobs</title>
+  <meta name="description" content="Search recent steel industry jobs by trade, skill, location, salary, shift, education, experience, and company verification.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="hero-full" style="padding:2.6rem 1.25rem 4.2rem">
+      <div class="eyebrow">Find Jobs</div>
+      <h1>Explore <span class="txt-red">Steel Industry</span> Jobs</h1>
+      <p class="hero-sub">Find verified job openings from top steel and manufacturing companies across India.</p>
+
+      <form class="float-sb" id="top-search">
+        <div class="sb-fld">
+          <span id="ic-brief"></span>
+          <input id="top-q" placeholder="Job Title, Skill or Keyword" aria-label="Job Title, Skill or Keyword" list="title-list">
+        </div>
+        <div class="sb-fld">
+          <span id="ic-pin"></span>
+          <input id="top-loc" placeholder="Location (City or State)" aria-label="Location (City or State)" list="loc-list">
+        </div>
+        <button class="btn" type="submit" id="top-search-btn">Search Jobs</button>
+      </form>
+      <datalist id="title-list"></datalist>
+      <datalist id="loc-list"></datalist>
+
+      <div class="pop-row" id="pop-tags"></div>
+    </section>
+
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="accent-bar" id="page-title">Recent Steel Jobs</h2>
+          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Showing recent openings by default. Use the filters to narrow by salary, shift, qualification, or facilities.</p>
+        </div>
+        <a class="btn sm" href="post-job.html" id="post-btn">Post a Job</a>
+      </div>
+
+      <div class="cols">
+        <details class="panel" id="flt">
+          <summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:.45rem;color:var(--navy)" id="flt-sum">Search &amp; Filters</summary>
+          <form id="filter-form" style="margin-top:.65rem">
+            <label for="fq">Keyword (Title, Skill, Company, Plant)</label>
+            <input id="fq" name="q" placeholder="e.g. MIG Welder, ITI, Furnace" list="title-list">
+
+            <label for="floc">City or State</label>
+            <input id="floc" name="loc" placeholder="e.g. Ludhiana, Raipur, Odisha" list="loc-list">
+
+            <label for="fcat">Category</label>
+            <select id="fcat" name="cat"></select>
+
+            <label for="ftype">Employment Type</label>
+            <select id="ftype" name="type"></select>
+
+            <label for="fhire">Hiring Type</label>
+            <select id="fhire" name="hire">
+              <option value="">All</option>
+              <option value="Direct">Direct</option>
+              <option value="Contract">Contract</option>
+            </select>
+
+            <label for="fexp">Experience Level</label>
+            <select id="fexp" name="exp">
+              <option value="">Any experience</option>
+              <option value="0">Fresher (0 years)</option>
+              <option value="1-2">1 – 2 years</option>
+              <option value="3-5">3 – 5 years</option>
+              <option value="5+">5+ years</option>
+            </select>
+
+            <label for="fsal">Minimum Salary (₹/month)</label>
+            <select id="fsal" name="minSal">
+              <option value="">Any salary</option>
+              <option value="12000">₹12,000+ / month</option>
+              <option value="15000">₹15,000+ / month</option>
+              <option value="20000">₹20,000+ / month</option>
+              <option value="30000">₹30,000+ / month</option>
+              <option value="40000">₹40,000+ / month</option>
+            </select>
+
+            <label for="fedu">Education / Qualification</label>
+            <select id="fedu" name="edu"></select>
+
+            <label for="fshift">Shift Timing</label>
+            <select id="fshift" name="shift"></select>
+
+            <label for="fben">Facilities / Benefits</label>
+            <select id="fben" name="benefit"></select>
+
+            <label for="fpost">Posted Date</label>
+            <select id="fpost" name="posted">
+              <option value="">Any time</option>
+              <option value="1">Last 24 hours</option>
+              <option value="3">Last 3 days</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+
+            <label class="chk-item" style="margin-top:.85rem">
+              <input type="checkbox" id="fvo" name="vo"> Verified companies only
+            </label>
+
+            <label for="fsort">Sort By</label>
+            <select id="fsort" name="sort">
+              <option value="latest">Recent Jobs First</option>
+              <option value="hi">Salary: High to Low</option>
+              <option value="lo">Salary: Low to High</option>
+              <option value="exp_lo">Experience: Low to High</option>
+            </select>
+
+            <button type="button" class="btn alt sm" id="clear-btn" style="width:100%;margin-top:.9rem">Clear All Filters</button>
+          </form>
+        </details>
+
+        <div>
+          <div class="card" style="padding:.9rem 1.1rem;margin-bottom:.95rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
+              <strong id="cnt" style="color:var(--navy)">Loading jobs...</strong>
+              <div class="chips" id="quick-roles"></div>
+            </div>
+            <div class="chips" id="active-chips" style="margin-top:.6rem"></div>
+          </div>
+
+          <div class="jobs" id="res"></div>
+          <div class="row" id="pg" style="margin-top:1rem;justify-content:flex-start"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("jobs");
+
+      $("#ic-brief").innerHTML = ic("brief", 20);
+      $("#ic-pin").innerHTML = ic("pin", 20);
+      $("#top-search-btn").innerHTML = ic("search", 18) + " Search Jobs";
+      $("#post-btn").innerHTML = ic("plus", 16) + " Post a Job";
+      $("#flt-sum").innerHTML = ic("sliders", 17) + " Search &amp; Filters";
+      if (innerWidth > 980) $("#flt").open = true;
+
+      $("#title-list").innerHTML = TITLES.map(t => `<option value="${esc(t[0])}">`).join("");
+      $("#loc-list").innerHTML = [...CITIES, ...STATES.filter(s => s !== "Other")].map(l => `<option value="${esc(l)}">`).join("");
+      $("#fcat").innerHTML = `<option value="">All Categories</option>` + CATS.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join("");
+      $("#ftype").innerHTML = `<option value="">All Types</option>` + TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      $("#fedu").innerHTML = `<option value="">Any Qualification</option>` + EDUS.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join("");
+      $("#fshift").innerHTML = `<option value="">Any Shift</option>` + SHIFTS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      $("#fben").innerHTML = `<option value="">Any Facility</option>` + BENEFITS.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+      $("#pop-tags").innerHTML = `<span>Popular Searches:</span>` + POP.map(p =>
+        `<button type="button" class="pop-chip" data-quick="${esc(p)}">${esc(p)}</button>`
+      ).join("");
+
+      const qs = getQuery();
+      const state = {
+        q: qs.get("q") || "",
+        loc: qs.get("loc") || "",
+        cat: qs.get("cat") || "",
+        type: qs.get("type") || "",
+        hire: qs.get("hire") || "",
+        exp: qs.get("exp") || "",
+        minSal: qs.get("minSal") || "",
+        edu: qs.get("edu") || "",
+        shift: qs.get("shift") || "",
+        benefit: qs.get("benefit") || "",
+        posted: qs.get("posted") || "",
+        vo: qs.get("vo") === "1",
+        sort: qs.get("sort") || "latest",
+        page: Number(qs.get("page") || 1)
+      };
+
+      const syncInputsFromState = () => {
+        $("#fq").value = state.q;
+        $("#top-q").value = state.q;
+        $("#floc").value = state.loc;
+        $("#top-loc").value = state.loc;
+        $("#fcat").value = state.cat;
+        $("#ftype").value = state.type;
+        $("#fhire").value = state.hire;
+        $("#fexp").value = state.exp;
+        $("#fsal").value = state.minSal;
+        $("#fedu").value = state.edu;
+        $("#fshift").value = state.shift;
+        $("#fben").value = state.benefit;
+        $("#fpost").value = state.posted;
+        $("#fvo").checked = state.vo;
+        $("#fsort").value = state.sort;
+      };
+
+      const syncStateFromInputs = () => {
+        state.q = $("#fq").value.trim();
+        state.loc = $("#floc").value.trim();
+        $("#top-q").value = state.q;
+        $("#top-loc").value = state.loc;
+        state.cat = $("#fcat").value;
+        state.type = $("#ftype").value;
+        state.hire = $("#fhire").value;
+        state.exp = $("#fexp").value;
+        state.minSal = $("#fsal").value;
+        state.edu = $("#fedu").value;
+        state.shift = $("#fshift").value;
+        state.benefit = $("#fben").value;
+        state.posted = $("#fpost").value;
+        state.vo = $("#fvo").checked;
+        state.sort = $("#fsort").value;
+      };
+
+      function syncUrl() {
+        const p = new URLSearchParams();
+        Object.entries(state).forEach(([k, v]) => {
+          if (k === "page" && v <= 1) return;
+          if (k === "sort" && v === "latest") return;
+          if (v === true) p.set(k, "1");
+          else if (v) p.set(k, v);
+        });
+        history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p.toString() : ""));
+      }
+
+      function renderActiveChips() {
+        const labels = [];
+        if (state.q) labels.push(["q", `Search: "${state.q}"`]);
+        if (state.loc) labels.push(["loc", `Location: ${state.loc}`]);
+        if (state.cat !== "") labels.push(["cat", `Category: ${CATS[Number(state.cat)]?.n || ""}`]);
+        if (state.type) labels.push(["type", `Type: ${state.type}`]);
+        if (state.hire) labels.push(["hire", `Hiring: ${state.hire}`]);
+        if (state.exp) labels.push(["exp", `Exp: ${state.exp === "0" ? "Fresher" : state.exp + " yrs"}`]);
+        if (state.minSal) labels.push(["minSal", `Salary: ₹${Number(state.minSal).toLocaleString("en-IN")}+`]);
+        if (state.edu) labels.push(["edu", `Education: ${state.edu}`]);
+        if (state.shift) labels.push(["shift", `Shift: ${state.shift}`]);
+        if (state.benefit) labels.push(["benefit", `Facility: ${state.benefit}`]);
+        if (state.posted) labels.push(["posted", `Posted: Last ${state.posted}d`]);
+        if (state.vo) labels.push(["vo", "Verified Only"]);
+
+        $("#page-title").textContent = labels.length ? "Filtered Steel Jobs" : "Recent Steel Jobs";
+        $("#active-chips").innerHTML = labels.map(([k, txt]) =>
+          `<button type="button" class="chip active" data-rm="${k}">${esc(txt)} ${ic("x", 13)}</button>`
+        ).join("");
+
+        $("#quick-roles").innerHTML = POP.slice(0, 4).map(r =>
+          `<button type="button" class="chip ${state.q.toLowerCase() === r.toLowerCase() ? "active" : ""}" data-quick="${esc(r)}">${esc(r)}</button>`
+        ).join("");
+      }
+
+      function renderResults() {
+        const list = filterJobs(state);
+        const per = 6;
+        const pages = Math.max(1, Math.ceil(list.length / per));
+        state.page = Math.min(Math.max(1, state.page), pages);
+
+        $("#cnt").textContent = `${list.length} job${list.length === 1 ? "" : "s"} found`;
+        const slice = list.slice((state.page - 1) * per, state.page * per);
+        $("#res").innerHTML = slice.map(jobCard).join("") || `<div class="panel">No matching jobs found. Try clearing one or more filters.</div>`;
+
+        $("#pg").innerHTML = pages > 1
+          ? Array.from({ length: pages }, (_, i) =>
+              `<button type="button" class="btn sm ${i + 1 === state.page ? "" : "alt"}" style="flex:none;min-width:42px" data-pg="${i + 1}">${i + 1}</button>`
+            ).join("")
+          : "";
+
+        renderActiveChips();
+        syncUrl();
+      }
+
+      syncInputsFromState();
+      renderResults();
+
+      $("#top-search").addEventListener("submit", e => {
+        e.preventDefault();
+        state.q = $("#top-q").value.trim();
+        state.loc = $("#top-loc").value.trim();
+        state.page = 1;
+        syncInputsFromState();
+        renderResults();
+      });
+
+      $("#filter-form").addEventListener("input", () => {
+        syncStateFromInputs();
+        state.page = 1;
+        renderResults();
+      });
+
+      $("#filter-form").addEventListener("change", () => {
+        syncStateFromInputs();
+        state.page = 1;
+        renderResults();
+      });
+
+      $("#clear-btn").addEventListener("click", () => {
+        Object.assign(state, { q: "", loc: "", cat: "", type: "", hire: "", exp: "", minSal: "", edu: "", shift: "", benefit: "", posted: "", vo: false, sort: "latest", page: 1 });
+        syncInputsFromState();
+        renderResults();
+      });
+
+      document.addEventListener("click", e => {
+        const rm = e.target.closest("[data-rm]");
+        if (rm) {
+          const k = rm.dataset.rm;
+          state[k] = k === "vo" ? false : "";
+          state.page = 1;
+          syncInputsFromState();
+          renderResults();
+        }
+        const qk = e.target.closest("[data-quick]");
+        if (qk) {
+          state.q = state.q.toLowerCase() === qk.dataset.quick.toLowerCase() ? "" : qk.dataset.quick;
+          state.page = 1;
+          syncInputsFromState();
+          renderResults();
+        }
+        const pg = e.target.closest("[data-pg]");
+        if (pg) {
+          state.page = Number(pg.dataset.pg);
+          renderResults();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.addEventListener("ld:saved-changed", renderResults);
+    })();
+  </script>
+</body>
+</html>

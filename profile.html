@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My Profile – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="prof-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      const u = currentUser();
+      if (!u) {
+        location.href = "login.html?next=" + encodeURIComponent("profile.html");
+        return;
+      }
+      renderChrome("profile");
+
+      const isSeeker = u.role === "seeker";
+
+      function render() {
+        const pct = profilePct(u);
+        const inp = (label, name, type = "text", ph = "") =>
+          `<label>${label}</label><input name="${name}" type="${type}" value="${esc(u[name] || "")}" placeholder="${esc(ph)}">`;
+
+        $("#prof-root").innerHTML = `
+          ${innerBanner({
+            crumb: "My Profile",
+            titleHtml: `My <span class="txt-red">Profile</span>`,
+            subtitle: isSeeker ? "Upload your profile photo, add trade skills, and upload your resume once." : "Manage your company logo, profile details, and contact info.",
+            bgImg: "images/banner-coils.jpg"
+          })}
+
+          <div class="wrap">
+            <div class="li">
+              <form class="card" id="prof-form">
+                <div class="photo-upload-row">
+                  <span id="prof-av-box">${av(u, 88)}</span>
+                  <div style="flex:1;min-width:200px">
+                    <h2 style="margin:0">${esc(u.name)}</h2>
+                    <p class="mut" style="margin:.15rem 0 .6rem">${esc(u.headline || (isSeeker ? "Add a headline, e.g. MIG Welder with 5 years" : "Add a company tagline or logo"))}</p>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                      <label class="btn sm" style="margin:0;cursor:pointer">
+                        ${ic("camera", 15)} ${u.photo ? "Change Photo" : "Upload Profile Photo"}
+                        <input type="file" id="photo-input" accept="image/*" style="display:none">
+                      </label>
+                      ${u.photo ? `<button type="button" class="btn sm alt" id="remove-photo-btn">Remove Photo</button>` : ""}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div>${inp("Full Name *", "name", "text", "Your full name")}</div>
+                  <div>${inp("Phone / WhatsApp *", "phone", "tel", "10-digit mobile number")}</div>
+                </div>
+
+                ${inp("Headline", "headline", "text", isSeeker ? "e.g. 6G MIG Welder · 5 years experience" : "e.g. Integrated Steel Rolling Mill")}
+
+                <label>About ${isSeeker ? "Your Work Experience" : "Your Company"}</label>
+                <textarea name="about" rows="3" placeholder="${isSeeker ? "Machines operated, steel plants worked in, safety trainings..." : "About your plant, products, and hiring culture..."}">${esc(u.about || "")}</textarea>
+
+                ${isSeeker ? `
+                  <label>Skills &amp; Trade Certificates (comma separated)</label>
+                  <input name="skills" value="${esc(u.skills || "")}" placeholder="e.g. MIG welding, 6G pipe, reading drawings, EOT crane">
+
+                  <div class="row">
+                    <div>
+                      <label>Education / Qualification</label>
+                      <select name="edu">
+                        <option value="">Select qualification</option>
+                        ${EDUS.map(e => `<option value="${esc(e)}" ${u.edu === e ? "selected" : ""}>${esc(e)}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div>${inp("Experience (Years)", "exp", "number", "0")}</div>
+                  </div>
+
+                  <div class="row">
+                    <div>${inp("Expected Salary (₹/month)", "sal", "number", "e.g. 22000")}</div>
+                    <div>${inp("Current / Preferred Location", "ploc", "text", "e.g. Ludhiana, Punjab")}</div>
+                  </div>
+
+                  <label>Resume (PDF or DOCX, max 2 MB)</label>
+                  <input type="file" id="cv-input" accept=".pdf,.docx,.doc">
+                  <p class="mut" style="font-size:.86rem;margin:.3rem 0">${u.cv ? "Uploaded resume: <strong>" + esc(u.cv) + "</strong>" : "No resume uploaded yet"}</p>
+                ` : `
+                  <div class="row">
+                    <div>${inp("Company / Business Name *", "company", "text", "Company name")}</div>
+                    <div>${inp("City &amp; State", "city", "text", "e.g. Raipur, Chhattisgarh")}</div>
+                  </div>
+                  ${inp("Website", "web", "text", "https://www.example.com")}
+                `}
+
+                <p class="err" id="fe"></p>
+                <button type="submit" class="btn" style="margin-top:.5rem">Save Profile</button>
+              </form>
+
+              <aside style="display:flex;flex-direction:column;gap:1rem">
+                <div class="card">
+                  <h3>Profile Strength</h3>
+                  <b style="font-size:1.9rem;color:var(--red)">${pct}%</b>
+                  <div class="pbar"><i style="width:${pct}%"></i></div>
+                  <p class="mut" style="font-size:.9rem">${isSeeker
+                    ? "Profiles with a photo, skills, and resume receive more employer calls. All saved details auto-fill when you apply."
+                    : "A complete company profile and logo builds trust with steel industry applicants."}</p>
+                  <div style="display:flex;flex-direction:column;gap:.55rem">
+                    <a class="btn" href="${isSeeker ? "jobs.html" : "post-job.html"}">${isSeeker ? "Find Steel Jobs" : "Post a Job"}</a>
+                    <a class="btn alt" href="dashboard.html">Go to Dashboard</a>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>`;
+
+        $("#photo-input").addEventListener("change", async e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            u.photo = await compressPhoto(f, 240, 0.82);
+            saveDB();
+            toast("Profile photo updated");
+            renderChrome("profile");
+            render();
+          } catch (err) {
+            $("#fe").textContent = err.message;
+          }
+        });
+
+        const rmBtn = $("#remove-photo-btn");
+        if (rmBtn) {
+          rmBtn.addEventListener("click", () => {
+            u.photo = "";
+            saveDB();
+            toast("Profile photo removed");
+            renderChrome("profile");
+            render();
+          });
+        }
+
+        $("#prof-form").addEventListener("submit", async e => {
+          e.preventDefault();
+          const errEl = $("#fe");
+          errEl.textContent = "";
+          const fd = new FormData(e.target);
+
+          const cvInput = $("#cv-input");
+          if (cvInput && cvInput.files[0]) {
+            try {
+              const res = await readResumeSmall(cvInput.files[0]);
+              if (res) { u.cv = res.name; u.cvData = res.data; }
+            } catch (err) {
+              errEl.textContent = err.message;
+              return;
+            }
+          }
+
+          for (const [k, v] of fd.entries()) u[k] = String(v).trim();
+          saveDB();
+          toast("Profile saved");
+          renderChrome("profile");
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

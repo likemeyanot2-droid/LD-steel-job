@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>About Us – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="about-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("about");
+      $("#about-root").innerHTML = `
+        ${innerBanner({
+          crumb: "About Us",
+          titleHtml: `About <span class="txt-red">LD Steel Jobs</span>`,
+          subtitle: "India's specialized hiring platform dedicated exclusively to the steel and manufacturing industry.",
+          bgImg: "images/banner-coils.jpg"
+        })}
+        <div class="wrap narrow">
+          <div class="card">
+            <h2 class="accent-bar" style="border-left:4px solid var(--red);padding-left:.75rem">Connecting Talent with Steel Plants Across India</h2>
+            <p>LD Steel Jobs connects skilled welders, fitters, engineers, furnace and CNC operators, supervisors, contractors, and steel companies across India.</p>
+            <div class="band-img" style="margin:1.2rem 0">
+              <img src="images/steel-hiring.jpg" alt="Steel fabrication team and plant supervisor in India">
+            </div>
+            <h3>What makes us different</h3>
+            <ul style="padding-left:1.2rem;line-height:1.75">
+              <li><strong>Steel-only focus:</strong> Rolling mills, induction &amp; arc furnaces, fabrication shops, CNC workshops, scrap yards, and steel logistics.</li>
+              <li><strong>Complete transparency:</strong> Salary range, shift timing, required qualifications, accommodation/PF facilities, and required documents shown upfront.</li>
+              <li><strong>One profile, complete applications:</strong> Upload your profile photo and resume once, then apply with all needed details to as many jobs as you want.</li>
+              <li><strong>Verified employers:</strong> Businesses submit registration documents for admin review before receiving the Verified badge.</li>
+            </ul>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem">
+              <a class="btn" href="jobs.html">Browse Recent Jobs</a>
+              <a class="btn alt" href="post-job.html">Post a Job</a>
+            </div>
+          </div>
+        </div>`;
+    })();
+  </script>
+</body>
+</html>

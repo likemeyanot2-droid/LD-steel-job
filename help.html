@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Help &amp; Support – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="help-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("help");
+      $("#help-root").innerHTML = `
+        ${innerBanner({
+          crumb: "Help & Support",
+          titleHtml: `Help &amp; <span class="txt-red">Support</span>`,
+          subtitle: "Quick answers for steel industry job seekers and hiring employers.",
+          bgImg: "images/banner-coils.jpg"
+        })}
+        <div class="wrap narrow">
+          <div class="card" style="margin-bottom:1rem">
+            <h2>For Job Seekers</h2>
+            <details open style="margin:.7rem 0">
+              <summary style="cursor:pointer;font-weight:700">How do I upload my profile photo and resume?</summary>
+              <p class="mut">Go to <a href="profile.html">My Profile</a> after signing in. Click <strong>Upload Profile Photo</strong> to choose a photo (JPG/PNG/WebP), and select your PDF/DOCX resume at the bottom of the form.</p>
+            </details>
+            <details style="margin:.7rem 0">
+              <summary style="cursor:pointer;font-weight:700">How do I search jobs by trade, salary, or shift?</summary>
+              <p class="mut">Open <a href="jobs.html">Find Jobs</a>. Recent jobs appear automatically. Use the left search &amp; filter panel to filter by keyword, city/state, category, salary, experience, education, shift timing, benefits, or verified companies.</p>
+            </details>
+            <details style="margin:.7rem 0">
+              <summary style="cursor:pointer;font-weight:700">What details are sent when I apply for a job?</summary>
+              <p class="mut">When you click <strong>Apply Now</strong> on any job, a complete application form opens pre-filled from your profile. It collects your photo, contact number, location, relocation readiness, experience, qualification, skills, expected salary, joining time, shift comfort, resume, document checklist, and cover note.</p>
+            </details>
+          </div>
+
+          <div class="card">
+            <h2>For Employers &amp; Contractors</h2>
+            <details open style="margin:.7rem 0">
+              <summary style="cursor:pointer;font-weight:700">How do I post a job with full shift and benefit details?</summary>
+              <p class="mut">Register under <em>Hire Workers</em> on <a href="register.html?type=employer">Register</a>, then open <a href="post-job.html">Post a Job</a>. Fill in job role, department, required experience &amp; qualification, salary range, shift timing, facilities, required documents, plant address, and HR contact.</p>
+            </details>
+            <details style="margin:.7rem 0">
+              <summary style="cursor:pointer;font-weight:700">How do we get the Verified badge?</summary>
+              <p class="mut">In your <a href="dashboard.html">Employer Dashboard</a>, upload a business document (GST, Udyam, or registration certificate) under Overview. Once reviewed by admin, your company and all your job listings receive the Verified badge.</p>
+            </details>
+          </div>
+        </div>`;
+    })();
+  </script>
+</body>
+</html>

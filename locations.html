@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Jobs by Location – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="loc-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("locations");
+
+      const jobs = liveJobs();
+      const cos = companiesList();
+
+      const INDIA_MAP = `<svg viewBox="0 0 220 230" width="170" height="175" aria-hidden="true" style="display:block;margin:.4rem auto">
+        <path d="M98 16l22 10 12 22 28 16 14 26 26 8-6 22-24 14-14 26-24 38-18 20-16-24-22-36-20-26 6-30-16-20 18-24 14-24z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2"/>
+        <circle cx="96" cy="54" r="5" fill="#B91C1C"/><circle cx="145" cy="98" r="5" fill="#B91C1C"/>
+        <circle cx="152" cy="116" r="5" fill="#B91C1C"/><circle cx="128" cy="126" r="5" fill="#B91C1C"/>
+        <circle cx="76" cy="136" r="5" fill="#B91C1C"/><circle cx="130" cy="158" r="5" fill="#B91C1C"/>
+      </svg>`;
+
+      $("#loc-root").innerHTML = `
+        ${innerBanner({
+          crumb: "Locations",
+          titleHtml: `Jobs by <span class="txt-red">Location</span>`,
+          subtitle: "Find steel industry jobs in major industrial cities and steel hubs across India.",
+          bgImg: "images/banner-plant-night.jpg",
+          hasOverlap: true
+        })}
+
+        <div class="overlap-search">
+          <form class="float-sb" id="loc-search-form">
+            <div class="sb-fld">
+              <span id="ic-s"></span>
+              <input id="loc-q" placeholder="Search city, state or industrial area...">
+            </div>
+            <div class="sb-fld">
+              <span id="ic-p"></span>
+              <select id="loc-state">
+                <option value="">All States</option>
+                ${STATES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+              </select>
+            </div>
+            <button type="submit" class="btn">Search Locations</button>
+          </form>
+        </div>
+
+        <div class="wrap">
+          <div class="loc-layout">
+            <div>
+              <div class="sec-head">
+                <h2><span class="txt-crimson">${ic("pin", 22)}</span> Top Hiring Locations</h2>
+                <a class="head-link" href="jobs.html">View All Jobs &rarr;</a>
+              </div>
+              <div class="loc-grid" id="loc-cards"></div>
+            </div>
+
+            <aside style="display:flex;flex-direction:column;gap:1.1rem">
+              <div class="card" style="text-align:center">
+                <h3 style="margin-bottom:.2rem">Explore Jobs Across India</h3>
+                <div style="width:36px;height:3px;background:var(--red);margin:.3rem auto .6rem;border-radius:99px"></div>
+                ${INDIA_MAP}
+                <p class="mut" style="font-size:.86rem;margin:.2rem 0 0">From integrated steel plants to rolling mills &amp; fabrication hubs.</p>
+              </div>
+
+              <div class="state-panel">
+                <div class="state-panel-head">${ic("layers", 18)} Browse by State</div>
+                <div id="state-rows"></div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="stats-card cols-3" style="margin-top:2rem">
+            <div>${ic("building", 30)}<div><b>${LOC_HUBS.length}+</b><span>Hiring Locations</span></div></div>
+            <div>${ic("factory", 30)}<div><b>${jobs.length}</b><span>Active Job Openings</span></div></div>
+            <div>${ic("users", 30)}<div><b>${cos.length}</b><span>Hiring Companies</span></div></div>
+          </div>
+        </div>`;
+
+      $("#ic-s").innerHTML = ic("search", 18);
+      $("#ic-p").innerHTML = ic("pin", 18);
+
+      function render() {
+        const q = $("#loc-q").value.trim().toLowerCase();
+        const st = $("#loc-state").value.toLowerCase();
+
+        // Include any city with open jobs plus key steel hubs
+        const hubMap = new Map(LOC_HUBS.map(h => [h.city.toLowerCase(), { ...h }]));
+        jobs.forEach(j => {
+          const key = (j.city || "").toLowerCase();
+          if (key && !hubMap.has(key)) {
+            hubMap.set(key, { city: j.city, state: j.state, img: "images/plant-campus.jpg" });
+          }
+        });
+
+        const hubs = [...hubMap.values()].filter(h =>
+          (!q || (h.city + " " + h.state).toLowerCase().includes(q)) &&
+          (!st || h.state.toLowerCase() === st)
+        );
+
+        $("#loc-cards").innerHTML = hubs.map(h => {
+          const count = jobs.filter(j => j.city.toLowerCase() === h.city.toLowerCase()).length;
+          return `<a class="loc-card" href="jobs.html?loc=${encodeURIComponent(h.city)}">
+            <img src="${h.img}" alt="${esc(h.city)} steel plant hub">
+            <div class="loc-card-body">
+              <b>${esc(h.city)}</b>
+              <small>${esc(h.state)}</small>
+              <div class="loc-card-foot">
+                <span>${ic("brief", 13)} ${count} Job${count === 1 ? "" : "s"}</span>
+                <span class="loc-arr">${ic("chevR", 13)}</span>
+              </div>
+            </div>
+          </a>`;
+        }).join("") || `<div class="panel" style="grid-column:1/-1">No matching locations found.</div>`;
+
+        $("#state-rows").innerHTML = STATES.map(s => {
+          const count = s === "Other"
+            ? jobs.filter(j => !STATES.slice(0, -1).includes(j.state)).length
+            : jobs.filter(j => j.state === s).length;
+          return `<a class="state-row" href="jobs.html?loc=${encodeURIComponent(s)}">
+            <span>${esc(s)} <span class="mut" style="font-weight:500">(${count})</span></span>
+            <span>${ic("chevR", 15)}</span>
+          </a>`;
+        }).join("");
+      }
+
+      render();
+      $("#loc-search-form").addEventListener("submit", e => { e.preventDefault(); render(); });
+      $("#loc-q").addEventListener("input", render);
+      $("#loc-state").addEventListener("change", render);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Terms &amp; Conditions – LD Steel Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="terms-root"></main>
+  <footer id="site-footer"></footer>
+  <div class="bn" id="bn"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async function () {
+      await initDB();
+      renderChrome("terms");
+      $("#terms-root").innerHTML = `
+        ${innerBanner({
+          crumb: "Terms & Conditions",
+          titleHtml: `Terms &amp; <span class="txt-red">Conditions</span>`,
+          subtitle: "Platform guidelines for steel industry job seekers and employers.",
+          bgImg: "images/banner-coils.jpg"
+        })}
+        <div class="wrap narrow">
+          <div class="card">
+            <p class="mut" style="margin-top:0">Last updated: December 2026</p>
+            <h3>1. Platform use</h3>
+            <p>LD Steel Jobs is intended exclusively for steel industry recruitment and job search. Spam, misleading job postings, or non-steel advertisements may be removed without notice.</p>
+            <h3>2. Honest job listings &amp; applications</h3>
+            <p>Employers must accurately represent salary ranges, shift timings, working conditions, and required documents. Job seekers must provide truthful experience, qualifications, and contact details.</p>
+            <h3>3. No recruitment fee policy</h3>
+            <p>Job seekers should never pay unauthorized registration or placement fees. Report suspicious employers via the <a href="contact.html">Contact Us</a> page.</p>
+          </div>
+        </div>`;
+    })();
+  </script>
+</body>
+</html>
