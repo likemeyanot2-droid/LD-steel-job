@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>My Profile – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,6 +15,7 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
@@ -26,28 +28,39 @@
       renderChrome("profile");
 
       const isSeeker = u.role === "seeker";
+      if (!Array.isArray(u.interests)) u.interests = [];
+
+      applySEO({
+        title: (isSeeker ? "Candidate Profile & Interests" : "Employer Company Profile") + " – LD Steel Jobs",
+        description: "Manage profile photo, full address, interested areas (add/delete), work tenure, and resume.",
+        pagePath: "profile.html"
+      });
 
       function render() {
         const pct = profilePct(u);
-        const inp = (label, name, type = "text", ph = "") =>
-          `<label>${label}</label><input name="${name}" type="${type}" value="${esc(u[name] || "")}" placeholder="${esc(ph)}">`;
+        const inp = (label, name, type = "text", ph = "", listId = "") =>
+          `<label>${label}</label><input name="${name}" type="${type}" value="${esc(u[name] || "")}" placeholder="${esc(ph)}"${listId ? ` list="${listId}"` : ""}>`;
 
         $("#prof-root").innerHTML = `
           ${innerBanner({
             crumb: "My Profile",
-            titleHtml: `My <span class="txt-red">Profile</span>`,
-            subtitle: isSeeker ? "Upload your profile photo, add trade skills, and upload your resume once." : "Manage your company logo, profile details, and contact info.",
+            titleHtml: isSeeker ? `Candidate <span class="txt-red">Profile</span>` : `Employer <span class="txt-red">Profile</span>`,
+            subtitle: isSeeker ? "Manage your photo, full address, interested areas (up to 2, delete anytime), work tenure & resume." : "Manage your company logo, plant location, and hiring contact details.",
             bgImg: "images/banner-coils.jpg"
           })}
 
           <div class="wrap">
             <div class="li">
               <form class="card" id="prof-form">
+                <div style="margin-bottom:.75rem">
+                  <span class="role-tag ${isSeeker ? "seeker" : ""}">${isSeeker ? "Candidate Account" : "Employer Account (" + esc(u.role) + ")"}</span>
+                </div>
+
                 <div class="photo-upload-row">
                   <span id="prof-av-box">${av(u, 88)}</span>
                   <div style="flex:1;min-width:200px">
                     <h2 style="margin:0">${esc(u.name)}</h2>
-                    <p class="mut" style="margin:.15rem 0 .6rem">${esc(u.headline || (isSeeker ? "Add a headline, e.g. MIG Welder with 5 years" : "Add a company tagline or logo"))}</p>
+                    <p class="mut" style="margin:.15rem 0 .6rem">${esc(u.headline || (isSeeker ? "Add a headline, e.g. MIG Welder · 4 years" : "Add a company tagline or logo"))}</p>
                     <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                       <label class="btn sm" style="margin:0;cursor:pointer">
                         ${ic("camera", 15)} ${u.photo ? "Change Photo" : "Upload Profile Photo"}
@@ -60,47 +73,75 @@
 
                 <div class="row">
                   <div>${inp("Full Name *", "name", "text", "Your full name")}</div>
-                  <div>${inp("Phone / WhatsApp *", "phone", "tel", "10-digit mobile number")}</div>
+                  <div>${inp("Contact Number / WhatsApp *", "phone", "tel", "10-digit mobile number")}</div>
                 </div>
 
-                ${inp("Headline", "headline", "text", isSeeker ? "e.g. 6G MIG Welder · 5 years experience" : "e.g. Integrated Steel Rolling Mill")}
+                <div class="row">
+                  <div>${inp("Email ID *", "email", "email", "you@example.com")}</div>
+                  <div>${inp("Headline / Current Role", "headline", "text", isSeeker ? "e.g. 6G MIG Welder · 5 years" : "e.g. Induction Rolling Mill")}</div>
+                </div>
 
-                <label>About ${isSeeker ? "Your Work Experience" : "Your Company"}</label>
-                <textarea name="about" rows="3" placeholder="${isSeeker ? "Machines operated, steel plants worked in, safety trainings..." : "About your plant, products, and hiring culture..."}">${esc(u.about || "")}</textarea>
+                ${isSeeker ? `
+                  <label>Full Address *</label>
+                  <input name="address" value="${esc(u.address || u.ploc || "")}" placeholder="House/Street, Area, City">
+
+                  <div class="panel" style="margin-top:.85rem;background:#F8FAFC">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+                      <strong style="font-size:.92rem">My Interested Areas (${u.interests.length}/2 max)</strong>
+                      <span class="mut" style="font-size:.8rem">Click &times; to delete any area, or select up to 2 below</span>
+                    </div>
+                    <div class="chips" style="margin:.55rem 0" id="selected-interests">
+                      ${u.interests.length ? u.interests.map(idx => `<button type="button" class="chip active" data-delint="${idx}">${esc(CATS[idx]?.n.replace(" Jobs", "") || "Area")} ${ic("x", 13)}</button>`).join("") : `<span class="mut" style="font-size:.85rem">No interested areas selected. Pick 1–2 below if you want tailored Smart Matches.</span>`}
+                    </div>
+                    <div class="chips" id="all-interests">
+                      ${CATS.map((c, idx) => `<button type="button" class="chip ${u.interests.includes(idx) ? "active" : ""}" data-togint="${idx}" style="font-size:.8rem;padding:.24rem .7rem">${u.interests.includes(idx) ? "✓ " : "+ "}${esc(c.n.replace(" Jobs", ""))}</button>`).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+
+                <label>About ${isSeeker ? "Your Plant Experience" : "Your Steel Plant / Company"}</label>
+                <textarea name="about" rows="3" placeholder="${isSeeker ? "Machines operated, plants worked in, safety trainings..." : "About your plant, products, and hiring culture..."}">${esc(u.about || "")}</textarea>
 
                 ${isSeeker ? `
                   <label>Skills &amp; Trade Certificates (comma separated)</label>
-                  <input name="skills" value="${esc(u.skills || "")}" placeholder="e.g. MIG welding, 6G pipe, reading drawings, EOT crane">
+                  <input name="skills" value="${esc(u.skills || "")}" placeholder="e.g. MIG welding, 15T Induction Furnace, Fanuc CNC, EOT crane">
 
                   <div class="row">
                     <div>
-                      <label>Education / Qualification</label>
+                      <label>Qualification / Education</label>
                       <select name="edu">
                         <option value="">Select qualification</option>
                         ${EDUS.map(e => `<option value="${esc(e)}" ${u.edu === e ? "selected" : ""}>${esc(e)}</option>`).join("")}
                       </select>
                     </div>
-                    <div>${inp("Experience (Years)", "exp", "number", "0")}</div>
+                    <div>${inp("Total Experience (Years)", "exp", "number", "0")}</div>
                   </div>
 
                   <div class="row">
-                    <div>${inp("Expected Salary (₹/month)", "sal", "number", "e.g. 22000")}</div>
-                    <div>${inp("Current / Preferred Location", "ploc", "text", "e.g. Ludhiana, Punjab")}</div>
+                    <div>${inp("How long working in current/last job? (Work Tenure)", "workTenure", "text", "e.g. 3 years at Gobindgarh Steel")}</div>
+                    <div>${inp("Preferred City", "ploc", "text", "e.g. Ludhiana, Mandi Gobindgarh, Raipur", "steel-cities")}</div>
                   </div>
+                  <datalist id="steel-cities">${getDynamicLocations().map(h => `<option value="${esc(h.city)}">`).join("")}</datalist>
 
-                  <label>Resume (PDF or DOCX, max 2 MB)</label>
-                  <input type="file" id="cv-input" accept=".pdf,.docx,.doc">
-                  <p class="mut" style="font-size:.86rem;margin:.3rem 0">${u.cv ? "Uploaded resume: <strong>" + esc(u.cv) + "</strong>" : "No resume uploaded yet"}</p>
+                  <div class="row">
+                    <div>${inp("Expected Salary (₹/month)", "sal", "number", "e.g. 24000")}</div>
+                    <div>
+                      <label>Resume / CV (PDF or DOCX, max 2 MB)</label>
+                      <input type="file" id="cv-input" accept=".pdf,.docx,.doc">
+                      <p class="mut" style="font-size:.85rem;margin:.25rem 0 0">${u.cv ? "Uploaded: <strong>" + esc(u.cv) + "</strong>" : "No resume uploaded yet"}</p>
+                    </div>
+                  </div>
                 ` : `
                   <div class="row">
                     <div>${inp("Company / Business Name *", "company", "text", "Company name")}</div>
-                    <div>${inp("City &amp; State", "city", "text", "e.g. Raipur, Chhattisgarh")}</div>
+                    <div>${inp("City / Industrial Hub", "city", "text", "e.g. Mandi Gobindgarh, Ludhiana", "steel-cities")}</div>
                   </div>
+                  <datalist id="steel-cities">${getDynamicLocations().map(h => `<option value="${esc(h.city)}">`).join("")}</datalist>
                   ${inp("Website", "web", "text", "https://www.example.com")}
                 `}
 
                 <p class="err" id="fe"></p>
-                <button type="submit" class="btn" style="margin-top:.5rem">Save Profile</button>
+                <button type="submit" class="btn" style="margin-top:.6rem">Save Profile &amp; Refresh Matches</button>
               </form>
 
               <aside style="display:flex;flex-direction:column;gap:1rem">
@@ -109,10 +150,10 @@
                   <b style="font-size:1.9rem;color:var(--red)">${pct}%</b>
                   <div class="pbar"><i style="width:${pct}%"></i></div>
                   <p class="mut" style="font-size:.9rem">${isSeeker
-                    ? "Profiles with a photo, skills, and resume receive more employer calls. All saved details auto-fill when you apply."
-                    : "A complete company profile and logo builds trust with steel industry applicants."}</p>
+                    ? "A complete profile unlocks higher Smart Match % scores, satisfies Employer application conditions, and triggers Smart Job Alerts."
+                    : "A complete company profile & logo builds trust with steel industry candidates."}</p>
                   <div style="display:flex;flex-direction:column;gap:.55rem">
-                    <a class="btn" href="${isSeeker ? "jobs.html" : "post-job.html"}">${isSeeker ? "Find Steel Jobs" : "Post a Job"}</a>
+                    <a class="btn" href="${isSeeker ? "dashboard.html?tab=Smart+Matches" : "post-job.html"}">${isSeeker ? "View Smart Matches" : "Post a Job"}</a>
                     <a class="btn alt" href="dashboard.html">Go to Dashboard</a>
                   </div>
                 </div>
@@ -120,11 +161,40 @@
             </div>
           </div>`;
 
+        if (isSeeker) {
+          $("#prof-form").addEventListener("click", ev => {
+            const del = ev.target.closest("[data-delint]");
+            if (del) {
+              const idx = Number(del.dataset.delint);
+              u.interests = u.interests.filter(x => x !== idx);
+              saveDB();
+              toast("Interested area removed");
+              render();
+            }
+            const tog = ev.target.closest("[data-togint]");
+            if (tog) {
+              const idx = Number(tog.dataset.togint);
+              if (u.interests.includes(idx)) {
+                u.interests = u.interests.filter(x => x !== idx);
+              } else if (u.interests.length >= 2) {
+                toast("You can keep at most 2 interested areas. Delete one first.");
+                return;
+              } else {
+                u.interests.push(idx);
+              }
+              saveDB();
+              render();
+            }
+          });
+        }
+
         $("#photo-input").addEventListener("change", async e => {
           const f = e.target.files[0];
           if (!f) return;
           try {
-            u.photo = await compressPhoto(f, 240, 0.82);
+            u.photo = (typeof EdgeClient !== "undefined" && EDGE_API_CONFIG.WORKER_URL)
+              ? await EdgeClient.uploadMedia(f, "photos")
+              : await compressPhoto(f, 240, 0.82);
             saveDB();
             toast("Profile photo updated");
             renderChrome("profile");
@@ -154,8 +224,13 @@
           const cvInput = $("#cv-input");
           if (cvInput && cvInput.files[0]) {
             try {
-              const res = await readResumeSmall(cvInput.files[0]);
-              if (res) { u.cv = res.name; u.cvData = res.data; }
+              if (typeof EdgeClient !== "undefined" && EDGE_API_CONFIG.WORKER_URL) {
+                u.cv = cvInput.files[0].name;
+                u.cvData = await EdgeClient.uploadMedia(cvInput.files[0], "resumes");
+              } else {
+                const res = await readResumeSmall(cvInput.files[0]);
+                if (res) { u.cv = res.name; u.cvData = res.data; }
+              }
             } catch (err) {
               errEl.textContent = err.message;
               return;
@@ -163,8 +238,15 @@
           }
 
           for (const [k, v] of fd.entries()) u[k] = String(v).trim();
+          if (isSeeker) {
+            if (!u.ploc && u.address) {
+              const mc = CITIES.find(c => u.address.toLowerCase().includes(c.toLowerCase()));
+              if (mc) u.ploc = mc;
+            }
+            syncSmartJobAlerts(u);
+          }
           saveDB();
-          toast("Profile saved");
+          toast("Profile saved & Smart Matches updated");
           renderChrome("profile");
           render();
         });

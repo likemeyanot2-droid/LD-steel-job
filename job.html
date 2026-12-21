@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Job Details &amp; Apply – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,6 +15,7 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
@@ -33,7 +35,29 @@
         return;
       }
 
-      document.title = `${j.title} at ${j.company} – LD Steel Jobs`;
+      applySEO({
+        title: `${j.title} in ${j.city} – ${j.company} | LD Steel Jobs`,
+        description: `Apply for ${j.title} at ${j.company}, ${j.city}. Salary ₹${j.min}-${j.max}/month, ${j.shift}, ${j.edu}.`,
+        pagePath: `job.html?id=${encodeURIComponent(j.id)}`,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "JobPosting",
+          "title": j.title,
+          "description": j.desc,
+          "datePosted": j.date,
+          "employmentType": j.type.toUpperCase(),
+          "hiringOrganization": { "@type": "Organization", "name": j.company },
+          "jobLocation": {
+            "@type": "Place",
+            "address": { "@type": "PostalAddress", "streetAddress": j.address || j.city, "addressLocality": j.city, "addressRegion": j.state || "India", "addressCountry": "IN" }
+          },
+          "baseSalary": {
+            "@type": "MonetaryAmount",
+            "currency": "INR",
+            "value": { "@type": "QuantitativeValue", "minValue": j.min, "maxValue": j.max, "unitText": "MONTH" }
+          }
+        }
+      });
 
       function renderPage() {
         const u = currentUser();
@@ -41,10 +65,12 @@
         const sv = u && D.saved.some(s => s.u === u.id && s.j === j.id);
         const totalApps = D.apps.filter(a => a.j === j.id).length;
         const catName = CATS[jobCat(j)]?.n || "Steel Industry";
+        const match = (u && u.role === "seeker") ? computeMatch(j, u) : null;
+        const cond = j.conditions || {};
 
         root.innerHTML = `
           ${innerBanner({
-            crumb: "Find Jobs › " + j.title,
+            crumb: `Find Jobs › ${j.city} › ${j.title}`,
             titleHtml: esc(j.title),
             subtitle: `${j.company} · ${j.city}, ${j.state}`,
             bgImg: "images/banner-coils.jpg"
@@ -60,6 +86,7 @@
                     <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.35rem">
                       <span class="pill recent">${relDate(j.date)}</span>
                       <span class="pill">${esc(catName)}</span>
+                      ${matchPillHtml(match)}
                       ${!j.open ? `<span class="tag u">Vacancy Closed</span>` : ""}
                     </div>
                     <h2 style="margin-bottom:.25rem">${esc(j.title)}</h2>
@@ -72,6 +99,23 @@
                         : `<button type="button" class="btn alt" disabled>Applications Closed</button>`}
                       <button type="button" class="btn alt ${sv ? "sv" : ""}" data-a="save" data-v="${esc(j.id)}">${ic("bookmark", 17)}${sv ? "Saved" : "Save Job"}</button>
                     </div>
+                  </div>
+                </div>
+
+                <div class="card" style="margin-top:1rem">
+                  <h3 style="border-left:4px solid var(--red);padding-left:.65rem">Employer Conditions &amp; Eligibility Check</h3>
+                  <p class="mut" style="margin:.2rem 0 .7rem;font-size:.9rem">
+                    ${match ? `Your Profile Match: <strong>${match.score}%</strong> (${match.reasons.join(" · ") || "Complete your profile for higher score"})` : "Candidates must provide these required details when applying:"}
+                  </p>
+                  <div class="cond-grid">
+                    ${match ? match.checks.map(c => `<div class="cond-item ${c.ok ? "pass" : "fail"}">${ic(c.ok ? "check" : "x", 15)}<span>${esc(c.label)}</span></div>`).join("") : `
+                      <div class="cond-item">${ic("mail", 14)}<span>Email ID Required</span></div>
+                      <div class="cond-item">${ic("phone", 14)}<span>Phone / WhatsApp Required</span></div>
+                      <div class="cond-item">${ic("file", 14)}<span>${cond.reqResume ? "Resume Mandatory" : "Resume Recommended"}</span></div>
+                      <div class="cond-item">${ic("brief", 14)}<span>Min Exp: ${cond.reqExpMin ?? j.exp} yrs</span></div>
+                      <div class="cond-item">${ic("shield", 14)}<span>${esc(cond.reqEdu || j.edu)}</span></div>
+                      <div class="cond-item">${ic("pin", 14)}<span>${esc(cond.reqLoc || "All India / Relocate")}</span></div>
+                    `}
                   </div>
                 </div>
 
@@ -90,7 +134,7 @@
                     ${j.deadline ? `<div class="spec-box"><small>Apply Before</small><b>${esc(j.deadline)}</b></div>` : ""}
                   </div>
 
-                  <h3>About the Job &amp; Responsibilities</h3>
+                  <h3>Role &amp; Plant Responsibilities</h3>
                   <p style="white-space:pre-line;margin-top:.2rem">${esc(j.desc)}</p>
 
                   ${j.skills ? `<h3>Required Skills &amp; Certifications</h3>
@@ -108,11 +152,11 @@
 
               <aside>
                 <div class="card" style="margin-bottom:1rem">
-                  <h3>About the Company</h3>
+                  <h3>About the Plant</h3>
                   <p style="margin:.3rem 0"><strong>${esc(j.company)}</strong><br>${badge(j)}</p>
                   <p class="mut" style="font-size:.9rem">${jobVerified(j)
-                    ? "Verified employer on LD Steel Jobs. Registration & business documents checked by admin."
-                    : "This employer is not verified yet. Verify plant address before sharing sensitive documents or paying any fee."}</p>
+                    ? "Verified steel employer on LD Steel Jobs. Registration & business details checked by admin."
+                    : "Unverified employer. Verify plant address before sharing original documents or paying any fee."}</p>
                   <hr style="border:0;border-top:1px solid var(--bd);margin:.9rem 0">
                   <h4 style="margin-bottom:.35rem">Plant Address &amp; HR Contact</h4>
                   <p style="margin:.25rem 0;font-size:.9rem">${ic("pin", 15)} ${esc(j.address || `${j.city}, ${j.state}`)}</p>
@@ -124,9 +168,9 @@
                 ${!u ? `<div class="why-navy-card">
                   <h3>Ready to Apply?</h3>
                   <div class="red-rule"></div>
-                  <p style="color:#CBD5E1;font-size:.9rem;margin:0 0 1rem">Sign in or register as a Job Seeker to submit your full application with photo and resume.</p>
+                  <p style="color:#CBD5E1;font-size:.9rem;margin:0 0 1rem">Create a Candidate account or sign in to check your Match % and submit your complete application.</p>
                   <a class="btn" style="width:100%" href="login.html?next=${encodeURIComponent("job.html?id=" + j.id + "&apply=1")}">Login to Apply</a>
-                  <a class="btn alt" style="width:100%;margin-top:.55rem;background:transparent;color:#fff;border-color:rgba(255,255,255,.38)" href="register.html?next=${encodeURIComponent("job.html?id=" + j.id + "&apply=1")}">Create Free Account</a>
+                  <a class="btn alt" style="width:100%;margin-top:.55rem;background:transparent;color:#fff;border-color:rgba(255,255,255,.38)" href="register.html?next=${encodeURIComponent("job.html?id=" + j.id + "&apply=1")}">Create Candidate Account</a>
                 </div>` : ""}
               </aside>
             </div>
@@ -144,7 +188,7 @@
           return;
         }
         if (u.role !== "seeker") {
-          toast("Only Job Seeker accounts can apply for jobs.");
+          toast("Employer accounts post jobs; switch to a Candidate account to apply.");
           return;
         }
         if (D.apps.some(a => a.u === u.id && a.j === j.id)) {
@@ -157,11 +201,13 @@
       function openApplyModal(u) {
         let pendingPhoto = u.photo || "";
         const reqDocs = (j.docsReq && j.docsReq.length) ? j.docsReq : ["Aadhaar Card"];
+        const cond = j.conditions || {};
+        const resumeReq = !!cond.reqResume;
 
         openModal(`Apply for ${esc(j.title)}`, `
           <div class="panel" style="background:#F8FAFC;margin-bottom:1rem;padding:.85rem">
             <strong>${esc(j.company)}</strong> · ${esc(j.city)}, ${esc(j.state)}<br>
-            <span class="mut" style="font-size:.88rem">${sal(j)} · ${esc(j.shift || "Day Shift")} · ${esc(j.edu || "Any")} · Joining: ${esc(j.joining || "Immediate")}</span>
+            <span class="mut" style="font-size:.88rem">${sal(j)} · ${esc(j.shift || "Day Shift")} · ${resumeReq ? "Resume Mandatory" : "Resume Optional"} · Min Exp: ${cond.reqExpMin ?? j.exp} yrs</span>
           </div>
 
           <form id="apply-form">
@@ -169,7 +215,7 @@
               <span id="apply-av-wrap">${av({ ...u, photo: pendingPhoto }, 64)}</span>
               <div style="flex:1;min-width:180px">
                 <strong style="display:block">Applicant Photo</strong>
-                <span class="mut" style="font-size:.85rem">${pendingPhoto ? "Your profile photo will be sent with this application." : "Add a clear photo so HR recognizes your profile easily."}</span>
+                <span class="mut" style="font-size:.85rem">${pendingPhoto ? "Your profile photo will be sent with this application." : "Add a clear photo so plant HR recognizes your profile."}</span>
                 <div style="margin-top:.45rem">
                   <label class="btn sm alt" style="margin:0;cursor:pointer">
                     ${ic("camera", 15)} ${pendingPhoto ? "Change Photo" : "Upload Photo"}
@@ -181,36 +227,37 @@
 
             <div class="row">
               <div><label>Full Name *</label><input name="name" value="${esc(u.name)}" required></div>
-              <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" value="${esc(u.phone)}" required placeholder="10-digit mobile"></div>
+              <div><label>Contact Number / WhatsApp *</label><input name="phone" type="tel" value="${esc(u.phone)}" required placeholder="10-digit mobile"></div>
             </div>
 
             <div class="row">
               <div><label>Email Address *</label><input name="email" type="email" value="${esc(u.email)}" required></div>
-              <div><label>Current City &amp; State *</label><input name="currentLoc" value="${esc(u.ploc)}" required placeholder="e.g. Ludhiana, Punjab"></div>
+              <div><label>Where do you live? (Full Address / City) *</label><input name="currentLoc" value="${esc(u.address || u.ploc)}" required placeholder="e.g. Street 4, Focal Point, Ludhiana" list="city-list"></div>
+              <datalist id="city-list">${CITIES.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
             </div>
 
             <div class="row">
               <div><label>Total Experience (Years) *</label><input name="exp" type="number" min="0" max="50" value="${esc(u.exp || 0)}" required></div>
-              <div><label>Current / Last Company &amp; Role</label><input name="lastRole" value="${esc(u.headline)}" placeholder="e.g. Welder at ABC Steels"></div>
+              <div><label>How long working in current/last job? *</label><input name="workTenure" value="${esc(u.workTenure || "")}" required placeholder="e.g. 2.5 years at ABC Rolling Mill"></div>
             </div>
 
             <div class="row">
               <div>
-                <label>Education / Qualification *</label>
+                <label>Qualification / Education *</label>
                 <select name="edu" required>${EDUS.map(e => `<option value="${esc(e)}" ${u.edu === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
               </div>
               <div>
-                <label>Willing to Relocate to ${esc(j.city)}? *</label>
+                <label>Willing to Work / Relocate to ${esc(j.city)}? *</label>
                 <select name="relocate" required>
-                  <option value="Yes, ready to relocate">Yes, ready to relocate</option>
                   <option value="Already in ${esc(j.city)}">Already in ${esc(j.city)}</option>
-                  <option value="Need company accommodation">Need company accommodation</option>
+                  <option value="Yes, ready to relocate">Yes, ready to relocate to ${esc(j.city)}</option>
+                  <option value="Need plant accommodation">Need plant accommodation</option>
                 </select>
               </div>
             </div>
 
-            <label>Key Skills &amp; Trade Certificates *</label>
-            <input name="skills" value="${esc(u.skills)}" required placeholder="e.g. MIG Welding, 6G Pipe, Crane Operation, ITI">
+            <label>Key Skills &amp; Machinery Handled *</label>
+            <input name="skills" value="${esc(u.skills)}" required placeholder="e.g. MIG Welding, 15T Induction Furnace, Fanuc CNC">
 
             <div class="row">
               <div><label>Current Salary (₹/month)</label><input name="curSal" type="number" min="0" placeholder="Optional for freshers"></div>
@@ -236,22 +283,22 @@
               </div>
             </div>
 
-            <label>Resume / CV (PDF or DOCX, max 2 MB)</label>
+            <label>Resume / CV (PDF or DOCX, max 2 MB) ${resumeReq ? '<span class="txt-crimson">* Required by Employer</span>' : '(Optional)'}</label>
             <input type="file" id="apply-cv-in" accept=".pdf,.docx,.doc">
-            <p class="mut" style="font-size:.85rem;margin:.25rem 0">${u.cv ? "Current profile resume: <strong>" + esc(u.cv) + "</strong> (upload above only to replace)" : "Optional, recommended for faster shortlisting"}</p>
+            <p class="mut" style="font-size:.85rem;margin:.25rem 0">${u.cv ? "Profile resume attached: <strong>" + esc(u.cv) + "</strong> (upload above only to replace)" : (resumeReq ? "No resume in profile yet — please upload above." : "Recommended for faster shortlisting.")}</p>
 
             <label>Required Documents Availability (Tick what you have ready)</label>
             <div class="chk-grid">
               ${reqDocs.map(d => `<label class="chk-item"><input type="checkbox" name="docsReady" value="${esc(d)}" checked> ${esc(d)}</label>`).join("")}
             </div>
 
-            <label>Short Message / Work Summary for HR *</label>
-            <textarea name="note" rows="3" required placeholder="Mention machines handled, plant experience, certifications, or why you fit this role..."></textarea>
+            <label>Work Summary / Note for Plant HR *</label>
+            <textarea name="note" rows="3" required placeholder="Mention machines handled, furnace/mill experience, certifications, or why you fit..."></textarea>
 
             <p class="err" id="apply-err"></p>
             <div style="display:flex;gap:.7rem;justify-content:flex-end;margin-top:1rem">
               <button type="button" class="btn alt" onclick="closeModal()">Cancel</button>
-              <button type="submit" class="btn">${ic("check", 16)} Submit Complete Application</button>
+              <button type="submit" class="btn">${ic("check", 16)} Submit Application</button>
             </div>
           </form>`);
 
@@ -259,7 +306,9 @@
           const file = ev.target.files[0];
           if (!file) return;
           try {
-            pendingPhoto = await compressPhoto(file, 240, 0.82);
+            pendingPhoto = EDGE_API_CONFIG.WORKER_URL
+              ? await EdgeClient.uploadMedia(file, "photos")
+              : await compressPhoto(file, 240, 0.82);
             $("#apply-av-wrap").innerHTML = av({ ...u, photo: pendingPhoto }, 64);
             u.photo = pendingPhoto;
             saveDB();
@@ -280,12 +329,22 @@
           const cvFile = $("#apply-cv-in").files[0];
           if (cvFile) {
             try {
-              const res = await readResumeSmall(cvFile);
-              if (res) { cvName = res.name; cvData = res.data; }
+              if (EDGE_API_CONFIG.WORKER_URL) {
+                cvName = cvFile.name;
+                cvData = await EdgeClient.uploadMedia(cvFile, "resumes");
+              } else {
+                const res = await readResumeSmall(cvFile);
+                if (res) { cvName = res.name; cvData = res.data; }
+              }
             } catch (err) {
               errEl.textContent = err.message;
               return;
             }
+          }
+
+          if (resumeReq && !cvName) {
+            errEl.textContent = "This employer requires a Resume (PDF or DOCX). Please upload your resume above.";
+            return;
           }
 
           const details = {
@@ -295,7 +354,7 @@
             email: fd.get("email").trim(),
             currentLoc: fd.get("currentLoc").trim(),
             exp: Number(fd.get("exp") || 0),
-            lastRole: fd.get("lastRole").trim(),
+            workTenure: fd.get("workTenure").trim(),
             edu: fd.get("edu"),
             relocate: fd.get("relocate"),
             skills: fd.get("skills").trim(),
@@ -312,6 +371,7 @@
 
           u.name = details.name;
           u.phone = details.phone;
+          u.workTenure = details.workTenure;
           if (!u.skills) u.skills = details.skills;
           if (!u.edu) u.edu = details.edu;
           if (!u.exp) u.exp = String(details.exp);
@@ -320,10 +380,32 @@
           if (cvName) { u.cv = cvName; if (cvData) u.cvData = cvData; }
           if (pendingPhoto) u.photo = pendingPhoto;
 
-          D.apps.push({ id: uid(), j: j.id, u: u.id, status: "Applied", hist: [["Applied", today()]], details });
+          const matchResult = computeMatch(j, u);
+          const matchScore = matchResult ? matchResult.score : 0;
+
+          D.apps.push({
+            id: uid(),
+            j: j.id,
+            u: u.id,
+            status: "Applied",
+            matchScore,
+            hist: [["Applied", today()]],
+            details
+          });
+
+          if (j.owner && j.owner !== "seed") {
+            addNotification(
+              j.owner,
+              `New Applicant (${matchScore}% Match): ${details.name}`,
+              `Applied for ${j.title} (${details.exp} yrs · ${details.currentLoc})`,
+              "dashboard.html?tab=Post+Monitor",
+              "applicant"
+            );
+          }
+
           saveDB();
           closeModal();
-          toast("Application submitted with all details!");
+          toast("Application submitted! Track status in your Dashboard.");
           renderPage();
         });
       }

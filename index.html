@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>LD Steel Jobs – Jobs in the Steel Industry</title>
-  <meta name="description" content="LD Steel Jobs is India's dedicated job portal for the steel industry. Search welder, fitter, operator, engineer and supervisor jobs and apply directly.">
+  <title>LD Steel Jobs – Steel Industry Jobs Across India</title>
+  <meta name="description" content="Find verified steel industry jobs across India including Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Jalandhar, Amritsar, Karnal, Raipur, Jamshedpur & Pune.">
+  <meta name="keywords" content="Punjab steel jobs, Mandi Gobindgarh steel jobs, Ludhiana welder fitter jobs, Mohali CNC operator jobs, Chandigarh steel engineer jobs, steel plant jobs India">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,25 +15,25 @@
 
   <main>
     <section class="hero-full">
-      <div class="eyebrow">India's Steel Job Portal</div>
+      <div class="eyebrow">India's Steel Industry Job Portal</div>
       <h1>Explore <span class="txt-red">Steel Industry</span> Jobs</h1>
-      <p class="hero-sub">Find verified job openings for Engineers, Welders, Fitters, Furnace &amp; CNC Operators, Supervisors, and Plant Labour across India.</p>
+      <p class="hero-sub">Direct jobs across Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur &amp; industrial cities nationwide — with Smart Job Matching.</p>
 
       <form class="float-sb" id="home-search">
         <div class="sb-fld">
           <span id="ic-brief"></span>
-          <input name="q" placeholder="Job Title, Skill or Keyword" aria-label="Job Title, Skill or Keyword" list="title-list">
+          <input name="q" placeholder="Job Title, Skill or Plant (e.g. Furnace, Welder)" aria-label="Job Title, Skill or Plant" list="title-list">
         </div>
         <div class="sb-fld">
           <span id="ic-pin"></span>
-          <input name="loc" placeholder="Location (City or State)" aria-label="Location (City or State)" list="loc-list">
+          <input name="loc" placeholder="City or Industrial Area (All India)" aria-label="City or Industrial Area" list="loc-list">
         </div>
         <button class="btn" type="submit" id="hero-search-btn">Search Jobs</button>
       </form>
       <datalist id="title-list"></datalist>
       <datalist id="loc-list"></datalist>
 
-      <div class="pop-row" id="pop-tags"><span>Popular Searches:</span></div>
+      <div class="pop-row" id="pop-tags"></div>
     </section>
 
     <div class="stats-wrap">
@@ -46,11 +48,22 @@
       <div class="home-cat-grid" id="home-cats"></div>
     </section>
 
+    <section class="wrap sec" id="smart-match-sec" style="display:none">
+      <div class="sec-head">
+        <div>
+          <h2 class="accent-bar" id="smart-match-title">Smart Matches for Your Profile</h2>
+          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Ranked automatically by your trade skills, interested areas, city preference, experience &amp; salary.</p>
+        </div>
+        <a class="head-link" href="jobs.html?sort=match">See All Matches &rarr;</a>
+      </div>
+      <div class="jobs" id="home-matched"></div>
+    </section>
+
     <section class="wrap sec">
       <div class="sec-head">
         <div>
-          <h2 class="accent-bar">Recent Jobs</h2>
-          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Latest steel plant, fabrication, and engineering openings across India.</p>
+          <h2 class="accent-bar">Recent Steel Industry Jobs</h2>
+          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Latest verified openings from induction furnaces, rolling mills, foundries, and fabrication plants.</p>
         </div>
         <a class="head-link" href="jobs.html">See All Jobs &rarr;</a>
       </div>
@@ -59,49 +72,66 @@
 
     <section class="wrap sec">
       <div class="sec-head">
-        <h2 class="accent-bar">How It Works</h2>
+        <h2 class="accent-bar">Two Clear Workspaces: Candidates &amp; Steel Employers</h2>
+        <a class="head-link" href="help.html">Full Guide &rarr;</a>
       </div>
-      <div class="steps-3">
+      <div class="choice" style="gap:1.25rem">
         <div class="card">
-          <span class="tic" id="step-ic-1"></span>
-          <h3 style="margin-top:.75rem">1. Create your profile &amp; photo</h3>
-          <p class="mut" style="margin:0">Upload your profile photo, add trade skills, experience, and resume once.</p>
-        </div>
-        <div class="card">
-          <span class="tic" id="step-ic-2"></span>
-          <h3 style="margin-top:.75rem">2. Search &amp; apply with full details</h3>
-          <p class="mut" style="margin:0">Filter by trade, salary, shift, education, or state and apply directly.</p>
-        </div>
-        <div class="card">
-          <span class="tic" id="step-ic-3"></span>
-          <h3 style="margin-top:.75rem">3. Track &amp; get hired</h3>
-          <p class="mut" style="margin:0">Follow every application status from Shortlisted and Interview to Hired.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap sec">
-      <div class="band-split">
-        <div>
-          <h2>Hiring welders, fitters, operators or engineers?</h2>
-          <p>Post your steel plant vacancy with full salary, shift, accommodation, and document requirements. Reach skilled workers across India.</p>
-          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-            <a class="btn" href="post-job.html" id="cta-post">Post a Job</a>
-            <a class="btn alt" href="register.html?type=employer" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.38)">Register Company</a>
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+            <span class="tic" id="track-1"></span>
+            <div>
+              <span class="role-tag seeker">Candidate Account</span>
+              <h3 style="margin:.2rem 0 0">Apply Easily with Complete Profile</h3>
+            </div>
           </div>
+          <ol style="padding-left:1.15rem;margin:0 0 1rem;color:#475569;font-size:.92rem;line-height:1.65">
+            <li>Create a Candidate account with your Name, Contact, Email, Full Address &amp; 1–2 Interested Areas.</li>
+            <li>Upload your <strong>Profile Photo</strong>, Work Tenure &amp; Resume, and see your live <strong>Smart Match %</strong>.</li>
+            <li>Receive <strong>Smart Job Notifications</strong> when matching steel plant roles open in your area.</li>
+          </ol>
+          <a class="btn sm" href="register.html">Create Candidate Account</a>
         </div>
-        <div class="band-img">
-          <img src="images/steel-hiring.jpg" alt="Steel plant supervisor talking with fitters and CNC operators">
+
+        <div class="card" style="border-color:#CBD5E1;background:#F8FAFC">
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+            <span class="tic" id="track-2" style="background:var(--navy);color:#fff"></span>
+            <div>
+              <span class="role-tag">Employer Account</span>
+              <h3 style="margin:.2rem 0 0">Post with Conditions &amp; Monitor System</h3>
+            </div>
+          </div>
+          <ol style="padding-left:1.15rem;margin:0 0 1rem;color:#475569;font-size:.92rem;line-height:1.65">
+            <li>Register a dedicated <strong>Employer / Plant HR</strong> account with company details.</li>
+            <li>Post jobs in any city across India — new cities &amp; areas are auto-indexed automatically.</li>
+            <li>Track every job post &amp; inspect applicants in 1 click inside the <strong>Post Monitor System</strong>.</li>
+          </ol>
+          <a class="btn sm navy" href="register.html?type=employer">Create Employer Account</a>
         </div>
       </div>
     </section>
 
     <section class="wrap sec">
       <div class="sec-head">
-        <h2 class="accent-bar">Browse Jobs by Location</h2>
-        <a class="head-link" href="locations.html">View All Locations &rarr;</a>
+        <h2 class="accent-bar">Active Steel Cities &amp; Hubs (All India)</h2>
+        <a class="head-link" href="locations.html">Explore All Cities &rarr;</a>
       </div>
       <div class="chips" id="home-locs"></div>
+    </section>
+
+    <section class="wrap sec">
+      <div class="band-split">
+        <div>
+          <h2>Hiring welders, fitters, furnace operators or engineers?</h2>
+          <p>Post your plant vacancy in any city across India with clear conditions, shift timing, and required documents. Monitor every applicant in one clean dashboard.</p>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a class="btn" href="post-job.html" id="cta-post">Post a Job</a>
+            <a class="btn alt" href="dashboard.html" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.38)">Employer Monitor</a>
+          </div>
+        </div>
+        <div class="band-img">
+          <img src="images/steel-hiring.jpg" alt="Steel plant supervisor discussing operations with skilled operators">
+        </div>
+      </div>
     </section>
   </main>
 
@@ -115,16 +145,34 @@
       await initDB();
       renderChrome("home");
 
+      const dynCities = getDynamicLocations();
+      applySEO({
+        title: "LD Steel Jobs – Steel Industry Jobs Across India | Welding, Engineering, Rolling Mills",
+        description: "Find verified steel industry jobs across India including Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Jalandhar, Amritsar, Karnal, Raipur, Jamshedpur & Pune.",
+        pagePath: "index.html",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "LD Steel Jobs",
+          "url": "https://ldsteeljobs.in/",
+          "areaServed": ["India", "Punjab", ...dynCities.map(c => c.city)],
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://ldsteeljobs.in/jobs.html?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      });
+
       $("#ic-brief").innerHTML = ic("brief", 20);
       $("#ic-pin").innerHTML = ic("pin", 20);
       $("#hero-search-btn").innerHTML = ic("search", 18) + " Search Jobs";
-      $("#step-ic-1").innerHTML = ic("user", 22);
-      $("#step-ic-2").innerHTML = ic("search", 22);
-      $("#step-ic-3").innerHTML = ic("check", 22);
+      $("#track-1").innerHTML = ic("user", 22);
+      $("#track-2").innerHTML = ic("building", 22);
       $("#cta-post").innerHTML = ic("plus", 18) + " Post a Job";
 
       $("#title-list").innerHTML = TITLES.map(t => `<option value="${esc(t[0])}">`).join("");
-      $("#loc-list").innerHTML = [...CITIES, ...STATES.filter(s => s !== "Other")].map(l => `<option value="${esc(l)}">`).join("");
+      $("#loc-list").innerHTML = [...dynCities.map(h => h.city), ...STATES.filter(s => s !== "Other City")].map(l => `<option value="${esc(l)}">`).join("");
       $("#pop-tags").innerHTML = `<span>Popular Searches:</span>` + POP.map(p =>
         `<a class="pop-chip" href="jobs.html?q=${encodeURIComponent(p)}">${esc(p)}</a>`
       ).join("");
@@ -135,12 +183,11 @@
       const pctVerified = jobs.length ? Math.round(verifiedJobs / jobs.length * 100) : 100;
 
       $("#home-stats").innerHTML = `
-        <div>${ic("brief", 32)}<div><b>${jobs.length}</b><span>Active Job Openings</span></div></div>
-        <div>${ic("building", 32)}<div><b>${cos.length}</b><span>Hiring Companies</span></div></div>
-        <div>${ic("users", 32)}<div><b>${TITLES.length}+</b><span>Steel Job Roles</span></div></div>
+        <div>${ic("brief", 32)}<div><b>${jobs.length}</b><span>Active Steel Jobs</span></div></div>
+        <div>${ic("building", 32)}<div><b>${cos.length}</b><span>Steel Plants Hiring</span></div></div>
+        <div>${ic("pin", 32)}<div><b>${dynCities.length}+</b><span>Cities Across India</span></div></div>
         <div>${ic("shield", 32)}<div><b>${pctVerified}%</b><span>Verified Plant Jobs</span></div></div>`;
 
-      // Show top 8 categories in single balanced row matching mockup, link to full list on categories.html
       const featuredCats = [1, 3, 0, 5, 4, 2, 6, 8];
       $("#home-cats").innerHTML = featuredCats.map(idx => {
         const c = CATS[idx];
@@ -150,16 +197,27 @@
         </a>`;
       }).join("");
 
-      function renderRecent() {
+      function renderLists() {
+        const u = currentUser();
+        if (u && u.role === "seeker") {
+          const matched = [...liveJobs()]
+            .map(j => ({ j, s: computeMatch(j, u)?.score || 0 }))
+            .sort((a, b) => b.s - a.s)
+            .slice(0, 3)
+            .map(x => x.j);
+          $("#smart-match-sec").style.display = "block";
+          $("#home-matched").innerHTML = matched.map(jobCard).join("");
+        }
+
         const recent = [...liveJobs()].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
         $("#home-recent").innerHTML = recent.map(jobCard).join("") || `<div class="panel">No open jobs at the moment.</div>`;
       }
-      renderRecent();
-      document.addEventListener("ld:saved-changed", renderRecent);
+      renderLists();
+      document.addEventListener("ld:saved-changed", renderLists);
 
-      $("#home-locs").innerHTML = STATES.map(s =>
-        `<a class="chip" href="jobs.html?loc=${encodeURIComponent(s)}">${esc(s)}</a>`
-      ).join("");
+      $("#home-locs").innerHTML = dynCities.map(h =>
+        `<a class="chip" href="jobs.html?loc=${encodeURIComponent(h.city)}">${esc(h.city)}</a>`
+      ).join("") + `<a class="chip" href="jobs.html?loc=Other">Other Cities</a>`;
 
       $("#home-search").addEventListener("submit", e => {
         e.preventDefault();

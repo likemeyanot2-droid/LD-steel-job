@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Login – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -19,6 +20,12 @@
       await initDB();
       renderChrome("login");
 
+      applySEO({
+        title: "Login – LD Steel Jobs",
+        description: "Sign in to LD Steel Jobs with your Email/Mobile or Google account to apply for steel industry jobs or monitor applicants.",
+        pagePath: "login.html"
+      });
+
       const next = getQuery().get("next");
       const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
 
@@ -33,7 +40,7 @@
 
             <div style="text-align:center;margin-bottom:1.1rem">
               <h2 style="font-size:1.75rem;margin-bottom:.2rem">Welcome Back</h2>
-              <p class="mut" style="margin:0;font-size:.92rem">Login to your LD Steel Jobs account</p>
+              <p class="mut" style="margin:0;font-size:.9rem">Sign in with Email/Mobile or Continue with Google</p>
             </div>
 
             <form id="login-form">
@@ -59,10 +66,13 @@
               <button type="submit" class="btn" style="width:100%">Login</button>
             </form>
 
-            <p class="mut" style="text-align:center;font-size:.82rem;margin:1rem 0 .2rem">
-              Admin demo: <strong>admin@ldsteeljobs.in</strong> / <strong>Admin@123</strong>
-            </p>
-            <p style="text-align:center;font-size:.9rem;margin:.85rem 0 0">
+            <div class="or-line">Or login with</div>
+
+            <button type="button" class="google-btn" id="google-login-btn">
+              ${GOOGLE_ICON}<span>Continue with Google</span>
+            </button>
+
+            <p style="text-align:center;font-size:.9rem;margin:.95rem 0 0">
               Don't have an account? <a href="register.html${nextQ}" style="font-weight:700;text-decoration:none">Register Now</a>
             </p>
           </div>
@@ -75,7 +85,67 @@
 
       $("#forgot-link").addEventListener("click", e => {
         e.preventDefault();
-        toast("Please contact support@ldsteeljobs.in or create a new account for demo.");
+        toast("Contact support@ldsteeljobs.in or use Google Sign-In.");
+      });
+
+      $("#google-login-btn").addEventListener("click", () => {
+        openModal("Continue with Google", `
+          <p class="mut" style="margin-top:0;font-size:.9rem">
+            ${GOOGLE_CLIENT_ID ? "Connecting with Google Identity Services..." : "Local preview Google Sign-In (connects your Google email instantly in this browser; configure GOOGLE_CLIENT_ID in production)."}
+          </p>
+          <form id="g-form">
+            <label>Google Email *</label>
+            <input name="email" type="email" required placeholder="yourname@gmail.com">
+            <label>Full Name *</label>
+            <input name="name" required placeholder="Your Google profile name">
+            <label>Account Type (if signing in for the first time)</label>
+            <select name="role" id="g-role">
+              <option value="seeker">Candidate Account (Search &amp; Apply Jobs)</option>
+              <option value="employer">Employer Account (Post Jobs &amp; Monitor Applicants)</option>
+            </select>
+            <div id="g-comp-wrap" style="display:none">
+              <label>Company / Steel Plant Name *</label>
+              <input name="company" id="g-comp" placeholder="e.g. Gobindgarh Ispat Udyog">
+            </div>
+            <button type="submit" class="btn" style="width:100%;margin-top:1rem">${GOOGLE_ICON} Sign in with Google</button>
+          </form>
+        `);
+
+        $("#g-role").addEventListener("change", e => {
+          const isEmp = e.target.value !== "seeker";
+          $("#g-comp-wrap").style.display = isEmp ? "block" : "none";
+          $("#g-comp").required = isEmp;
+        });
+
+        $("#g-form").addEventListener("submit", async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const em = String(fd.get("email")).trim().toLowerCase();
+          let u = D.users.find(x => x.email === em);
+          if (!u) {
+            const role = fd.get("role");
+            const company = role === "employer" ? String(fd.get("company") || "").trim() : "";
+            u = {
+              id: uid(),
+              role,
+              name: String(fd.get("name")).trim(),
+              email: em,
+              phone: "",
+              company,
+              vs: company ? "Unverified" : "",
+              authProvider: "google",
+              alerts: { enabled: true, city: "", minSal: "" },
+              pw: await sha256(em + uid())
+            };
+            D.users.push(u);
+          }
+          D.me = u.id;
+          if (u.role === "seeker") syncSmartJobAlerts(u);
+          saveDB();
+          closeModal();
+          toast("Signed in with Google!");
+          location.href = next || (u.phone ? "dashboard.html" : "profile.html");
+        });
       });
 
       function lockLeft(em) {
@@ -119,6 +189,7 @@
 
         delete D.rl[idVal];
         D.me = u.id;
+        if (u.role === "seeker") syncSmartJobAlerts(u);
         saveDB();
         location.href = next || "dashboard.html";
       });

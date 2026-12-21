@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Find Steel Industry Jobs – LD Steel Jobs</title>
-  <meta name="description" content="Search recent steel industry jobs by trade, skill, location, salary, shift, education, experience, and company verification.">
+  <meta name="description" content="Search recent steel industry jobs across India by skill, city, industrial area, salary, shift, qualification, experience, and Smart Profile Match.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,18 +14,18 @@
 
   <main>
     <section class="hero-full" style="padding:2.6rem 1.25rem 4.2rem">
-      <div class="eyebrow">Find Jobs</div>
+      <div class="eyebrow">Find Steel Jobs</div>
       <h1>Explore <span class="txt-red">Steel Industry</span> Jobs</h1>
-      <p class="hero-sub">Find verified job openings from top steel and manufacturing companies across India.</p>
+      <p class="hero-sub">Filter steel plant openings across Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur &amp; cities across India.</p>
 
       <form class="float-sb" id="top-search">
         <div class="sb-fld">
           <span id="ic-brief"></span>
-          <input id="top-q" placeholder="Job Title, Skill or Keyword" aria-label="Job Title, Skill or Keyword" list="title-list">
+          <input id="top-q" placeholder="Job Title, Skill or Plant" aria-label="Job Title, Skill or Plant" list="title-list">
         </div>
         <div class="sb-fld">
           <span id="ic-pin"></span>
-          <input id="top-loc" placeholder="Location (City or State)" aria-label="Location (City or State)" list="loc-list">
+          <input id="top-loc" placeholder="City, Region or Industrial Area" aria-label="City, Region or Industrial Area" list="loc-list">
         </div>
         <button class="btn" type="submit" id="top-search-btn">Search Jobs</button>
       </form>
@@ -38,9 +39,12 @@
       <div class="sec-head">
         <div>
           <h2 class="accent-bar" id="page-title">Recent Steel Jobs</h2>
-          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Showing recent openings by default. Use the filters to narrow by salary, shift, qualification, or facilities.</p>
+          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Recent openings appear first. Every newly posted city &amp; industrial area becomes searchable automatically.</p>
         </div>
-        <a class="btn sm" href="post-job.html" id="post-btn">Post a Job</a>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+          <a class="btn sm alt" href="dashboard.html?tab=Smart+Alerts" id="alerts-btn">Smart Alerts</a>
+          <a class="btn sm" href="post-job.html" id="post-btn">Post a Job</a>
+        </div>
       </div>
 
       <div class="cols">
@@ -50,8 +54,8 @@
             <label for="fq">Keyword (Title, Skill, Company, Plant)</label>
             <input id="fq" name="q" placeholder="e.g. MIG Welder, ITI, Furnace" list="title-list">
 
-            <label for="floc">City or State</label>
-            <input id="floc" name="loc" placeholder="e.g. Ludhiana, Raipur, Odisha" list="loc-list">
+            <label for="floc">City, Area or Region</label>
+            <input id="floc" name="loc" placeholder="e.g. Ludhiana, Mandi Gobindgarh, Other" list="loc-list">
 
             <label for="fcat">Category</label>
             <select id="fcat" name="cat"></select>
@@ -78,9 +82,9 @@
             <label for="fsal">Minimum Salary (₹/month)</label>
             <select id="fsal" name="minSal">
               <option value="">Any salary</option>
-              <option value="12000">₹12,000+ / month</option>
               <option value="15000">₹15,000+ / month</option>
               <option value="20000">₹20,000+ / month</option>
+              <option value="25000">₹25,000+ / month</option>
               <option value="30000">₹30,000+ / month</option>
               <option value="40000">₹40,000+ / month</option>
             </select>
@@ -110,6 +114,7 @@
             <label for="fsort">Sort By</label>
             <select id="fsort" name="sort">
               <option value="latest">Recent Jobs First</option>
+              <option value="match">Best Profile Match %</option>
               <option value="hi">Salary: High to Low</option>
               <option value="lo">Salary: Low to High</option>
               <option value="exp_lo">Experience: Low to High</option>
@@ -139,21 +144,30 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
       await initDB();
       renderChrome("jobs");
 
+      const dynLocs = getDynamicLocations();
+      applySEO({
+        title: "Find Steel Industry Jobs – Welders, Fitters, Furnace & CNC Operators | LD Steel Jobs",
+        description: "Search recent steel jobs across India including Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Karnal, Raipur, Jamshedpur & Pune.",
+        pagePath: "jobs.html"
+      });
+
       $("#ic-brief").innerHTML = ic("brief", 20);
       $("#ic-pin").innerHTML = ic("pin", 20);
       $("#top-search-btn").innerHTML = ic("search", 18) + " Search Jobs";
       $("#post-btn").innerHTML = ic("plus", 16) + " Post a Job";
+      $("#alerts-btn").innerHTML = ic("bell", 15) + " Smart Alerts";
       $("#flt-sum").innerHTML = ic("sliders", 17) + " Search &amp; Filters";
       if (innerWidth > 980) $("#flt").open = true;
 
       $("#title-list").innerHTML = TITLES.map(t => `<option value="${esc(t[0])}">`).join("");
-      $("#loc-list").innerHTML = [...CITIES, ...STATES.filter(s => s !== "Other")].map(l => `<option value="${esc(l)}">`).join("");
+      $("#loc-list").innerHTML = [...dynLocs.map(l => l.city), ...getDynamicAreas(), ...STATES].filter((v, i, a) => a.indexOf(v) === i).map(l => `<option value="${esc(l)}">`).join("");
       $("#fcat").innerHTML = `<option value="">All Categories</option>` + CATS.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join("");
       $("#ftype").innerHTML = `<option value="">All Types</option>` + TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
       $("#fedu").innerHTML = `<option value="">Any Qualification</option>` + EDUS.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join("");
@@ -248,18 +262,18 @@
           `<button type="button" class="chip active" data-rm="${k}">${esc(txt)} ${ic("x", 13)}</button>`
         ).join("");
 
-        $("#quick-roles").innerHTML = POP.slice(0, 4).map(r =>
-          `<button type="button" class="chip ${state.q.toLowerCase() === r.toLowerCase() ? "active" : ""}" data-quick="${esc(r)}">${esc(r)}</button>`
+        $("#quick-roles").innerHTML = ["Mandi Gobindgarh", "Ludhiana", "Mohali", "Raipur", "Other"].map(c =>
+          `<button type="button" class="chip ${state.loc.toLowerCase() === c.toLowerCase() ? "active" : ""}" data-city="${esc(c)}">${esc(c === "Other" ? "Other Cities" : c)}</button>`
         ).join("");
       }
 
-      function renderResults() {
-        const list = filterJobs(state);
+      async function renderResults() {
+        const { list, source } = await EdgeClient.queryJobs(state);
         const per = 6;
         const pages = Math.max(1, Math.ceil(list.length / per));
         state.page = Math.min(Math.max(1, state.page), pages);
 
-        $("#cnt").textContent = `${list.length} job${list.length === 1 ? "" : "s"} found`;
+        $("#cnt").textContent = `${list.length} steel job${list.length === 1 ? "" : "s"} found` + (source === "cache-hit" ? " (Cached)" : "");
         const slice = list.slice((state.page - 1) * per, state.page * per);
         $("#res").innerHTML = slice.map(jobCard).join("") || `<div class="panel">No matching jobs found. Try clearing one or more filters.</div>`;
 
@@ -315,6 +329,13 @@
         const qk = e.target.closest("[data-quick]");
         if (qk) {
           state.q = state.q.toLowerCase() === qk.dataset.quick.toLowerCase() ? "" : qk.dataset.quick;
+          state.page = 1;
+          syncInputsFromState();
+          renderResults();
+        }
+        const ct = e.target.closest("[data-city]");
+        if (ct) {
+          state.loc = state.loc.toLowerCase() === ct.dataset.city.toLowerCase() ? "" : ct.dataset.city;
           state.page = 1;
           syncInputsFromState();
           renderResults();

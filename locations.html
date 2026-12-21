@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Jobs by Location – LD Steel Jobs</title>
+  <title>Steel Industry Cities &amp; Industrial Hubs – LD Steel Jobs</title>
+  <meta name="description" content="Explore steel jobs across India: Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Zirakpur, Patiala, Jalandhar, Amritsar, Khanna, Rajpura, Dera Bassi, Batala, Bathinda, Phagwara, Karnal, Raipur, Jamshedpur, Pune and all new areas.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -20,11 +22,30 @@
       await initDB();
       renderChrome("locations");
 
+      const dynHubs = getDynamicLocations();
+      const dynAreas = getDynamicAreas();
       const jobs = liveJobs();
       const cos = companiesList();
 
+      applySEO({
+        title: "Steel Industry Locations & Cities Across India – LD Steel Jobs",
+        description: `Explore live steel openings across ${dynHubs.map(h => h.city).join(", ")} and newly added industrial areas across India.`,
+        pagePath: "locations.html",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          "name": "Steel Industry Job Locations",
+          "itemListElement": dynHubs.map((h, idx) => ({
+            "@type": "ListItem",
+            "position": idx + 1,
+            "name": `${h.city} Steel Jobs`,
+            "url": `https://ldsteeljobs.in/jobs.html?loc=${encodeURIComponent(h.city)}`
+          }))
+        }
+      });
+
       const INDIA_MAP = `<svg viewBox="0 0 220 230" width="170" height="175" aria-hidden="true" style="display:block;margin:.4rem auto">
-        <path d="M98 16l22 10 12 22 28 16 14 26 26 8-6 22-24 14-14 26-24 38-18 20-16-24-22-36-20-26 6-30-16-20 18-24 14-24z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2"/>
+        <path d="M98 16l22 10 12 22 28 16 14 26 26 8-6 22-24 14-14 26-24 38-18 20-16-24-22-36-20-26 6-30-16-20 18-24 14-24z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
         <circle cx="96" cy="54" r="5" fill="#B91C1C"/><circle cx="145" cy="98" r="5" fill="#B91C1C"/>
         <circle cx="152" cy="116" r="5" fill="#B91C1C"/><circle cx="128" cy="126" r="5" fill="#B91C1C"/>
         <circle cx="76" cy="136" r="5" fill="#B91C1C"/><circle cx="130" cy="158" r="5" fill="#B91C1C"/>
@@ -33,8 +54,8 @@
       $("#loc-root").innerHTML = `
         ${innerBanner({
           crumb: "Locations",
-          titleHtml: `Jobs by <span class="txt-red">Location</span>`,
-          subtitle: "Find steel industry jobs in major industrial cities and steel hubs across India.",
+          titleHtml: `Steel Industry <span class="txt-red">Locations</span>`,
+          subtitle: "Explore major steel hubs & automatically discovered industrial areas across India.",
           bgImg: "images/banner-plant-night.jpg",
           hasOverlap: true
         })}
@@ -43,12 +64,12 @@
           <form class="float-sb" id="loc-search-form">
             <div class="sb-fld">
               <span id="ic-s"></span>
-              <input id="loc-q" placeholder="Search city, state or industrial area...">
+              <input id="loc-q" placeholder="Search city, area or steel belt (e.g. Gobindgarh, Mohali, Raipur)">
             </div>
             <div class="sb-fld">
               <span id="ic-p"></span>
               <select id="loc-state">
-                <option value="">All States</option>
+                <option value="">All Regions &amp; Cities</option>
                 ${STATES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
               </select>
             </div>
@@ -60,75 +81,76 @@
           <div class="loc-layout">
             <div>
               <div class="sec-head">
-                <h2><span class="txt-crimson">${ic("pin", 22)}</span> Top Hiring Locations</h2>
+                <h2><span class="txt-crimson">${ic("pin", 22)}</span> Active Steel Cities &amp; Hubs (${dynHubs.length})</h2>
                 <a class="head-link" href="jobs.html">View All Jobs &rarr;</a>
               </div>
               <div class="loc-grid" id="loc-cards"></div>
+
+              <div class="card" style="margin-top:1.4rem">
+                <h3 style="margin-bottom:.35rem">Active Industrial Areas &amp; Plant Zones (${dynAreas.length})</h3>
+                <p class="mut" style="margin-top:0;font-size:.86rem">Every new job posted automatically adds its city and industrial area here and into SEO indexing.</p>
+                <div class="chips" id="area-chips"></div>
+              </div>
             </div>
 
             <aside style="display:flex;flex-direction:column;gap:1.1rem">
               <div class="card" style="text-align:center">
-                <h3 style="margin-bottom:.2rem">Explore Jobs Across India</h3>
+                <h3 style="margin-bottom:.2rem">All-India Steel Network</h3>
                 <div style="width:36px;height:3px;background:var(--red);margin:.3rem auto .6rem;border-radius:99px"></div>
                 ${INDIA_MAP}
-                <p class="mut" style="font-size:.86rem;margin:.2rem 0 0">From integrated steel plants to rolling mills &amp; fabrication hubs.</p>
+                <p class="mut" style="font-size:.86rem;margin:.2rem 0 0">Covering core northern steel corridors, Tricity hubs, central foundries &amp; national clusters.</p>
               </div>
 
               <div class="state-panel">
-                <div class="state-panel-head">${ic("layers", 18)} Browse by State</div>
+                <div class="state-panel-head">${ic("layers", 18)} Browse by Region / Belt</div>
                 <div id="state-rows"></div>
               </div>
             </aside>
           </div>
 
           <div class="stats-card cols-3" style="margin-top:2rem">
-            <div>${ic("building", 30)}<div><b>${LOC_HUBS.length}+</b><span>Hiring Locations</span></div></div>
+            <div>${ic("pin", 30)}<div><b>${dynHubs.length}</b><span>Indexed Steel Cities</span></div></div>
             <div>${ic("factory", 30)}<div><b>${jobs.length}</b><span>Active Job Openings</span></div></div>
-            <div>${ic("users", 30)}<div><b>${cos.length}</b><span>Hiring Companies</span></div></div>
+            <div>${ic("building", 30)}<div><b>${cos.length}</b><span>Hiring Steel Plants</span></div></div>
           </div>
         </div>`;
 
       $("#ic-s").innerHTML = ic("search", 18);
       $("#ic-p").innerHTML = ic("pin", 18);
 
+      $("#area-chips").innerHTML = dynAreas.map(a =>
+        `<a class="chip" href="jobs.html?loc=${encodeURIComponent(a)}">${esc(a)}</a>`
+      ).join("") + `<a class="chip" href="jobs.html?loc=Other">Other Cities</a>`;
+
       function render() {
         const q = $("#loc-q").value.trim().toLowerCase();
         const st = $("#loc-state").value.toLowerCase();
 
-        // Include any city with open jobs plus key steel hubs
-        const hubMap = new Map(LOC_HUBS.map(h => [h.city.toLowerCase(), { ...h }]));
-        jobs.forEach(j => {
-          const key = (j.city || "").toLowerCase();
-          if (key && !hubMap.has(key)) {
-            hubMap.set(key, { city: j.city, state: j.state, img: "images/plant-campus.jpg" });
-          }
-        });
-
-        const hubs = [...hubMap.values()].filter(h =>
-          (!q || (h.city + " " + h.state).toLowerCase().includes(q)) &&
+        const hubs = dynHubs.filter(h =>
+          (!q || (h.city + " " + h.state + " " + (h.tag || "")).toLowerCase().includes(q)) &&
           (!st || h.state.toLowerCase() === st)
         );
 
         $("#loc-cards").innerHTML = hubs.map(h => {
           const count = jobs.filter(j => j.city.toLowerCase() === h.city.toLowerCase()).length;
           return `<a class="loc-card" href="jobs.html?loc=${encodeURIComponent(h.city)}">
-            <img src="${h.img}" alt="${esc(h.city)} steel plant hub">
+            <img src="${h.img}" alt="${esc(h.city)} steel industry hub">
             <div class="loc-card-body">
               <b>${esc(h.city)}</b>
-              <small>${esc(h.state)}</small>
+              <small>${esc(h.tag || h.state)}</small>
               <div class="loc-card-foot">
                 <span>${ic("brief", 13)} ${count} Job${count === 1 ? "" : "s"}</span>
                 <span class="loc-arr">${ic("chevR", 13)}</span>
               </div>
             </div>
           </a>`;
-        }).join("") || `<div class="panel" style="grid-column:1/-1">No matching locations found.</div>`;
+        }).join("") || `<div class="panel" style="grid-column:1/-1">No matching cities found.</div>`;
 
         $("#state-rows").innerHTML = STATES.map(s => {
-          const count = s === "Other"
-            ? jobs.filter(j => !STATES.slice(0, -1).includes(j.state)).length
+          const count = s === "Other City"
+            ? jobs.filter(j => !STATES.slice(0, -1).includes(j.state) || j.state === "Other City").length
             : jobs.filter(j => j.state === s).length;
-          return `<a class="state-row" href="jobs.html?loc=${encodeURIComponent(s)}">
+          return `<a class="state-row" href="jobs.html?loc=${encodeURIComponent(s === "Other City" ? "Other" : s)}">
             <span>${esc(s)} <span class="mut" style="font-weight:500">(${count})</span></span>
             <span>${ic("chevR", 15)}</span>
           </a>`;

@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Dashboard – LD Steel Jobs</title>
+  <title>Dashboard &amp; Monitor – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,6 +15,7 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
@@ -25,8 +27,14 @@
       }
       renderChrome("dash");
 
+      applySEO({
+        title: (u.role === "seeker" ? "Candidate Dashboard" : u.role === "admin" ? "Admin Panel" : "Employer Post Monitor") + " – LD Steel Jobs",
+        description: "Manage job applications, smart match alerts, or monitor job posts and applicants in 1 click.",
+        pagePath: "dashboard.html"
+      });
+
       let tab = getQuery().get("tab") || "";
-      let jobFilter = "";
+      let monitorJobId = getQuery().get("job") || "";
 
       const tabsHtml = list => {
         if (!list.includes(tab)) tab = list[0];
@@ -36,48 +44,137 @@
       function showAppDetailsModal(appId) {
         const a = D.apps.find(x => x.id === appId);
         if (!a) return;
-        const j = findJob(a.j) || { title: "Job", company: "" };
+        const j = findJob(a.j) || { title: "Job", company: "", conditions: {} };
         const cand = D.users.find(x => x.id === a.u) || {};
         const d = a.details || {};
         const photo = d.photo || cand.photo || "";
+        const cond = j.conditions || {};
+        const mScore = a.matchScore ?? computeMatch(j, { ...cand, ...d, ploc: d.currentLoc || cand.ploc })?.score ?? 0;
 
-        openModal(`Application: ${esc(d.name || cand.name || "Applicant")}`, `
-          <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem">
+        const condPass = [
+          { label: "Email Provided", ok: !!(d.email || cand.email) },
+          { label: "Contact No.", ok: !!(d.phone || cand.phone) },
+          { label: cond.reqResume ? "Resume Mandatory" : "Resume Attached", ok: !!(d.cv || cand.cv) || !cond.reqResume },
+          { label: `Exp >= ${cond.reqExpMin ?? j.exp ?? 0} yrs`, ok: Number(d.exp ?? cand.exp ?? 0) >= Number(cond.reqExpMin ?? j.exp ?? 0) },
+          { label: "Location / Address", ok: !!(d.currentLoc || cand.ploc) },
+          { label: "Work Tenure Listed", ok: !!(d.workTenure || cand.workTenure) }
+        ];
+
+        openModal(`Applicant Dossier: ${esc(d.name || cand.name || "Applicant")}`, `
+          <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
             ${av({ name: d.name || cand.name, photo }, 68)}
-            <div>
+            <div style="flex:1">
               <h3 style="margin:0">${esc(d.name || cand.name)}</h3>
               <p class="mut" style="margin:.15rem 0">${esc(j.title)} at ${esc(j.company)} · Status: <strong>${esc(a.status)}</strong></p>
-              <span class="pill recent">Applied ${esc(d.submittedAt || (a.hist[0] && a.hist[0][1]) || "")}</span>
+              <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+                <span class="pill recent">Applied ${esc(d.submittedAt || (a.hist[0] && a.hist[0][1]) || "")}</span>
+                <span class="match-badge">${ic("spark", 12)}${mScore}% Match</span>
+              </div>
             </div>
           </div>
+
+          <h4 style="margin-bottom:.35rem">Employer Conditions Verification</h4>
+          <div class="cond-grid" style="margin-bottom:.9rem">
+            ${condPass.map(c => `<div class="cond-item ${c.ok ? "pass" : "fail"}">${ic(c.ok ? "check" : "x", 14)}<span>${esc(c.label)}</span></div>`).join("")}
+          </div>
+
           <div class="specs-grid">
-            <div class="spec-box"><small>Phone / WhatsApp</small><b>${esc(d.phone || cand.phone || "—")}</b></div>
-            <div class="spec-box"><small>Email</small><b>${esc(d.email || cand.email || "—")}</b></div>
-            <div class="spec-box"><small>Current Location</small><b>${esc(d.currentLoc || cand.ploc || "—")}</b></div>
+            <div class="spec-box"><small>Contact Number</small><b>${esc(d.phone || cand.phone || "—")}</b></div>
+            <div class="spec-box"><small>Email Address</small><b>${esc(d.email || cand.email || "—")}</b></div>
+            <div class="spec-box"><small>Where They Live</small><b>${esc(d.currentLoc || cand.ploc || "—")}</b></div>
             <div class="spec-box"><small>Relocation</small><b>${esc(d.relocate || "—")}</b></div>
             <div class="spec-box"><small>Total Experience</small><b>${d.exp != null ? d.exp + " years" : (cand.exp ? cand.exp + " years" : "0 years")}</b></div>
-            <div class="spec-box"><small>Last / Current Role</small><b>${esc(d.lastRole || cand.headline || "—")}</b></div>
-            <div class="spec-box"><small>Education</small><b>${esc(d.edu || cand.edu || "—")}</b></div>
+            <div class="spec-box"><small>Working Tenure / Last Role</small><b>${esc(d.workTenure || d.lastRole || cand.workTenure || "—")}</b></div>
+            <div class="spec-box"><small>Qualification</small><b>${esc(d.edu || cand.edu || "—")}</b></div>
             <div class="spec-box"><small>Expected Salary</small><b>${d.expSal ? "₹" + Number(d.expSal).toLocaleString("en-IN") + "/mo" : "—"}</b></div>
-            <div class="spec-box"><small>Current Salary</small><b>${d.curSal ? "₹" + Number(d.curSal).toLocaleString("en-IN") + "/mo" : "—"}</b></div>
             <div class="spec-box"><small>Can Join In</small><b>${esc(d.notice || "—")}</b></div>
             <div class="spec-box"><small>Shift Comfort</small><b>${esc(d.shiftOk || "—")}</b></div>
             <div class="spec-box"><small>Resume / CV</small><b>${d.cv || cand.cv ? esc(d.cv || cand.cv) : "Not uploaded"}</b></div>
           </div>
-          ${(d.skills || cand.skills) ? `<p><strong>Skills:</strong> ${esc(d.skills || cand.skills)}</p>` : ""}
+          ${(d.skills || cand.skills) ? `<p><strong>Skills &amp; Machinery:</strong> ${esc(d.skills || cand.skills)}</p>` : ""}
           ${(d.docsReady || []).length ? `<p><strong>Documents Ready:</strong> ${d.docsReady.map(x => `<span class="pill perk">${esc(x)}</span>`).join(" ")}</p>` : ""}
-          ${d.note ? `<div class="panel" style="background:#F8FAFC"><strong>Cover Message / Work Summary:</strong><p style="margin:.3rem 0 0;white-space:pre-line">${esc(d.note)}</p></div>` : ""}
+          ${d.note ? `<div class="panel" style="background:#F8FAFC"><strong>Work Summary / Note:</strong><p style="margin:.3rem 0 0;white-space:pre-line">${esc(d.note)}</p></div>` : ""}
           ${d.cvData ? `<p style="margin-top:.8rem"><a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
         `);
+      }
+
+      function renderAlertsTab() {
+        const notifs = userNotifications(u.id);
+        const prefs = u.alerts || { enabled: true, city: u.ploc || "", minSal: "" };
+        return `
+          ${u.role === "seeker" ? `
+            <form class="card" id="alert-prefs-form" style="margin-bottom:1rem">
+              <h3 style="margin-bottom:.2rem">${ic("bell", 18)} Smart Job Notification Settings</h3>
+              <p class="mut" style="margin-top:0;font-size:.9rem">Get notified automatically whenever a new steel job matches your skills, interested area, city, or salary target.</p>
+              <div class="row">
+                <div>
+                  <label>Preferred City Alert</label>
+                  <select name="city">
+                    <option value="">All Active Steel Cities</option>
+                    ${getDynamicLocations().map(h => `<option value="${esc(h.city)}" ${prefs.city === h.city ? "selected" : ""}>${esc(h.city)}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label>Minimum Salary Alert (₹/mo)</label>
+                  <input name="minSal" type="number" min="0" value="${esc(prefs.minSal || "")}" placeholder="e.g. 20000">
+                </div>
+              </div>
+              <label class="chk-item" style="margin:.75rem 0"><input type="checkbox" name="enabled" ${prefs.enabled !== false ? "checked" : ""}> Enable Smart Job Match Notifications</label>
+              <button type="submit" class="btn sm">Save Alert Preferences</button>
+            </form>` : ""}
+
+          <div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <h3 style="margin:0">Notification Feed (${notifs.length})</h3>
+              <button type="button" class="btn sm alt" id="dash-mark-read">Mark All Read</button>
+            </div>
+            ${notifs.map(n => `<a href="${esc(n.link)}" class="panel" style="display:block;text-decoration:none;color:inherit;margin-bottom:.55rem;${n.read ? "" : "border-left:4px solid var(--red);background:#FEF2F2"}">
+              <strong>${esc(n.title)}</strong>
+              <div class="mut" style="font-size:.88rem">${esc(n.body)} · ${esc(relDate(n.date))}</div>
+            </a>`).join("") || `<p class="mut" style="margin:0">No notifications yet.</p>`}
+          </div>`;
       }
 
       function renderSeeker() {
         const mine = D.apps.filter(a => a.u === u.id);
         const sv = D.saved.filter(s => s.u === u.id);
-        let body = "";
+        const matched = [...liveJobs()]
+          .map(j => ({ j, m: computeMatch(j, u) }))
+          .sort((a, b) => (b.m?.score || 0) - (a.m?.score || 0));
 
-        if (tab === "Saved Jobs") {
+        let body = "";
+        if (tab === "Smart Matches") {
+          body = `<div class="panel" style="margin-bottom:.85rem;background:#ECFDF5;border-color:#A7F3D0">
+            <strong>Smart Job Matching Active:</strong> Jobs are ranked by your skills (${esc(u.skills || "not set yet")}), city (${esc(u.ploc || "All India")}), experience (${esc(u.exp || 0)} yrs), and expected salary.
+            ${profilePct(u) < 70 ? ` <a href="profile.html" style="font-weight:700">Complete profile (${profilePct(u)}%) for better matches &rarr;</a>` : ""}
+          </div>
+          <div class="jobs">${matched.slice(0, 8).map(x => jobCard(x.j)).join("")}</div>`;
+        } else if (tab === "Saved Jobs") {
           body = `<div class="jobs">${sv.map(s => findJob(s.j)).filter(Boolean).map(jobCard).join("") || `<div class="panel">No saved jobs yet. <a href="jobs.html">Browse steel jobs</a></div>`}</div>`;
+        } else if (tab === "Smart Alerts") {
+          body = renderAlertsTab();
+        } else if (tab === "SEO & Sitemap") {
+          const seo = D.seoLog || {};
+          const xml = buildSitemapXml();
+          body = `<div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <div>
+                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
+                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
+              </div>
+              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
+            </div>
+            <div class="kp">
+              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
+              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
+              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
+              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
+            </div>
+            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
+            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+            <h4>Live Generated Sitemap Preview</h4>
+            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
+          </div>`;
         } else {
           body = mine.map(a => {
             const j = findJob(a.j) || { title: "Removed job", company: "", id: "" };
@@ -87,9 +184,12 @@
                 <div>
                   <strong style="font-size:1.08rem">${j.id ? `<a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</strong>
                   <span class="mut"> · ${esc(j.company)}</span>
-                  <div style="margin:.35rem 0">Status: <span class="tag b">${esc(a.status)}</span></div>
+                  <div style="margin:.35rem 0;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+                    <span class="tag b">${esc(a.status)}</span>
+                    ${a.matchScore ? `<span class="match-badge">${a.matchScore}% Match</span>` : ""}
+                  </div>
                   <div class="mut" style="font-size:.86rem">${a.hist.map(h => `${esc(h[0])} (${esc(h[1])})`).join(" &rarr; ")}</div>
-                  ${d.expSal ? `<div class="mut" style="font-size:.86rem;margin-top:.25rem">Expected: ₹${Number(d.expSal).toLocaleString("en-IN")}/mo · Join: ${esc(d.notice || "Immediate")}</div>` : ""}
+                  ${d.expSal ? `<div class="mut" style="font-size:.86rem;margin-top:.25rem">Expected: ₹${Number(d.expSal).toLocaleString("en-IN")}/mo · Tenure: ${esc(d.workTenure || "—")}</div>` : ""}
                 </div>
                 <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                   <button type="button" class="btn sm alt" data-viewapp="${esc(a.id)}">View Application</button>
@@ -97,14 +197,14 @@
                 </div>
               </div>
             </div>`;
-          }).join("") || `<div class="panel">No applications yet. <a href="jobs.html">Find jobs</a></div>`;
+          }).join("") || `<div class="panel">No applications yet. <a href="jobs.html">Find steel jobs</a></div>`;
         }
 
         $("#dash-root").innerHTML = `
           ${innerBanner({
-            crumb: "Dashboard",
+            crumb: "Candidate Dashboard",
             titleHtml: `Hello, <span class="txt-red">${esc(u.name)}</span>`,
-            subtitle: u.headline || "Track your steel job applications, saved openings, and profile strength.",
+            subtitle: u.headline || "Candidate Workspace · Smart Matches, Notifications & Application Tracker.",
             bgImg: "images/banner-coils.jpg"
           })}
           <div class="wrap">
@@ -112,21 +212,67 @@
               <div style="display:flex;gap:.9rem;align-items:center">
                 ${av(u, 54)}
                 <div>
-                  <h2 style="margin:0">My Applications &amp; Saved Jobs</h2>
-                  <span class="mut">Profile strength: ${profilePct(u)}%</span>
+                  <span class="role-tag seeker">Candidate Account</span>
+                  <h2 style="margin:.2rem 0 0">Job Seeker Workspace</h2>
+                  <span class="mut">Profile strength: ${profilePct(u)}% · ${esc(u.ploc || "All India")}</span>
                 </div>
               </div>
               <a class="btn alt sm" href="profile.html">${ic("user", 15)} Edit Profile &amp; Photo</a>
             </div>
             <div class="kp">
+              <div><b>${matched.filter(x => (x.m?.score || 0) >= 60).length}</b>Smart Matches</div>
               <div><b>${mine.length}</b>Applied</div>
-              <div><b>${mine.filter(a => ["Shortlisted", "Interview", "Offered"].includes(a.status)).length}</b>In progress</div>
-              <div><b>${mine.filter(a => a.status === "Hired").length}</b>Hired</div>
-              <div><b>${sv.length}</b>Saved</div>
+              <div><b>${mine.filter(a => ["Shortlisted", "Interview", "Offered", "Hired"].includes(a.status)).length}</b>Shortlisted / Active</div>
+              <div><b>${unreadNotifCount(u.id)}</b>Unread Alerts</div>
             </div>
-            ${tabsHtml(["Applied Jobs", "Saved Jobs"])}
+            ${tabsHtml(["Smart Matches", "Applied Jobs", "Saved Jobs", "Smart Alerts"])}
             ${body}
           </div>`;
+      }
+
+      function renderApplicantRow(a, j) {
+        const c = D.users.find(x => x.id === a.u) || {};
+        const d = a.details || {};
+        const photo = d.photo || c.photo || "";
+        const mScore = a.matchScore ?? computeMatch(j, { ...c, ...d, ploc: d.currentLoc || c.ploc })?.score ?? 0;
+        const cond = j.conditions || {};
+        const hasResume = !!(d.cv || c.cv);
+        const meetsExp = Number(d.exp ?? c.exp ?? 0) >= Number(cond.reqExpMin ?? j.exp ?? 0);
+
+        return `<div class="panel" style="margin-bottom:.75rem">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+            <div style="display:flex;gap:.85rem;align-items:flex-start;flex:1;min-width:260px">
+              ${av({ name: d.name || c.name, photo }, 56)}
+              <div>
+                <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+                  <strong style="font-size:1.06rem">${esc(d.name || c.name)}</strong>
+                  <span class="match-badge">${ic("spark", 12)}${mScore}% Match</span>
+                </div>
+                <div class="mut" style="font-size:.88rem;margin:.18rem 0">
+                  For <strong>${esc(j.title)}</strong> · ${esc(d.phone || c.phone || "")} · ${esc(d.email || c.email || "")}
+                </div>
+                <div class="mut" style="font-size:.86rem">
+                  Lives in: <strong>${esc(d.currentLoc || c.ploc || "—")}</strong> · Tenure: <strong>${esc(d.workTenure || "—")}</strong> · Exp: <strong>${d.exp ?? c.exp ?? 0} yrs</strong>
+                </div>
+                <div class="job-pills">
+                  <span class="pill ${hasResume || !cond.reqResume ? "perk" : "recent"}">${hasResume ? "✓ Resume: " + esc(d.cv || c.cv) : (cond.reqResume ? "✗ No Resume" : "No Resume")}</span>
+                  <span class="pill ${meetsExp ? "perk" : ""}">${meetsExp ? "✓ Meets Exp" : "Below Exp"}</span>
+                  ${d.expSal ? `<span class="pill">Exp Sal: ₹${Number(d.expSal).toLocaleString("en-IN")}/mo</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div style="min-width:210px">
+              <label style="margin-top:0">1-Click Pipeline Action</label>
+              <select data-st="${esc(a.id)}">
+                ${ST.map(s => `<option ${s === a.status ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <div style="display:flex;gap:.45rem;margin-top:.45rem">
+                <button type="button" class="btn sm alt" style="flex:1" data-viewapp="${esc(a.id)}">Monitor Details</button>
+                ${d.cvData ? `<a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">CV</a>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>`;
       }
 
       function renderEmployer() {
@@ -135,68 +281,126 @@
         const vs = u.vs || "Unverified";
         let body = "";
 
-        if (tab === "Applicants") {
-          const filteredApps = jobFilter ? allApps.filter(a => a.j === jobFilter) : allApps;
-          body = `
-            <div class="panel" style="margin-bottom:.85rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
-              <label style="margin:0">Filter by Job:</label>
-              <select id="app-job-flt" style="max-width:320px">
-                <option value="">All Posted Jobs (${allApps.length})</option>
-                ${myJobs.map(j => `<option value="${esc(j.id)}" ${jobFilter === j.id ? "selected" : ""}>${esc(j.title)} (${allApps.filter(a => a.j === j.id).length})</option>`).join("")}
-              </select>
+        if (tab === "Post Monitor") {
+          const activeMonitoredJob = monitorJobId ? myJobs.find(j => j.id === monitorJobId) : null;
+          if (activeMonitoredJob) {
+            const postApps = allApps
+              .filter(a => a.j === activeMonitoredJob.id)
+              .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+            const avgMatch = postApps.length
+              ? Math.round(postApps.reduce((s, a) => s + (a.matchScore || 0), 0) / postApps.length)
+              : 0;
+            const cond = activeMonitoredJob.conditions || {};
+
+            body = `
+              <div class="card" style="margin-bottom:1rem;border-left:4px solid var(--navy)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+                  <div>
+                    <button type="button" class="btn sm alt" id="back-all-posts">&larr; All Job Posts</button>
+                    <h2 style="margin:.6rem 0 .2rem">${esc(activeMonitoredJob.title)} — Post Monitor</h2>
+                    <span class="mut">${esc(activeMonitoredJob.city)}, ${esc(activeMonitoredJob.state)} · ${sal(activeMonitoredJob)} · Vacancies: ${activeMonitoredJob.vac}</span>
+                  </div>
+                  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                    <a class="btn sm alt" href="post-job.html?edit=${encodeURIComponent(activeMonitoredJob.id)}">Edit Post</a>
+                    <button type="button" class="btn sm alt" data-closejob="${esc(activeMonitoredJob.id)}">${activeMonitoredJob.open ? "Close Vacancy" : "Reopen"}</button>
+                  </div>
+                </div>
+                <div class="kp" style="margin-top:1rem;margin-bottom:.6rem">
+                  <div><b>${postApps.length}</b>Total Applied</div>
+                  <div><b>${postApps.filter(a => a.status === "Shortlisted" || a.status === "Interview").length}</b>Shortlisted / Interview</div>
+                  <div><b>${postApps.filter(a => a.status === "Hired").length}</b>Hired</div>
+                  <div><b>${avgMatch}%</b>Avg Match</div>
+                </div>
+                <div class="chips">
+                  <span class="pill">${cond.reqResume ? "Condition: Resume Mandatory" : "Resume Optional"}</span>
+                  <span class="pill">Min Exp: ${cond.reqExpMin ?? activeMonitoredJob.exp} yrs</span>
+                  <span class="pill">Qualification: ${esc(cond.reqEdu || activeMonitoredJob.edu)}</span>
+                </div>
+              </div>
+              ${postApps.map(a => renderApplicantRow(a, activeMonitoredJob)).join("") || `<div class="panel">No candidates have applied to this job post yet.</div>`}`;
+          } else if (tab === "SEO & Sitemap") {
+          const seo = D.seoLog || {};
+          const xml = buildSitemapXml();
+          body = `<div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <div>
+                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
+                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
+              </div>
+              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
             </div>
-            ${filteredApps.map(a => {
-              const j = findJob(a.j) || { title: "Job" };
-              const c = D.users.find(x => x.id === a.u) || {};
-              const d = a.details || {};
-              const photo = d.photo || c.photo || "";
-              return `<div class="panel" style="margin-bottom:.75rem">
-                <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
-                  <div style="display:flex;gap:.85rem;align-items:flex-start">
-                    ${av({ name: d.name || c.name, photo }, 54)}
-                    <div>
-                      <strong style="font-size:1.06rem">${esc(d.name || c.name)}</strong>
-                      <span class="mut"> applied for <strong>${esc(j.title)}</strong></span>
-                      <div class="mut" style="font-size:.88rem;margin:.2rem 0">
-                        ${esc(d.phone || c.phone || "")} · ${esc(d.email || c.email || "")} · ${esc(d.currentLoc || c.ploc || "")}
-                      </div>
-                      <div class="job-pills">
-                        <span class="pill">${d.exp != null ? d.exp + " yrs exp" : (c.exp ? c.exp + " yrs" : "Fresher")}</span>
-                        ${(d.edu || c.edu) ? `<span class="pill">${esc(d.edu || c.edu)}</span>` : ""}
-                        ${d.expSal ? `<span class="pill">Expected ₹${Number(d.expSal).toLocaleString("en-IN")}/mo</span>` : ""}
-                        ${d.notice ? `<span class="pill perk">Join: ${esc(d.notice)}</span>` : ""}
-                      </div>
+            <div class="kp">
+              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
+              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
+              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
+              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
+            </div>
+            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
+            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+            <h4>Live Generated Sitemap Preview</h4>
+            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
+          </div>`;
+        } else {
+            body = myJobs.map(j => {
+              const postApps = allApps.filter(a => a.j === j.id);
+              const shortlisted = postApps.filter(a => ["Shortlisted", "Interview", "Offered", "Hired"].includes(a.status)).length;
+              return `<div class="card" style="margin-bottom:.85rem">
+                <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+                  <div>
+                    <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+                      <strong style="font-size:1.15rem"><a href="job.html?id=${encodeURIComponent(j.id)}" style="text-decoration:none;color:var(--navy)">${esc(j.title)}</a></strong>
+                      <span class="tag ${j.open ? "v" : "u"}">${j.open ? "Active" : "Closed"}</span>
+                    </div>
+                    <div class="mut" style="font-size:.9rem;margin-top:.2rem">
+                      ${esc(j.city)}, ${esc(j.state)} · ${sal(j)} · ${esc(j.shift)} · Posted ${relDate(j.date)}
+                    </div>
+                    <div class="job-pills">
+                      <span class="pill recent">${postApps.length} Applicant${postApps.length === 1 ? "" : "s"}</span>
+                      <span class="pill perk">${shortlisted} Shortlisted / Hired</span>
+                      <span class="pill">${j.vac} Vacancies</span>
                     </div>
                   </div>
-                  <div style="min-width:200px">
-                    <label style="margin-top:0">Application Status</label>
-                    <select data-st="${esc(a.id)}">
-                      ${ST.map(s => `<option ${s === a.status ? "selected" : ""}>${s}</option>`).join("")}
-                    </select>
-                    <button type="button" class="btn sm alt" style="width:100%;margin-top:.45rem" data-viewapp="${esc(a.id)}">View Full Application</button>
+                  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                    <button type="button" class="btn sm navy" data-monitor="${esc(j.id)}">Monitor Post (${postApps.length})</button>
+                    <a class="btn sm alt" href="post-job.html?edit=${encodeURIComponent(j.id)}">Edit</a>
+                    <button type="button" class="btn sm alt" data-closejob="${esc(j.id)}">${j.open ? "Close" : "Reopen"}</button>
                   </div>
                 </div>
               </div>`;
-            }).join("") || `<div class="panel">No applicants yet.</div>`}`;
-        } else if (tab === "My Jobs") {
-          body = myJobs.map(j => {
-            const count = D.apps.filter(a => a.j === j.id).length;
-            return `<div class="panel" style="margin-bottom:.75rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+            }).join("") || `<div class="panel">No job posts yet. <a href="post-job.html">Post your first steel job</a></div>`;
+          }
+        } else if (tab === "All Applicants") {
+          const sorted = [...allApps].sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+          body = sorted.map(a => renderApplicantRow(a, findJob(a.j) || { title: "Job", conditions: {} })).join("") || `<div class="panel">No applicants yet.</div>`;
+        } else if (tab === "Smart Alerts") {
+          body = renderAlertsTab();
+        } else if (tab === "SEO & Sitemap") {
+          const seo = D.seoLog || {};
+          const xml = buildSitemapXml();
+          body = `<div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
               <div>
-                <strong><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></strong> · ${esc(j.city)}, ${esc(j.state)}
-                <div class="mut" style="font-size:.88rem">${sal(j)} · ${esc(j.shift || "Day Shift")} · ${count} applicant${count === 1 ? "" : "s"} · <strong>${j.open ? "Open" : "Closed"}</strong></div>
+                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
+                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
               </div>
-              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <a class="btn sm alt" href="post-job.html?edit=${encodeURIComponent(j.id)}">Edit</a>
-                <button type="button" class="btn sm alt" data-closejob="${esc(j.id)}">${j.open ? "Close Vacancy" : "Reopen"}</button>
-              </div>
-            </div>`;
-          }).join("") || `<div class="panel">No jobs posted yet. <a href="post-job.html">Post your first job</a></div>`;
+              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
+            </div>
+            <div class="kp">
+              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
+              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
+              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
+              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
+            </div>
+            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
+            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+            <h4>Live Generated Sitemap Preview</h4>
+            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
+          </div>`;
         } else {
           body = `
             <div class="kp">
-              <div><b>${myJobs.length}</b>Jobs posted</div>
-              <div><b>${allApps.length}</b>Applications</div>
+              <div><b>${myJobs.length}</b>Job Posts</div>
+              <div><b>${allApps.length}</b>Total Applicants</div>
               <div><b>${allApps.filter(a => a.status === "Shortlisted").length}</b>Shortlisted</div>
               <div><b>${allApps.filter(a => a.status === "Hired").length}</b>Hired</div>
             </div>
@@ -209,7 +413,7 @@
                   <div class="mut" style="font-size:.88rem">${esc(u.city || "Add city in profile")}</div>
                 </div>
               </div>
-              <p class="mut">The Verified badge is issued after admin reviews your company registration / GST / business document.</p>
+              <p class="mut">Submit your company GST / Udyam / factory registration document to receive the Verified Plant badge.</p>
               ${vs === "Unverified" || vs === "Rejected" ? `
                 <label>Business Document (GST / Udyam / Incorporation PDF or Image)</label>
                 <input type="file" id="vdoc" accept=".pdf,.jpg,.jpeg,.png">
@@ -220,23 +424,27 @@
 
         $("#dash-root").innerHTML = `
           ${innerBanner({
-            crumb: "Employer Dashboard",
+            crumb: "Employer Monitor",
             titleHtml: `${esc(u.company)}`,
-            subtitle: `Manage posted steel jobs, verify your company, and review candidate applications.`,
+            subtitle: `Employer Account · Monitor job posts, candidate conditions, match scores, and hiring status in 1 click.`,
             bgImg: "images/banner-post-job.jpg"
           })}
           <div class="wrap">
             <div class="sec-head">
               <div style="display:flex;gap:.9rem;align-items:center">
                 ${av(u, 52)}
-                <div><h2 style="margin:0">Employer Workspace</h2><span class="mut">${esc(u.name)}</span></div>
+                <div>
+                  <span class="role-tag">Employer Account</span>
+                  <h2 style="margin:.2rem 0 0">Post Monitor System</h2>
+                  <span class="mut">${esc(u.name)} · ${esc(u.role)}</span>
+                </div>
               </div>
               <div style="display:flex;gap:.55rem;flex-wrap:wrap">
-                <a class="btn alt sm" href="profile.html">Edit Profile &amp; Logo</a>
+                <a class="btn alt sm" href="profile.html">Company Profile &amp; Logo</a>
                 <a class="btn sm" href="post-job.html">${ic("plus", 15)} Post a Job</a>
               </div>
             </div>
-            ${tabsHtml(["Overview", "My Jobs", "Applicants"])}
+            ${tabsHtml(["Post Monitor", "All Applicants", "Overview", "Smart Alerts"])}
             ${body}
           </div>`;
       }
@@ -261,10 +469,11 @@
           </table></div>`;
         } else if (tab === "Jobs") {
           body = `<div class="card scroll"><table>
-            <tr><th>Job</th><th>Company</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Job</th><th>Company</th><th>City</th><th>Status</th><th>Action</th></tr>
             ${D.jobs.map(j => `<tr>
               <td><a href="job.html?id=${encodeURIComponent(j.id)}"><strong>${esc(j.title)}</strong></a></td>
               <td>${esc(j.company)}</td>
+              <td>${esc(j.city)}</td>
               <td>${j.open ? "Active" : "Closed"}</td>
               <td><button type="button" class="btn sm bad" data-deljob="${esc(j.id)}">Remove</button></td>
             </tr>`).join("")}
@@ -279,14 +488,35 @@
               <td>${esc(q.date)}</td>
             </tr>`).join("") || `<tr><td colspan="4">No contact inquiries yet</td></tr>`}
           </table></div>`;
+        } else if (tab === "SEO & Sitemap") {
+          const seo = D.seoLog || {};
+          const xml = buildSitemapXml();
+          body = `<div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <div>
+                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
+                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
+              </div>
+              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
+            </div>
+            <div class="kp">
+              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
+              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
+              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
+              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
+            </div>
+            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
+            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+            <h4>Live Generated Sitemap Preview</h4>
+            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
+          </div>`;
         } else {
           body = `<div class="kp">
             <div><b>${us.length}</b>Users</div>
-            <div><b>${us.filter(x => x.role === "seeker").length}</b>Job seekers</div>
-            <div><b>${cos.length}</b>Companies</div>
+            <div><b>${us.filter(x => x.role === "seeker").length}</b>Candidates</div>
+            <div><b>${cos.length}</b>Employers</div>
             <div><b>${cos.filter(c => c.vs === "Verified").length}</b>Verified</div>
-            <div><b>${cos.filter(c => c.vs === "Pending").length}</b>Pending</div>
-            <div><b>${liveJobs().length}</b>Active jobs</div>
+            <div><b>${liveJobs().length}</b>Active Jobs</div>
             <div><b>${D.apps.length}</b>Applications</div>
           </div>`;
         }
@@ -295,11 +525,11 @@
           ${innerBanner({
             crumb: "Admin Panel",
             titleHtml: `Platform <span class="txt-red">Administration</span>`,
-            subtitle: "Verify companies, moderate job listings, and review support inquiries.",
+            subtitle: "Verify steel employers, moderate listings, review inquiries & inspect auto-SEO sitemap.",
             bgImg: "images/banner-coils.jpg"
           })}
           <div class="wrap">
-            ${tabsHtml(["Overview", "Companies", "Jobs", "Inquiries"])}
+            ${tabsHtml(["Overview", "Companies", "Jobs", "Inquiries", "SEO & Sitemap"])}
             ${body}
           </div>`;
       }
@@ -314,10 +544,22 @@
 
       document.addEventListener("click", e => {
         const t = e.target.closest("[data-tab]");
-        if (t) { tab = t.dataset.tab; render(); }
+        if (t) { tab = t.dataset.tab; monitorJobId = ""; render(); }
+
+        const mon = e.target.closest("[data-monitor]");
+        if (mon) { tab = "Post Monitor"; monitorJobId = mon.dataset.monitor; render(); }
+
+        if (e.target.closest("#back-all-posts")) { monitorJobId = ""; render(); }
 
         const va = e.target.closest("[data-viewapp]");
         if (va) showAppDetailsModal(va.dataset.viewapp);
+
+        if (e.target.closest("#dash-mark-read")) {
+          markAllNotifsRead(u.id);
+          renderChrome("dash");
+          render();
+          toast("Notifications marked as read");
+        }
 
         const wd = e.target.closest("[data-wd]");
         if (wd) {
@@ -325,10 +567,19 @@
           if (a) { a.status = "Withdrawn"; a.hist.push(["Withdrawn", today()]); saveDB(); toast("Application withdrawn"); render(); }
         }
 
+        if (e.target.closest("#dl-sitemap-btn")) {
+          const blob = new Blob([buildSitemapXml()], { type: "application/xml" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "sitemap.xml";
+          a.click();
+          toast("Dynamic sitemap.xml downloaded");
+        }
+
         const cj = e.target.closest("[data-closejob]");
         if (cj) {
           const j = findJob(cj.dataset.closejob);
-          if (j) { j.open = !j.open; saveDB(); toast(j.open ? "Vacancy reopened" : "Vacancy closed"); render(); }
+          if (j) { j.open = !j.open; syncDynamicSEOIndex(); JobQueryCache.invalidate(); saveDB(); toast(j.open ? "Vacancy reopened" : "Vacancy closed"); render(); }
         }
 
         if (e.target.closest("#vsub-btn")) {
@@ -351,22 +602,50 @@
         const dj = e.target.closest("[data-deljob]");
         if (dj) {
           D.jobs = D.jobs.filter(j => j.id !== dj.dataset.deljob);
+          syncDynamicSEOIndex();
+          JobQueryCache.invalidate();
           saveDB();
-          toast("Job removed");
+          toast("Job removed & sitemap updated");
           render();
         }
       });
 
       document.addEventListener("change", e => {
-        if (e.target.id === "app-job-flt") { jobFilter = e.target.value; render(); }
         if (e.target.dataset.st) {
           const a = D.apps.find(x => x.id === e.target.dataset.st);
           if (a) {
             a.status = e.target.value;
             a.hist.push([e.target.value, today()]);
+            const j = findJob(a.j);
+            if (j) {
+              addNotification(
+                a.u,
+                `Application Update: ${a.status}`,
+                `${j.company} updated your application for ${j.title} to ${a.status}`,
+                "dashboard.html?tab=Applied+Jobs",
+                "status"
+              );
+            }
             saveDB();
-            toast("Applicant status updated to " + e.target.value);
+            toast("Status updated & applicant notified");
           }
+        }
+      });
+
+      document.addEventListener("submit", e => {
+        if (e.target.id === "alert-prefs-form") {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          u.alerts = {
+            enabled: !!fd.get("enabled"),
+            city: fd.get("city"),
+            minSal: fd.get("minSal")
+          };
+          saveDB();
+          syncSmartJobAlerts(u);
+          renderChrome("dash");
+          render();
+          toast("Smart Job Alert preferences saved");
         }
       });
 

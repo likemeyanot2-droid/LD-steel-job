@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Register – LD Steel Jobs</title>
+  <title>Create Account – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,40 +14,49 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
       await initDB();
       renderChrome("register");
 
+      applySEO({
+        title: "Register – Candidate or Steel Industry Employer | LD Steel Jobs",
+        description: "Create a Candidate account with Name, Contact, Email, Full Address & 1–2 Interested Areas, or an Employer account to post jobs and monitor applicants.",
+        pagePath: "register.html"
+      });
+
       const qs = getQuery();
       const next = qs.get("next");
       const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
       let mode = qs.get("type") === "employer" ? "employer" : "seeker";
       let regPhoto = "";
+      let regPhotoFile = null;
+      let pickedInterests = [];
 
       $("#reg-root").innerHTML = `
         ${authSplitLeft()}
         <div class="auth-right">
-          <div class="auth-card" style="max-width:490px">
+          <div class="auth-card" style="max-width:520px">
             <div class="seg-toggle">
               <a href="login.html${nextQ}">Login</a>
               <a class="on" href="register.html${nextQ}">Register</a>
             </div>
 
-            <div style="text-align:center;margin-bottom:1rem">
+            <div style="text-align:center;margin-bottom:.9rem">
               <h2 style="font-size:1.7rem;margin-bottom:.2rem">Create Your Account</h2>
-              <p class="mut" style="margin:0;font-size:.9rem">Join India's dedicated steel industry job portal</p>
+              <p class="mut" style="margin:0;font-size:.88rem">Separate accounts for Candidates and Steel Employers</p>
             </div>
 
             <div class="choice" style="margin-bottom:1rem">
               <button type="button" id="choose-seeker">
-                <span class="tic" style="width:38px;height:38px">${ic("search", 18)}</span>
-                <span><strong style="display:block;font-size:.95rem">Find a Job</strong><small class="mut">Job Seeker</small></span>
+                <span class="tic" style="width:38px;height:38px">${ic("user", 18)}</span>
+                <span><strong style="display:block;font-size:.94rem">Candidate Account</strong><small class="mut">Normal Signup &amp; Apply</small></span>
               </button>
               <button type="button" id="choose-emp">
-                <span class="tic" style="width:38px;height:38px">${ic("building", 18)}</span>
-                <span><strong style="display:block;font-size:.95rem">Hire Workers</strong><small class="mut">Employer / HR</small></span>
+                <span class="tic" style="width:38px;height:38px;background:var(--navy);color:#fff">${ic("building", 18)}</span>
+                <span><strong style="display:block;font-size:.94rem">Employer Account</strong><small class="mut">Post &amp; Monitor System</small></span>
               </button>
             </div>
 
@@ -59,11 +69,11 @@
         $("#choose-emp").classList.toggle("active", mode === "employer");
 
         const roleOpts = mode === "seeker"
-          ? `<option value="seeker">Job Seeker</option>`
-          : `<option value="employer">Employer / Steel Company</option>
-             <option value="hr">HR Manager</option>
+          ? `<option value="seeker">Job Seeker / Candidate</option>`
+          : `<option value="employer">Steel Plant / Employer</option>
+             <option value="hr">Plant HR Manager</option>
              <option value="agency">Recruitment Agency</option>
-             <option value="contractor">Contractor</option>
+             <option value="contractor">Industrial Contractor</option>
              <option value="supplier">Labour Supplier</option>`;
 
         $("#rf").innerHTML = `
@@ -79,44 +89,73 @@
               </div>
             </div>
 
-            <div class="row">
-              <div>
-                <label>Register as</label>
-                <select name="role">${roleOpts}</select>
-              </div>
-              <div>
-                <label>Full Name *</label>
-                <input name="name" required placeholder="Your full name">
-              </div>
-            </div>
-
-            ${mode === "seeker" ? "" : `<label>Company / Business Name *</label><input name="company" required placeholder="e.g. Jindal Fab Works">`}
+            ${mode === "seeker" ? `<input type="hidden" name="role" value="seeker">` : `
+              <label>Account Role</label>
+              <select name="role">${roleOpts}</select>
+              <label>Company / Steel Plant Name *</label>
+              <input name="company" required placeholder="e.g. Gobindgarh Ispat Udyog">
+            `}
 
             <div class="row">
-              <div>
-                <label>Email *</label>
-                <input name="email" type="email" required placeholder="you@example.com">
-              </div>
-              <div>
-                <label>Phone / WhatsApp *</label>
-                <input name="phone" inputmode="tel" pattern="[0-9+ ]{10,14}" required placeholder="10-digit mobile">
-              </div>
+              <div><label>Full Name *</label><input name="name" required placeholder="Your full name"></div>
+              <div><label>Contact Number *</label><input name="phone" inputmode="tel" pattern="[0-9+ ]{10,14}" required placeholder="10-digit mobile"></div>
             </div>
+
+            <label>Email ID *</label>
+            <input name="email" type="email" required placeholder="you@example.com">
+
+            ${mode === "seeker" ? `
+              <label>Full Address (House/Street, Area, City) *</label>
+              <input name="address" required placeholder="e.g. Street 4, Focal Point Phase V, Ludhiana" list="steel-cities">
+              <datalist id="steel-cities">${getDynamicLocations().map(h => `<option value="${esc(h.city)}">`).join("")}</datalist>
+
+              <label>Interested Area (Choose 1 or max 2) * <span class="mut" id="int-cnt" style="font-weight:500">(${pickedInterests.length}/2 selected)</span></label>
+              <div class="chips" id="int-chips" style="margin-top:.35rem">
+                ${CATS.map((c, idx) => `<button type="button" class="chip ${pickedInterests.includes(idx) ? "active" : ""}" data-int="${idx}">${esc(c.n.replace(" Jobs", ""))}</button>`).join("")}
+              </div>
+              <p class="mut" style="font-size:.8rem;margin:.35rem 0 0">You can add, change, or delete any interested area later in your Profile.</p>
+            ` : ""}
 
             <label>Password (min 8 characters) *</label>
             <input name="pw" type="password" minlength="8" required placeholder="Create password">
 
             <p class="err" id="fe"></p>
-            <button type="submit" class="btn" style="width:100%;margin-top:.4rem">Create Account</button>
+            <button type="submit" class="btn ${mode === "employer" ? "navy" : ""}" style="width:100%;margin-top:.4rem">
+              ${mode === "employer" ? "Create Employer Account" : "Create Candidate Account"}
+            </button>
+
+            <div class="or-line">Or continue with</div>
+            <a class="google-btn" href="login.html${nextQ}" style="text-decoration:none">${GOOGLE_ICON}<span>Continue with Google</span></a>
+
             <p style="text-align:center;font-size:.9rem;margin:.85rem 0 0">
               Already have an account? <a href="login.html${nextQ}" style="font-weight:700;text-decoration:none">Login Now</a>
             </p>
           </form>`;
 
+        if (mode === "seeker") {
+          $("#int-chips").addEventListener("click", ev => {
+            const btn = ev.target.closest("[data-int]");
+            if (!btn) return;
+            const idx = Number(btn.dataset.int);
+            const pos = pickedInterests.indexOf(idx);
+            if (pos >= 0) {
+              pickedInterests.splice(pos, 1);
+            } else if (pickedInterests.length >= 2) {
+              toast("Maximum 2 interested areas allowed. Remove one to switch.");
+              return;
+            } else {
+              pickedInterests.push(idx);
+            }
+            btn.classList.toggle("active", pickedInterests.includes(idx));
+            $("#int-cnt").textContent = `(${pickedInterests.length}/2 selected)`;
+          });
+        }
+
         $("#reg-photo-in").addEventListener("change", async e => {
           const f = e.target.files[0];
           if (!f) return;
           try {
+            regPhotoFile = f;
             regPhoto = await compressPhoto(f, 240, 0.82);
             $("#reg-av").innerHTML = av({ name: "User", photo: regPhoto }, 52);
           } catch (err) {
@@ -136,20 +175,38 @@
             return;
           }
 
+          if (mode === "seeker" && (pickedInterests.length < 1 || pickedInterests.length > 2)) {
+            err.textContent = "Please choose 1 or 2 interested job areas.";
+            return;
+          }
+
+          let finalPhoto = regPhoto;
+          if (regPhotoFile && typeof EdgeClient !== "undefined" && EDGE_API_CONFIG.WORKER_URL) {
+            try { finalPhoto = await EdgeClient.uploadMedia(regPhotoFile, "photos"); } catch (ex) {}
+          }
+
+          const addr = String(fd.get("address") || "").trim();
+          const matchedCity = CITIES.find(c => addr.toLowerCase().includes(c.toLowerCase())) || "";
           const company = String(fd.get("company") || "").trim();
+
           const user = {
             id: uid(),
-            role: fd.get("role"),
+            role: fd.get("role") || "seeker",
             name: String(fd.get("name") || "").trim(),
             email: em,
             phone: String(fd.get("phone") || "").trim(),
+            address: addr,
+            ploc: matchedCity || addr,
+            interests: mode === "seeker" ? [...pickedInterests] : [],
             company,
             vs: company ? "Unverified" : "",
-            photo: regPhoto,
+            photo: finalPhoto,
+            alerts: { enabled: true, city: matchedCity, minSal: "" },
             pw: await sha256(em + fd.get("pw"))
           };
           D.users.push(user);
           D.me = user.id;
+          if (user.role === "seeker") syncSmartJobAlerts(user);
           saveDB();
           toast("Account created!");
           location.href = next || "profile.html";

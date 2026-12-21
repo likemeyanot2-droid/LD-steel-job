@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Job Categories – LD Steel Jobs</title>
+  <title>Steel Job Categories – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -20,14 +21,21 @@
       await initDB();
       renderChrome("categories");
 
+      applySEO({
+        title: "Steel Industry Job Categories Across India – LD Steel Jobs",
+        description: "Browse steel jobs by trade across India: Engineering, Production, MIG/TIG Welding, Fitter & Fabrication, Induction Furnace & CNC Operators, Quality & Safety, Scrap & Logistics.",
+        pagePath: "categories.html"
+      });
+
       const jobs = liveJobs();
       const cos = companiesList();
+      const dynCities = getDynamicLocations();
 
       $("#cat-root").innerHTML = `
         ${innerBanner({
           crumb: "Categories",
           titleHtml: "Job Categories",
-          subtitle: "Explore steel industry jobs by your area of expertise.",
+          subtitle: "Explore steel industry jobs across India by your area of expertise.",
           bgImg: "images/banner-coils.jpg"
         })}
 
@@ -42,16 +50,16 @@
           <div class="card" id="cat-titles-box" style="margin-top:1.5rem">
             <div class="sec-head" style="margin-bottom:.8rem">
               <h3 style="margin:0" id="roles-head">All Steel Job Titles (${TITLES.length} roles)</h3>
-              <span class="mut" style="font-size:.88rem">Tap any role to view matching jobs</span>
+              <span class="mut" style="font-size:.88rem">Tap any role to view matching steel jobs</span>
             </div>
             <div class="chips" id="cat-titles"></div>
           </div>
 
           <div class="dark-stats">
-            <div>${ic("brief", 32)}<div><b>${jobs.length}</b><span>Active Job Openings</span></div></div>
-            <div>${ic("building", 32)}<div><b>${cos.length}</b><span>Hiring Companies</span></div></div>
+            <div>${ic("brief", 32)}<div><b>${jobs.length}</b><span>Active Steel Jobs</span></div></div>
+            <div>${ic("building", 32)}<div><b>${cos.length}</b><span>Hiring Plants</span></div></div>
             <div>${ic("users", 32)}<div><b>${TITLES.length}+</b><span>Steel Job Roles</span></div></div>
-            <div>${ic("shield", 32)}<div><b>100%</b><span>Steel Industry Only</span></div></div>
+            <div>${ic("pin", 32)}<div><b>${dynCities.length}+</b><span>Indexed Steel Cities</span></div></div>
           </div>
         </div>`;
 

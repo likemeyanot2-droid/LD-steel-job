@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Post a Job – LD Steel Jobs</title>
+  <title>Post a Steel Job – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,11 +15,18 @@
   <div class="bn" id="bn"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/cache.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
       await initDB();
       renderChrome("post");
+
+      applySEO({
+        title: "Post a Job in Steel Industry – Employer Portal | LD Steel Jobs",
+        description: "Post steel plant vacancies across India with clear candidate conditions, auto-updating SEO, dynamic sitemap indexing, and Applicant Monitor.",
+        pagePath: "post-job.html"
+      });
 
       const root = $("#post-root");
       const u = currentUser();
@@ -28,7 +36,7 @@
       const banner = innerBanner({
         crumb: "Post a Job",
         titleHtml: editing ? `Edit <span class="txt-red">Job Posting</span>` : `Post a Job`,
-        subtitle: "Hire skilled professionals for your steel and manufacturing operations.",
+        subtitle: "Set hiring conditions, publish to any city across India (auto-indexed in SEO & sitemap), and monitor applicants.",
         bgImg: "images/banner-post-job.jpg",
         hasOverlap: true
       });
@@ -36,35 +44,35 @@
       const sidebar = `
         <aside style="display:flex;flex-direction:column;gap:1.15rem">
           <div class="why-navy-card">
-            <h3>Why Post a Job on LD Steel Jobs?</h3>
+            <h3>Posting Conditions &amp; Monitor</h3>
             <div class="red-rule"></div>
-            <div class="why-navy-item">${ic("users", 20)}<span>Reach skilled steel industry professionals</span></div>
-            <div class="why-navy-item">${ic("bolt", 20)}<span>Quick and easy job posting</span></div>
-            <div class="why-navy-item">${ic("shield", 20)}<span>Verified candidates &amp; applications</span></div>
-            <div class="why-navy-item">${ic("grid", 20)}<span>Better hiring for your plant and projects</span></div>
+            <div class="why-navy-item">${ic("shield", 20)}<span>Only registered Employer accounts can post</span></div>
+            <div class="why-navy-item">${ic("file", 20)}<span>Set mandatory Resume, Exp &amp; Doc conditions</span></div>
+            <div class="why-navy-item">${ic("bell", 20)}<span>Auto-alerts sent to matching candidates</span></div>
+            <div class="why-navy-item">${ic("grid", 20)}<span>New cities auto-added to SEO &amp; Sitemap</span></div>
           </div>
 
           <div class="card">
             <h3 style="display:flex;align-items:center;gap:.55rem;margin-bottom:.4rem">
               <span class="txt-crimson">${ic("headset", 22)}</span> Need Help?
             </h3>
-            <p class="mut" style="margin:0 0 1rem;font-size:.92rem">Our team is here to assist you with job posting and hiring.</p>
+            <p class="mut" style="margin:0 0 1rem;font-size:.92rem">Need help setting up your Employer account or plant verification?</p>
             <a class="btn alt" style="width:100%" href="contact.html">${ic("mail", 17)} Contact Support</a>
           </div>
         </aside>`;
 
       if (!u || u.role === "seeker" || u.role === "admin" || (editing && editing.owner !== u.id)) {
         const msg = !u
-          ? ["Hire steel industry workers", "Sign in with an employer, HR, agency, contractor, or labour supplier account to post a job.", `<a class="btn" href="login.html?next=${encodeURIComponent("post-job.html")}">Sign in</a> <a class="btn alt" href="register.html?type=employer&next=${encodeURIComponent("post-job.html")}">Create employer account</a>`]
+          ? ["Employer Account Required to Post Jobs", "Sign in with a separate Employer / Plant HR account (distinct from Candidate accounts) to publish jobs and monitor applicants.", `<a class="btn" href="login.html?next=${encodeURIComponent("post-job.html")}">Employer Sign In</a> <a class="btn alt" href="register.html?type=employer&next=${encodeURIComponent("post-job.html")}">Create Employer Account</a>`]
           : editing
-          ? ["Cannot edit this job", "You can only edit jobs posted by your own company.", `<a class="btn" href="dashboard.html">Back to dashboard</a>`]
-          : ["Employer account needed", "Job seekers and admins cannot post jobs. Register a separate employer account to hire workers.", `<a class="btn" href="dashboard.html">Back to dashboard</a>`];
+          ? ["Cannot edit this job", "You can only edit jobs posted by your own company.", `<a class="btn" href="dashboard.html">Back to Employer Monitor</a>`]
+          : ["Employer Account Required", "Your current login is a Candidate / Admin account. Only dedicated Employer accounts can post jobs. Create or sign in with an Employer account.", `<a class="btn" href="dashboard.html">Go to My Dashboard</a> <a class="btn alt" href="register.html?type=employer">Create Employer Account</a>`];
 
         root.innerHTML = `${banner}
           <div class="post-overlap">
             <div class="card" style="text-align:center;padding:2.2rem 1.4rem">
               <h2>${msg[0]}</h2>
-              <p class="mut" style="max-width:460px;margin:.4rem auto 1.2rem">${msg[1]}</p>
+              <p class="mut" style="max-width:500px;margin:.4rem auto 1.2rem">${msg[1]}</p>
               <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">${msg[2]}</div>
             </div>
             ${sidebar}
@@ -89,34 +97,41 @@
         hours: "8 hrs / 6 days",
         joining: "Immediate",
         deadline: "",
-        city: u.city || "",
-        state: "Punjab",
+        city: u.city || "Ludhiana",
+        state: "Ludhiana Region",
         address: "",
         hrName: u.name || "",
         hrPhone: u.phone || "",
         hrEmail: u.email || "",
         interviewMode: "Walk-in + Trade Test",
         benefits: ["PF / ESI", "Safety Gear (PPE)"],
-        docsReq: ["Aadhaar Card"]
+        docsReq: ["Education / ITI Certificate"],
+        conditions: { reqResume: true, reqEmail: true, reqPhone: true, reqLoc: "All India / Ready to Relocate" }
       };
 
+      const cond = j.conditions || {};
       let logoPhoto = u.photo || "";
 
       root.innerHTML = `${banner}
         <div class="post-overlap">
           <form class="card" id="post-form" style="padding:1.55rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.9rem">
+              <span class="role-tag">Employer Account: ${esc(u.company)}</span>
+              <a class="head-link" href="dashboard.html?tab=Post+Monitor">Open Post Monitor &rarr;</a>
+            </div>
+
             ${u.vs !== "Verified" ? `<div class="panel" style="margin-bottom:1rem;border-left:4px solid var(--warn);background:#FFFBEB">
-              Your company is currently <strong>${esc(u.vs || "Unverified")}</strong>. Jobs show an Unverified label until admin verifies your business document. <a href="dashboard.html">Get verified</a>
+              Company verification status: <strong>${esc(u.vs || "Unverified")}</strong>. Submit your GST/Udyam document in your <a href="dashboard.html">Employer Dashboard</a> to display the Verified Plant badge.
             </div>` : ""}
 
             <h2 style="display:flex;align-items:center;gap:.55rem;margin-bottom:.7rem">
-              <span class="txt-crimson">${ic("brief", 22)}</span> Job Details
+              <span class="txt-crimson">${ic("brief", 22)}</span> 1. Job Details
             </h2>
 
             <div class="row">
               <div>
                 <label for="jt">Job Title <span class="txt-crimson">*</span></label>
-                <input id="jt" name="title" list="tl" required value="${esc(j.title)}" placeholder="e.g. Production Engineer, Welder, Fitter">
+                <input id="jt" name="title" list="tl" required value="${esc(j.title)}" placeholder="e.g. Induction Furnace Operator, MIG Welder">
                 <datalist id="tl">${TITLES.map(t => `<option value="${esc(t[0])}">`).join("")}</datalist>
               </div>
               <div>
@@ -130,14 +145,14 @@
             <div class="row">
               <div>
                 <label>No. of Vacancies <span class="txt-crimson">*</span></label>
-                <input name="vac" type="number" min="1" value="${esc(j.vac)}" required placeholder="e.g. 10">
+                <input name="vac" type="number" min="1" value="${esc(j.vac)}" required>
               </div>
               <div>
                 <label>Job Type <span class="txt-crimson">*</span></label>
                 <select name="type" required>${TYPES.map(t => `<option value="${esc(t)}" ${j.type === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
               </div>
               <div>
-                <label>Experience (Years) <span class="txt-crimson">*</span></label>
+                <label>Min Experience (Years) <span class="txt-crimson">*</span></label>
                 <input name="exp" type="number" min="0" max="40" value="${esc(j.exp)}" required>
               </div>
               <div>
@@ -155,7 +170,7 @@
                 <select name="shift" required>${SHIFTS.map(s => `<option value="${esc(s)}" ${j.shift === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
               </div>
               <div>
-                <label>Education / Qualification <span class="txt-crimson">*</span></label>
+                <label>Required Qualification <span class="txt-crimson">*</span></label>
                 <select name="edu" required>${EDUS.map(e => `<option value="${esc(e)}" ${j.edu === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
               </div>
               <div>
@@ -166,37 +181,38 @@
               </div>
               <div>
                 <label>Working Hours <span class="txt-crimson">*</span></label>
-                <input name="hours" required value="${esc(j.hours)}" placeholder="8 hrs / 6 days">
+                <input name="hours" required value="${esc(j.hours)}">
               </div>
             </div>
 
             <div class="row">
               <div>
-                <label>Job City <span class="txt-crimson">*</span></label>
-                <input name="city" required value="${esc(j.city)}" placeholder="e.g. Jamshedpur, Raipur">
+                <label>City (Any City in India) <span class="txt-crimson">*</span></label>
+                <input name="city" list="steel-cities" required value="${esc(j.city)}" placeholder="e.g. Mandi Gobindgarh, Ludhiana, Raipur">
+                <datalist id="steel-cities">${getDynamicLocations().map(h => `<option value="${esc(h.city)}">`).join("")}</datalist>
               </div>
               <div>
-                <label>State <span class="txt-crimson">*</span></label>
+                <label>Region / State <span class="txt-crimson">*</span></label>
                 <select name="state" required>${STATES.map(s => `<option value="${esc(s)}" ${j.state === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
               </div>
               <div>
                 <label>Salary Min (₹/mo) <span class="txt-crimson">*</span></label>
-                <input name="min" type="number" min="0" value="${esc(j.min)}" required placeholder="18000">
+                <input name="min" type="number" min="5000" value="${esc(j.min)}" required placeholder="18000">
               </div>
               <div>
                 <label>Salary Max (₹/mo) <span class="txt-crimson">*</span></label>
-                <input name="max" type="number" min="0" value="${esc(j.max)}" required placeholder="30000">
+                <input name="max" type="number" min="5000" value="${esc(j.max)}" required placeholder="32000">
               </div>
             </div>
 
             <div class="row">
               <div>
                 <label>Department / Plant Area <span class="txt-crimson">*</span></label>
-                <input name="dept" required value="${esc(j.dept)}" placeholder="e.g. Rolling Mill, Induction Furnace">
+                <input name="dept" required value="${esc(j.dept)}" placeholder="e.g. Rolling Mill, SMS Melting, Fabrication Bay">
               </div>
               <div>
-                <label>Required Skills &amp; Certifications <span class="txt-crimson">*</span></label>
-                <input name="skills" required value="${esc(j.skills)}" placeholder="e.g. MIG/TIG Welding, 6G Pipe, AutoCAD">
+                <label>Required Skills &amp; Machinery <span class="txt-crimson">*</span></label>
+                <input name="skills" required value="${esc(j.skills)}" placeholder="e.g. MIG/TIG Welding, 15T Furnace, Fanuc CNC">
               </div>
             </div>
 
@@ -205,19 +221,41 @@
               ${BENEFITS.map(b => `<label class="chk-item"><input type="checkbox" name="benefits" value="${esc(b)}" ${(j.benefits || []).includes(b) ? "checked" : ""}> ${esc(b)}</label>`).join("")}
             </div>
 
-            <label>Documents Required at Joining</label>
-            <div class="chk-grid">
-              ${DOCS_REQ.map(d => `<label class="chk-item"><input type="checkbox" name="docsReq" value="${esc(d)}" ${(j.docsReq || []).includes(d) ? "checked" : ""}> ${esc(d)}</label>`).join("")}
-            </div>
-
-            <label>Job Description <span class="txt-crimson">*</span></label>
-            <textarea id="jdesc" name="desc" rows="4" maxlength="1000" required placeholder="Describe the role, responsibilities, machinery handled, and safety requirements...">${esc(j.desc)}</textarea>
+            <label>Job Description &amp; Responsibilities <span class="txt-crimson">*</span></label>
+            <textarea id="jdesc" name="desc" rows="4" maxlength="1000" required placeholder="Describe daily tasks, machinery handled, safety standards, and growth...">${esc(j.desc)}</textarea>
             <div style="text-align:right;font-size:.8rem" class="mut"><span id="desc-cnt">${(j.desc || "").length}</span> / 1000</div>
 
             <hr style="border:0;border-top:1px solid var(--bd);margin:1.25rem 0">
 
             <h2 style="display:flex;align-items:center;gap:.55rem;margin-bottom:.7rem">
-              <span class="txt-crimson">${ic("building", 22)}</span> Company &amp; HR Contact Details
+              <span class="txt-crimson">${ic("shield", 22)}</span> 2. Candidate Conditions for Applying
+            </h2>
+            <p class="mut" style="margin:-.3rem 0 .7rem;font-size:.88rem">These conditions are shown on the job page and tracked automatically in your Post Monitor System.</p>
+
+            <div class="chk-grid" style="margin-bottom:.8rem">
+              <label class="chk-item"><input type="checkbox" name="reqResume" ${cond.reqResume !== false ? "checked" : ""}> Resume (PDF/DOCX) Mandatory</label>
+              <label class="chk-item"><input type="checkbox" name="reqEmail" ${cond.reqEmail !== false ? "checked" : ""}> Valid Email Address Required</label>
+              <label class="chk-item"><input type="checkbox" name="reqPhone" ${cond.reqPhone !== false ? "checked" : ""}> Active Phone / WhatsApp Required</label>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Location / Relocation Condition</label>
+                <select name="reqLoc">
+                  ${["All India / Ready to Relocate", "Local City Preferred", "Open to Relocate (Room Provided)"].map(o => `<option value="${o}" ${cond.reqLoc === o ? "selected" : ""}>${o}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <label>Documents Required at Joining</label>
+            <div class="chk-grid">
+              ${DOCS_REQ.map(d => `<label class="chk-item"><input type="checkbox" name="docsReq" value="${esc(d)}" ${(j.docsReq || []).includes(d) ? "checked" : ""}> ${esc(d)}</label>`).join("")}
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--bd);margin:1.25rem 0">
+
+            <h2 style="display:flex;align-items:center;gap:.55rem;margin-bottom:.7rem">
+              <span class="txt-crimson">${ic("building", 22)}</span> 3. Plant &amp; HR Contact Details
             </h2>
 
             <div class="row" style="align-items:end">
@@ -233,7 +271,6 @@
                     ${ic("upload", 15)} Upload Logo
                     <input type="file" id="post-logo-in" accept="image/*" style="display:none">
                   </label>
-                  <span class="mut" style="font-size:.8rem">JPG, PNG (Max 2 MB)</span>
                 </div>
               </div>
             </div>
@@ -241,7 +278,7 @@
             <div class="row">
               <div>
                 <label>Plant / Industrial Area Address <span class="txt-crimson">*</span></label>
-                <input name="address" required value="${esc(j.address)}" placeholder="e.g. Plot 42, Focal Point Phase V, Ludhiana">
+                <input name="address" required value="${esc(j.address)}" placeholder="e.g. Plot 42, Focal Point Phase VIII, Ludhiana">
               </div>
               <div>
                 <label>Interview Mode <span class="txt-crimson">*</span></label>
@@ -250,29 +287,17 @@
             </div>
 
             <div class="row">
-              <div>
-                <label>HR Contact Name <span class="txt-crimson">*</span></label>
-                <input name="hrName" required value="${esc(j.hrName)}">
-              </div>
-              <div>
-                <label>HR Phone / WhatsApp <span class="txt-crimson">*</span></label>
-                <input name="hrPhone" type="tel" required value="${esc(j.hrPhone)}">
-              </div>
-              <div>
-                <label>HR Email <span class="txt-crimson">*</span></label>
-                <input name="hrEmail" type="email" required value="${esc(j.hrEmail)}">
-              </div>
-              <div>
-                <label>Apply Before</label>
-                <input name="deadline" type="date" value="${esc(j.deadline || "")}">
-              </div>
+              <div><label>HR Contact Name <span class="txt-crimson">*</span></label><input name="hrName" required value="${esc(j.hrName)}"></div>
+              <div><label>HR Phone / WhatsApp <span class="txt-crimson">*</span></label><input name="hrPhone" type="tel" required value="${esc(j.hrPhone)}"></div>
+              <div><label>HR Email <span class="txt-crimson">*</span></label><input name="hrEmail" type="email" required value="${esc(j.hrEmail)}"></div>
+              <div><label>Apply Before</label><input name="deadline" type="date" value="${esc(j.deadline || "")}"></div>
             </div>
 
             <p class="err" id="fe"></p>
 
             <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.1rem">
               <label class="chk-item" style="margin:0">
-                <input type="checkbox" required checked> I confirm that the information provided is accurate and I am authorized to post this job.
+                <input type="checkbox" required checked> I confirm these job details &amp; hiring conditions are genuine and accurate.
               </label>
               <button type="submit" class="btn">${ic("send", 16)} ${editing ? "Save Changes" : "Post Job Now"}</button>
             </div>
@@ -294,7 +319,9 @@
         const f = e.target.files[0];
         if (!f) return;
         try {
-          logoPhoto = await compressPhoto(f, 240, 0.82);
+          logoPhoto = EDGE_API_CONFIG.WORKER_URL
+            ? await EdgeClient.uploadMedia(f, "photos")
+            : await compressPhoto(f, 240, 0.82);
           u.photo = logoPhoto;
           saveDB();
           $("#post-logo-prev").innerHTML = av({ name: u.company, photo: logoPhoto }, 42);
@@ -318,14 +345,16 @@
           return;
         }
 
+        const exp = Number(fd.get("exp") || 0);
+        const edu = fd.get("edu");
         const payload = {
           title: fd.get("title").trim(),
           cat: Number(fd.get("cat")),
           sector: u.headline || "Steel & Manufacturing",
           dept: fd.get("dept").trim(),
           desc: fd.get("desc").trim(),
-          exp: Number(fd.get("exp") || 0),
-          edu: fd.get("edu"),
+          exp,
+          edu,
           skills: fd.get("skills").trim(),
           docsReq: fd.getAll("docsReq"),
           min,
@@ -344,26 +373,40 @@
           hrName: fd.get("hrName").trim(),
           hrPhone: fd.get("hrPhone").trim(),
           hrEmail: fd.get("hrEmail").trim(),
-          interviewMode: fd.get("interviewMode").trim()
+          interviewMode: fd.get("interviewMode").trim(),
+          conditions: {
+            reqResume: !!fd.get("reqResume"),
+            reqEmail: !!fd.get("reqEmail"),
+            reqPhone: !!fd.get("reqPhone"),
+            reqExpMin: exp,
+            reqEdu: edu,
+            reqLoc: fd.get("reqLoc")
+          }
         };
 
         if (editing) {
           Object.assign(editing, payload);
+          syncDynamicSEOIndex();
+          EdgeClient.publishJob(editing);
           saveDB();
-          toast("Job updated successfully");
+          toast("Job updated & SEO/sitemap refreshed");
         } else {
-          D.jobs.push({
+          const newJob = {
             id: uid(),
             company: u.company,
             owner: u.id,
             date: today(),
             open: true,
             ...payload
-          });
+          };
+          D.jobs.push(newJob);
+          notifySeekersForNewJob(newJob);
+          syncDynamicSEOIndex();
+          EdgeClient.publishJob(newJob);
           saveDB();
-          toast("Job published! Workers can now apply.");
+          toast("Job published! City added to SEO & matching candidates notified.");
         }
-        setTimeout(() => { location.href = "dashboard.html?tab=My+Jobs"; }, 600);
+        setTimeout(() => { location.href = "dashboard.html?tab=Post+Monitor"; }, 600);
       });
     })();
   </script>

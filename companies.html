@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Hiring Companies – LD Steel Jobs</title>
+  <title>Hiring Steel Companies – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -20,11 +21,17 @@
       await initDB();
       renderChrome("companies");
 
+      applySEO({
+        title: "Steel Plants & Companies Hiring Across India – LD Steel Jobs",
+        description: "Explore verified steel rolling mills, induction melting plants, foundries, and fabrication companies hiring across India.",
+        pagePath: "companies.html"
+      });
+
       $("#co-root").innerHTML = `
         ${innerBanner({
           crumb: "Companies",
           titleHtml: `Hiring <span class="txt-red">Companies</span>`,
-          subtitle: "Explore verified steel plants, rolling mills, fabrication shops, and industrial contractors hiring right now.",
+          subtitle: "Explore verified steel plants, rolling mills, foundries, and fabrication companies hiring across India.",
           bgImg: "images/banner-coils.jpg",
           hasOverlap: true
         })}
@@ -38,8 +45,8 @@
             <div class="sb-fld">
               <span id="ic-p"></span>
               <select id="co-loc">
-                <option value="">All Locations</option>
-                ${STATES.filter(s => s !== "Other").map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+                <option value="">All Regions &amp; Cities</option>
+                ${STATES.filter(s => s !== "Other City").map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
               </select>
             </div>
             <div class="sb-fld">

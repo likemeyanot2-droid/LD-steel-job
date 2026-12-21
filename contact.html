@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Contact Us – LD Steel Jobs</title>
+  <title>Contact Support – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -19,19 +20,24 @@
     (async function () {
       await initDB();
       renderChrome("contact");
+      applySEO({
+        title: "Contact LD Steel Jobs – Plant Verification & Support",
+        description: "Get help with steel job postings, company verification, or candidate accounts across India.",
+        pagePath: "contact.html"
+      });
 
       $("#contact-root").innerHTML = `
         ${innerBanner({
           crumb: "Contact Us",
           titleHtml: `Contact <span class="txt-red">Support</span>`,
-          subtitle: "Our team is ready to help with job postings, verification, and account inquiries.",
+          subtitle: "Dedicated support for steel plants, HR managers, and job seekers across India.",
           bgImg: "images/banner-post-job.jpg"
         })}
         <div class="wrap narrow">
           <div class="li" style="grid-template-columns:1.2fr .8fr">
             <form class="card" id="contact-form">
               <h2 style="margin-bottom:.25rem">Send a Message</h2>
-              <p class="mut" style="margin-top:0">Have a question about job postings, employer verification, or your account?</p>
+              <p class="mut" style="margin-top:0">Have a question about job posting conditions, verification, or your account?</p>
 
               <label>Full Name *</label>
               <input name="name" required placeholder="Your name">
@@ -63,7 +69,7 @@
               <p style="color:#CBD5E1;font-size:.92rem">Monday to Saturday, 9:30 AM – 6:30 PM IST.</p>
               <div class="why-navy-item">${ic("mail", 18)}<span>support@ldsteeljobs.in</span></div>
               <div class="why-navy-item">${ic("phone", 18)}<span>+91 98000 00000</span></div>
-              <p style="color:#94A3B8;font-size:.82rem;margin:1rem 0 0">Replace placeholder contact details above with your official business email and phone before public launch.</p>
+              <div class="why-navy-item">${ic("pin", 18)}<span>Mandi Gobindgarh · Ludhiana · All India</span></div>
             </aside>
           </div>
         </div>`;

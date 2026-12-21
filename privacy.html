@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Privacy Policy – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -19,6 +20,11 @@
     (async function () {
       await initDB();
       renderChrome("privacy");
+      applySEO({
+        title: "Privacy Policy – LD Steel Jobs",
+        description: "Privacy practices for candidate profiles, resumes, photos, and employer verification documents on LD Steel Jobs.",
+        pagePath: "privacy.html"
+      });
       $("#priv-root").innerHTML = `
         ${innerBanner({
           crumb: "Privacy Policy",
@@ -29,13 +35,13 @@
         <div class="wrap narrow">
           <div class="card">
             <p class="mut" style="margin-top:0">Last updated: December 2026</p>
-            <p>LD Steel Jobs respects the privacy of job seekers, employers, contractors, and visitors using our platform.</p>
+            <p>LD Steel Jobs respects the privacy of job seekers, employers, contractors, and visitors across India using our platform.</p>
             <h3>1. Information we collect</h3>
-            <p>We store account details (name, email, phone, company name), profile information (profile photo, skills, qualification, experience, resume), job listings, and job application details submitted by you.</p>
+            <p>We store account details (name, email, phone, company name), profile information (profile photo, work tenure, current city, skills, qualification, experience, resume), job listings, smart notification preferences, and application details submitted by you.</p>
             <h3>2. How information is used</h3>
-            <p>Your profile and application details are shared only with the employers whose jobs you choose to apply to. Employer verification documents are reviewed strictly for issuing the Verified Company badge.</p>
-            <h3>3. Storage &amp; security note</h3>
-            <p>This client-side version stores data locally in your browser's storage. Before connecting a production backend server, ensure resumes, photos, and business verification documents are transmitted over HTTPS and stored in private access-controlled storage.</p>
+            <p>Your profile and application details are shared only with the employers whose jobs you choose to apply to. Employer verification documents are reviewed strictly for issuing the Verified Plant badge.</p>
+            <h3>3. Storage &amp; production architecture</h3>
+            <p>This client-side build stores records locally in browser storage for instant evaluation. Production deployments should connect PostgreSQL + Redis + encrypted object storage (S3/R2) over HTTPS.</p>
           </div>
         </div>`;
     })();

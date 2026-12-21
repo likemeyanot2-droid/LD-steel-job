@@ -1,4 +1,4 @@
-// Shared UI components, icons, navigation chrome, search engine, and banners
+// Shared UI components, icons, SEO injector, navigation chrome, smart notifications, and search
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -8,6 +8,13 @@ const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 36 36" fill="none" 
   <path d="M18 4L5 30h8l5-10V4z" fill="#B91C1C"/>
   <path d="M18 4l13 26h-8l-5-10V4z" fill="#0B2239"/>
   <path d="M12 22h12l-2 4H10l2-4z" fill="#0B2239"/>
+</svg>`;
+
+const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
+  <path fill="#34A853" d="M3.6 7.5l3.2 2.3C7.7 7.7 9.7 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 8.3 2.5 5.1 4.6 3.6 7.5z"/>
+  <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.2-2.2l-2.9-2.4c-.8.5-1.9.9-3.3.9-2.5 0-4.7-1.7-5.4-4l-3.2 2.5c1.5 3 4.7 5.2 8.6 5.2z"/>
+  <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.2-.2-1.7H12v3.9h5.5c-.3 1.2-1 2.2-2 2.9l2.9 2.4c1.7-1.6 2.7-4 2.7-7.5z"/>
 </svg>`;
 
 const I = {
@@ -52,7 +59,9 @@ const I = {
   headset: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19v1a2 2 0 0 1-2 2h-4"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
   layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>',
-  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>'
 };
 
 const ic = (n, s = 18) =>
@@ -93,35 +102,98 @@ function toast(msg) {
   setTimeout(() => t.remove(), 3000);
 }
 
+// Injects favicon, OpenGraph, Twitter, canonical, dynamic city/area SEO & JSON-LD
+function applySEO({ title, description, keywords, pagePath, jsonLd }) {
+  if (title) document.title = title;
+  const setMeta = (attr, key, val) => {
+    if (!val) return;
+    let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+    if (!el) {
+      el = document.createElement("meta");
+      el.setAttribute(attr, key);
+      document.head.append(el);
+    }
+    el.setAttribute("content", val);
+  };
+
+  setMeta("name", "description", description);
+  setMeta("name", "keywords", getDynamicSEOKeywords(keywords));
+  setMeta("name", "robots", "index, follow");
+  setMeta("property", "og:title", title);
+  setMeta("property", "og:description", description);
+  setMeta("property", "og:type", "website");
+  setMeta("property", "og:locale", "en_IN");
+  setMeta("property", "og:site_name", "LD Steel Jobs");
+  setMeta("name", "twitter:card", "summary_large_image");
+
+  if (!document.head.querySelector('link[rel="icon"]')) {
+    const fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.type = "image/svg+xml";
+    fav.href = "images/favicon.svg";
+    document.head.append(fav);
+  }
+  if (pagePath && !document.head.querySelector('link[rel="canonical"]')) {
+    const can = document.createElement("link");
+    can.rel = "canonical";
+    can.href = `https://ldsteeljobs.in/${pagePath}`;
+    document.head.append(can);
+  }
+  if (jsonLd) {
+    let sc = document.head.querySelector("#ld-json");
+    if (!sc) {
+      sc = document.createElement("script");
+      sc.id = "ld-json";
+      sc.type = "application/ld+json";
+      document.head.append(sc);
+    }
+    sc.textContent = JSON.stringify(jsonLd);
+  }
+}
+
 function jobLogo(j) {
   const photo = companyPhoto(j);
   if (photo) return `<span class="lg"><img src="${photo}" alt="${esc(j.company)}"></span>`;
   return `<span class="lg">${esc((j.company || "LD").slice(0, 2).toUpperCase())}</span>`;
 }
 
-function jobMeta(j) {
-  return `<ul class="meta">
-    <li>${ic("pin", 15)}${esc(j.city)}, ${esc(j.state)}</li>
-    <li>${ic("rupee", 15)}${sal(j)}</li>
-    <li>${ic("brief", 15)}${j.exp ? j.exp + "+ yrs" : "Fresher ok"}</li>
-    <li>${ic("clock", 15)}${esc(j.type)} · ${esc(j.hire)} hiring</li>
-  </ul>`;
+function matchPillHtml(m) {
+  if (!m) return "";
+  const cls = m.score >= 70 ? "" : m.score >= 45 ? " mid" : " low";
+  return `<span class="match-badge${cls}" title="${esc(m.reasons.join(" · "))}">${ic("spark", 12)}${m.score}% Match</span>`;
 }
 
 function jobCard(j) {
   const u = currentUser();
   const sv = u && D.saved.some(s => s.u === u.id && s.j === j.id);
   const applied = u && D.apps.some(a => a.u === u.id && a.j === j.id);
+  const m = (u && u.role === "seeker") ? computeMatch(j, u) : null;
+  const appCount = D.apps.filter(a => a.j === j.id).length;
+
   return `<article class="jc">
     ${jobLogo(j)}
-    <div>
-      <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
-      <p class="co">${esc(j.company)} ${badge(j)} <span class="pill recent">${relDate(j.date)}</span></p>
-      ${jobMeta(j)}
-      <div class="job-pills">
-        ${j.shift ? `<span class="pill">${esc(j.shift)}</span>` : ""}
-        ${j.edu ? `<span class="pill">${esc(j.edu)}</span>` : ""}
-        ${j.joining ? `<span class="pill perk">${esc(j.joining)}</span>` : ""}
+    <div style="min-width:0">
+      <div class="jc-head">
+        <h3 style="margin:0"><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
+        <span class="pill recent">${relDate(j.date)}</span>
+        ${matchPillHtml(m)}
+      </div>
+      <p class="co">
+        <strong>${esc(j.company)}</strong> ${badge(j)}
+        ${j.dept ? `<span>· ${esc(j.dept)}</span>` : ""}
+      </p>
+      <ul class="meta">
+        <li>${ic("pin", 14)}${esc(j.city)}, ${esc(j.state)}</li>
+        <li>${ic("rupee", 14)}${sal(j)}</li>
+        <li>${ic("brief", 14)}${j.exp ? j.exp + "+ yrs exp" : "Fresher ok"}</li>
+        <li>${ic("clock", 14)}${esc(j.shift || "Day Shift")} · ${esc(j.type)}</li>
+      </ul>
+      ${j.desc ? `<p class="jc-desc">${esc(j.desc)}</p>` : ""}
+      <div class="jc-foot">
+        <span><strong>Qualification:</strong> ${esc(j.edu || "Any")}</span>
+        ${j.vac ? `<span><strong>Openings:</strong> ${j.vac}</span>` : ""}
+        ${appCount ? `<span><strong>Applied:</strong> ${appCount}</span>` : ""}
+        ${j.conditions?.reqResume ? `<span><strong>Resume:</strong> Required</span>` : ""}
       </div>
     </div>
     <div class="ac">
@@ -158,6 +230,7 @@ function filterJobs(f) {
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
   const loc = (f.loc || "").trim().toLowerCase();
   const now = Date.now();
+  const u = currentUser();
 
   const res = liveJobs().filter(j => {
     if (tokens.length) {
@@ -170,11 +243,11 @@ function filterJobs(f) {
     }
 
     if (loc) {
-      if (loc === "other") {
-        const known = STATES.slice(0, -1).map(s => s.toLowerCase());
-        if (known.includes(String(j.state || "").toLowerCase())) return false;
+      if (loc === "other" || loc === "other city") {
+        const known = LOC_HUBS.filter(h => h.state !== "Other City").map(h => h.city.toLowerCase());
+        if (known.includes(String(j.city || "").toLowerCase())) return false;
       } else {
-        const locHay = `${j.city} ${j.state} ${j.address || ""}`.toLowerCase();
+        const locHay = `${j.city} ${j.state} ${j.address || ""} ${j.dept || ""}`.toLowerCase();
         if (!locHay.includes(loc)) return false;
       }
     }
@@ -206,6 +279,9 @@ function filterJobs(f) {
   });
 
   res.sort((a, b) => {
+    if (f.sort === "match" && u && u.role === "seeker") {
+      return (computeMatch(b, u)?.score || 0) - (computeMatch(a, u)?.score || 0);
+    }
     if (f.sort === "lo") return (a.min || 0) - (b.min || 0);
     if (f.sort === "hi") return (b.max || 0) - (a.max || 0);
     if (f.sort === "exp_lo") return (a.exp || 0) - (b.exp || 0);
@@ -231,23 +307,24 @@ function innerBanner({ crumb, titleHtml, subtitle, bgImg, hasOverlap = false }) 
 function authSplitLeft() {
   const jobsCount = liveJobs().length;
   const coCount = companiesList().length;
+  const cityCount = getDynamicLocations().length;
   return `<div class="auth-left">
     <div>
       <strong style="font-size:1.15rem;letter-spacing:-.01em">LD Steel Jobs</strong>
       <div style="width:42px;height:3px;background:#EF4444;border-radius:99px;margin:.45rem 0 .9rem"></div>
       <h1>Connect Talent with India's Steel Industry</h1>
-      <p style="color:#CBD5E1;margin:0 0 1.4rem">Explore opportunities, hire skilled professionals, and grow your career in the steel &amp; manufacturing sector.</p>
+      <p style="color:#CBD5E1;margin:0 0 1.4rem">Hiring across Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur &amp; industrial hubs nationwide.</p>
       <div class="auth-stat">
         <span class="auth-stat-ic">${ic("brief", 20)}</span>
-        <div><strong style="display:block;font-size:1.15rem">${jobsCount}+ Active Jobs</strong><span style="color:#CBD5E1;font-size:.88rem">Across ${TITLES.length} steel roles</span></div>
+        <div><strong style="display:block;font-size:1.15rem">${jobsCount} Live Steel Jobs</strong><span style="color:#CBD5E1;font-size:.88rem">Across ${cityCount} active industrial hubs</span></div>
+      </div>
+      <div class="auth-stat">
+        <span class="auth-stat-ic">${ic("spark", 20)}</span>
+        <div><strong style="display:block;font-size:1.15rem">Smart Job Matching &amp; Alerts</strong><span style="color:#CBD5E1;font-size:.88rem">Instant % match score &amp; hiring notifications</span></div>
       </div>
       <div class="auth-stat">
         <span class="auth-stat-ic">${ic("building", 20)}</span>
-        <div><strong style="display:block;font-size:1.15rem">${coCount}+ Hiring Companies</strong><span style="color:#CBD5E1;font-size:.88rem">Verified plants &amp; contractors</span></div>
-      </div>
-      <div class="auth-stat">
-        <span class="auth-stat-ic">${ic("users", 20)}</span>
-        <div><strong style="display:block;font-size:1.15rem">Pan-India Network</strong><span style="color:#CBD5E1;font-size:.88rem">Engineers, welders, fitters &amp; operators</span></div>
+        <div><strong style="display:block;font-size:1.15rem">${coCount} Steel Plants Hiring</strong><span style="color:#CBD5E1;font-size:.88rem">Separate Employer Monitor &amp; Candidate Accounts</span></div>
       </div>
     </div>
   </div>`;
@@ -255,7 +332,12 @@ function authSplitLeft() {
 
 function renderChrome(active) {
   const u = currentUser();
+  if (u && u.role === "seeker") syncSmartJobAlerts(u);
+
   const on = p => active === p ? " on" : "";
+  const isEmployer = u && !["seeker", "admin"].includes(u.role);
+  const notifs = u ? userNotifications(u.id) : [];
+  const unread = u ? unreadNotifCount(u.id) : 0;
 
   const headerEl = $("#site-header");
   if (headerEl) {
@@ -275,21 +357,57 @@ function renderChrome(active) {
           </div>
           <a class="nl${on("companies")}" href="companies.html">Companies</a>
           <a class="nl${on("locations")}" href="locations.html">Locations</a>
-          <a class="nl${on("post")}" href="post-job.html">Post a Job</a>
+          ${(!u || isEmployer) ? `<a class="nl${on("post")}" href="post-job.html">Post a Job</a>` : ""}
         </div>
         <div class="nav-auth">
           ${u ? `
-            <a class="pill-btn outline" href="dashboard.html">${ic("grid", 15)}Dashboard</a>
-            <a class="pill-btn outline" href="profile.html" style="padding:.28rem .85rem .28rem .35rem">${av(u, 28)}<span>Profile</span></a>
-            <button type="button" class="pill-btn solid" data-a="out">${ic("out", 15)}Logout</button>
+            <div class="notif-wrap">
+              <button type="button" class="notif-btn" id="notif-bell" aria-label="Smart Notifications">
+                ${ic("bell", 18)}
+                ${unread ? `<span class="notif-dot">${unread}</span>` : ""}
+              </button>
+              <div class="notif-panel" id="notif-panel">
+                <div class="notif-hd">
+                  <span>Smart Notifications (${unread})</span>
+                  <button type="button" id="mark-read-btn" style="background:none;border:0;color:#FCA5A5;font-size:.78rem;font-weight:700;cursor:pointer">Mark read</button>
+                </div>
+                <div class="notif-list">
+                  ${notifs.slice(0, 6).map(n => `<a class="notif-item ${n.read ? "" : "unread"}" href="${esc(n.link)}">
+                    <b>${esc(n.title)}</b>
+                    <small>${esc(n.body)} · ${esc(relDate(n.date))}</small>
+                  </a>`).join("") || `<div style="padding:1rem;color:var(--mut);font-size:.86rem">No notifications yet. Complete your profile or post a job to get smart alerts.</div>`}
+                </div>
+                <a href="dashboard.html?tab=Smart+Alerts" style="display:block;text-align:center;padding:.55rem;font-size:.82rem;font-weight:700;text-decoration:none;border-top:1px solid var(--bd)">Open Alert Center &rarr;</a>
+              </div>
+            </div>
+            <a class="pill-btn ${isEmployer ? "solid" : "outline"}" href="dashboard.html" style="padding:.42rem .95rem">
+              ${ic("grid", 15)}${isEmployer ? "Employer Monitor" : "Dashboard"}
+            </a>
+            <a class="pill-btn outline" href="profile.html" style="padding:.25rem .8rem .25rem .32rem">${av(u, 28)}<span>Profile</span></a>
+            <button type="button" class="pill-btn outline" data-a="out" style="padding:.42rem .85rem;border-color:var(--bd)">${ic("out", 15)}</button>
           ` : `
             <a class="pill-btn outline" href="login.html">Login</a>
             <a class="pill-btn solid" href="register.html">Register</a>
           `}
         </div>
       </nav>
-      <a class="pill-btn solid" id="mlog" href="${u ? "dashboard.html" : "login.html"}" style="display:none;padding:.38rem .95rem;font-size:.86rem">${u ? "Account" : "Login"}</a>
+      <a class="pill-btn solid" id="mlog" href="${u ? "dashboard.html" : "login.html"}" style="display:none;padding:.38rem .95rem;font-size:.86rem">${u ? (unread ? `Alerts (${unread})` : "Account") : "Login"}</a>
     </div>`;
+
+    const bell = $("#notif-bell");
+    const panel = $("#notif-panel");
+    if (bell && panel) {
+      bell.addEventListener("click", ev => {
+        ev.stopPropagation();
+        panel.classList.toggle("open");
+      });
+      $("#mark-read-btn").addEventListener("click", ev => {
+        ev.stopPropagation();
+        markAllNotifsRead(u.id);
+        renderChrome(active);
+      });
+      document.addEventListener("click", () => panel.classList.remove("open"));
+    }
   }
 
   const footerEl = $("#site-footer");
@@ -297,27 +415,27 @@ function renderChrome(active) {
     footerEl.innerHTML = `<div class="wrap">
       <div>
         <b>LD Steel Jobs</b>
-        <p style="margin:.4rem 0 0">Dedicated job portal for the steel industry across India: engineers, welders, fitters, operators, supervisors, and plant labour.</p>
+        <p style="margin:.4rem 0 0">Dedicated steel industry job portal covering Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur, Pune &amp; industrial hubs across India.</p>
       </div>
       <div>
         <b>For job seekers</b>
-        <a href="jobs.html">Find jobs</a>
-        <a href="categories.html">Categories</a>
-        <a href="locations.html">Locations</a>
-        <a href="profile.html">My profile</a>
+        <a href="jobs.html">Find steel jobs</a>
+        <a href="categories.html">Steel job categories</a>
+        <a href="locations.html">Steel cities &amp; hubs</a>
+        <a href="profile.html">My profile &amp; photo</a>
       </div>
       <div>
         <b>For employers</b>
-        <a href="post-job.html">Post a job</a>
-        <a href="companies.html">Companies</a>
-        <a href="register.html?type=employer">Employer register</a>
-        <a href="dashboard.html">Employer dashboard</a>
+        <a href="post-job.html">Post a job (with conditions)</a>
+        <a href="companies.html">Hiring steel plants</a>
+        <a href="register.html?type=employer">Employer account signup</a>
+        <a href="dashboard.html">Post Monitor System</a>
       </div>
       <div>
         <b>LD Steel Jobs</b>
         <a href="about.html">About Us</a>
         <a href="contact.html">Contact Us</a>
-        <a href="help.html">Help &amp; Support</a>
+        <a href="help.html">Posting &amp; Apply Guide</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms &amp; Conditions</a>
       </div>
@@ -329,8 +447,8 @@ function renderChrome(active) {
     const bnItems = [
       ["home", "Home", "home", "index.html"],
       ["jobs", "Jobs", "search", "jobs.html"],
-      ["categories", "Categories", "grid", "categories.html"],
-      ["post", "Post", "plus", "post-job.html"],
+      ["locations", "Cities", "pin", "locations.html"],
+      [isEmployer ? "post" : "categories", isEmployer ? "Post" : "Roles", isEmployer ? "plus" : "grid", isEmployer ? "post-job.html" : "categories.html"],
       [u ? "dash" : "login", u ? "Account" : "Login", "user", u ? "dashboard.html" : "login.html"]
     ];
     bnEl.innerHTML = bnItems.map(x => `<a href="${x[3]}" class="${active === x[0] ? "on" : ""}">${ic(x[2], 20)}${x[1]}</a>`).join("");
@@ -390,7 +508,7 @@ document.addEventListener("click", e => {
   }
 });
 
-const SEEK_FIELDS = ["photo", "headline", "about", "skills", "edu", "exp", "sal", "ploc", "cv", "phone"];
+const SEEK_FIELDS = ["photo", "headline", "about", "address", "interests", "skills", "edu", "exp", "workTenure", "sal", "ploc", "cv", "phone"];
 const BIZ_FIELDS = ["photo", "headline", "about", "company", "web", "city", "phone"];
 function profilePct(u) {
   const fields = u.role === "seeker" ? SEEK_FIELDS : BIZ_FIELDS;

@@ -1,0 +1,23 @@
+name = "ld-steel-jobs-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# 1. Bind Cloudflare R2 Bucket for Profile Photos & Resumes:
+# Run: npx wrangler r2 bucket create ld-steel-media
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "ld-steel-media"
+
+# 2. Optional: Bind Cloudflare D1 (SQLite) Database:
+# Run: npx wrangler d1 create ld-steel-db
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "ld-steel-db"
+# database_id = "REPLACE_WITH_D1_ID"
+
+[vars]
+R2_PUBLIC_BASE = "https://media.ldsteeljobs.in"
+
+# 3. Set Upstash Redis Query Cache secrets via CLI (do NOT commit tokens):
+# npx wrangler secret put UPSTASH_REDIS_REST_URL
+# npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
