@@ -44,10 +44,10 @@
             </div>
 
             <form id="login-form">
-              <label for="em">Email or Mobile Number</label>
+              <label for="em">Email Address</label>
               <div class="inp-ic">
                 <span class="left-ic">${ic("mail", 17)}</span>
-                <input id="em" name="email" type="text" autocomplete="username" required placeholder="Email or 10-digit mobile">
+                <input id="em" name="email" type="email" autocomplete="username" required placeholder="you@example.com">
               </div>
 
               <label for="pw">Password</label>
@@ -88,65 +88,28 @@
         toast("Contact support@ldsteeljobs.in or use Google Sign-In.");
       });
 
-      $("#google-login-btn").addEventListener("click", () => {
-        openModal("Continue with Google", `
-          <p class="mut" style="margin-top:0;font-size:.9rem">
-            ${GOOGLE_CLIENT_ID ? "Connecting with Google Identity Services..." : "Local preview Google Sign-In (connects your Google email instantly in this browser; configure GOOGLE_CLIENT_ID in production)."}
-          </p>
-          <form id="g-form">
-            <label>Google Email *</label>
-            <input name="email" type="email" required placeholder="yourname@gmail.com">
-            <label>Full Name *</label>
-            <input name="name" required placeholder="Your Google profile name">
-            <label>Account Type (if signing in for the first time)</label>
-            <select name="role" id="g-role">
-              <option value="seeker">Candidate Account (Search &amp; Apply Jobs)</option>
-              <option value="employer">Employer Account (Post Jobs &amp; Monitor Applicants)</option>
-            </select>
-            <div id="g-comp-wrap" style="display:none">
-              <label>Company / Steel Plant Name *</label>
-              <input name="company" id="g-comp" placeholder="e.g. Gobindgarh Ispat Udyog">
-            </div>
-            <button type="submit" class="btn" style="width:100%;margin-top:1rem">${GOOGLE_ICON} Sign in with Google</button>
-          </form>
-        `);
-
-        $("#g-role").addEventListener("change", e => {
-          const isEmp = e.target.value !== "seeker";
-          $("#g-comp-wrap").style.display = isEmp ? "block" : "none";
-          $("#g-comp").required = isEmp;
-        });
-
-        $("#g-form").addEventListener("submit", async e => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const em = String(fd.get("email")).trim().toLowerCase();
-          let u = D.users.find(x => x.email === em);
-          if (!u) {
-            const role = fd.get("role");
-            const company = role === "employer" ? String(fd.get("company") || "").trim() : "";
-            u = {
-              id: uid(),
-              role,
-              name: String(fd.get("name")).trim(),
-              email: em,
-              phone: "",
-              company,
-              vs: company ? "Unverified" : "",
-              authProvider: "google",
-              alerts: { enabled: true, city: "", minSal: "" },
-              pw: await sha256(em + uid())
-            };
-            D.users.push(u);
-          }
-          D.me = u.id;
-          if (u.role === "seeker") syncSmartJobAlerts(u);
-          saveDB();
-          closeModal();
-          toast("Signed in with Google!");
-          location.href = next || (u.phone ? "dashboard.html" : "profile.html");
-        });
+      $("#google-login-btn").addEventListener("click", async e => {
+        const button = e.currentTarget;
+        button.disabled = true;
+        try {
+          await beginGoogleSignIn("seeker", next);
+        } catch (error) {
+          $("#fe").textContent = `Google sign-in could not start: ${error.message || error}`;
+          button.disabled = false;
+        }
       });
+
+      if (hasPendingGoogleSignIn()) {
+        try {
+          const googleUser = await finishGoogleSignIn();
+          if (googleUser) {
+            toast("Signed in with Google!");
+            location.replace(next || (googleUser.phone ? "dashboard.html" : "profile.html"));
+          }
+        } catch (error) {
+          $("#fe").textContent = `Google sign-in could not be completed: ${error.message || error}`;
+        }
+      }
 
       function lockLeft(em) {
         const now = Date.now();
@@ -173,25 +136,36 @@
           return;
         }
 
-        const u = D.users.find(x => x.email === idVal || (x.phone && x.phone.replace(/\s+/g, "") === idVal.replace(/\s+/g, "")));
-        await new Promise(r => setTimeout(r, 350));
-        if (!u || u.pw !== await sha256(u.email + pw)) {
+        try {
+          let u;
+          const localLegacy = D.users.find(x => x.email === idVal && x.id !== D.me);
+          try {
+            u = await signInFirebaseEmailAccount(idVal, pw, D.users.find(x => x.email === idVal) || {});
+          } catch (error) {
+            const legacy = D.users.find(x => x.email === idVal && x.pw);
+            if (error.code !== "auth/user-not-found" || !legacy || legacy.pw !== await sha256(legacy.email + pw)) throw error;
+            u = await createFirebaseEmailAccount(idVal, pw, legacy);
+          }
+          if (localLegacy) moveLocalAccountData(localLegacy.id, u.id);
+          if (u.vs === "Suspended") {
+            err.textContent = "This account is suspended.";
+            return;
+          }
+          D.users = D.users.filter(x => x.id !== u.id && x.email !== u.email);
+          D.users.push(u);
+          D.me = u.id;
+          if (localLegacy) await persistCurrentFirestoreData();
+          await loadFirestoreState();
+          delete D.rl[idVal];
+          if (u.role === "seeker") syncSmartJobAlerts(currentUser());
+          saveDB();
+          await firestoreSaveQueue;
+          location.href = next || "dashboard.html";
+        } catch (error) {
           for (const key of [idVal, "*"]) (D.rl[key] = D.rl[key] || []).push(Date.now());
           saveDB();
-          err.textContent = `Wrong credentials. ${Math.max(0, 5 - D.rl[idVal].length)} tries left.`;
-          return;
+          err.textContent = firebaseAuthErrorText(error);
         }
-
-        if (u.vs === "Suspended") {
-          err.textContent = "This account is suspended.";
-          return;
-        }
-
-        delete D.rl[idVal];
-        D.me = u.id;
-        if (u.role === "seeker") syncSmartJobAlerts(u);
-        saveDB();
-        location.href = next || "dashboard.html";
       });
     })();
   </script>

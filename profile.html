@@ -39,7 +39,7 @@
       function render() {
         const pct = profilePct(u);
         const inp = (label, name, type = "text", ph = "", listId = "") =>
-          `<label>${label}</label><input name="${name}" type="${type}" value="${esc(u[name] || "")}" placeholder="${esc(ph)}"${listId ? ` list="${listId}"` : ""}>`;
+          `<label>${label}</label><input name="${name}" type="${type}" value="${esc(u[name] || "")}" placeholder="${esc(ph)}"${name === "email" ? " readonly aria-readonly=\"true\"" : ""}${listId ? ` list="${listId}"` : ""}>`;
 
         $("#prof-root").innerHTML = `
           ${innerBanner({

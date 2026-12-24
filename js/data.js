@@ -1,6 +1,189 @@
 // All-India Steel Industry Data, Dynamic Area/SEO/Sitemap Engine, Smart Matching & Notifications
 
-const GOOGLE_CLIENT_ID = ""; // Set Google OAuth Client ID for production GIS integration
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAroXz2fVl_dwOC-8YxPmHwdh4qIf5tygc",
+  authDomain: "ld-steel-job.firebaseapp.com",
+  projectId: "ld-steel-job",
+  storageBucket: "ld-steel-job.firebasestorage.app",
+  messagingSenderId: "309722449208",
+  appId: "1:309722449208:web:98cdbdc6a9d0c9ce5fedcd",
+  measurementId: "G-MV0NQ15KV7"
+};
+let firebaseServicesPromise;
+let firebaseAnalyticsPromise;
+
+function initializeFirebaseAnalytics(app) {
+  if (!firebaseAnalyticsPromise) {
+    firebaseAnalyticsPromise = import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js")
+      .then(async ({ getAnalytics, isSupported }) => await isSupported() ? getAnalytics(app) : null)
+      .catch(() => null);
+  }
+  return firebaseAnalyticsPromise;
+}
+
+async function getFirebaseServices() {
+  if (!firebaseServicesPromise) {
+    firebaseServicesPromise = Promise.all([
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js")
+    ]).then(([appSdk, authSdk, firestoreSdk, storageSdk]) => {
+      const app = appSdk.initializeApp(FIREBASE_CONFIG);
+      initializeFirebaseAnalytics(app);
+      return {
+        auth: authSdk.getAuth(app),
+        db: firestoreSdk.getFirestore(app),
+        storage: storageSdk.getStorage(app),
+        ...authSdk,
+        ...firestoreSdk,
+        ...storageSdk
+      };
+    });
+  }
+  return firebaseServicesPromise;
+}
+
+const getFirebaseAuth = getFirebaseServices;
+
+function authProfileFromUser(authUser, draft = {}) {
+  return {
+    id: authUser.uid,
+    authId: authUser.uid,
+    authProvider: authUser.providerData?.[0]?.providerId === "google.com" ? "google" : "password",
+    email: String(authUser.email || draft.email || "").trim().toLowerCase(),
+    name: draft.name || authUser.displayName || String(authUser.email || "").split("@")[0] || "User",
+    photo: draft.photo || authUser.photoURL || "",
+    role: draft.role || "seeker",
+    phone: draft.phone || authUser.phoneNumber || "",
+    address: draft.address || "",
+    ploc: draft.ploc || "",
+    interests: draft.interests || [],
+    company: draft.company || "",
+    vs: draft.vs || "",
+    alerts: draft.alerts || { enabled: true, city: "", minSal: "" }
+  };
+}
+
+function firestoreProfile(user) {
+  const profile = { ...user };
+  delete profile.pw;
+  delete profile.cvData;
+  return profile;
+}
+
+async function firebaseStoreDataUrl(path, value) {
+  if (typeof value !== "string" || !value.startsWith("data:")) return value || "";
+  const { storage, ref, uploadString, getDownloadURL } = await getFirebaseServices();
+  const fileRef = ref(storage, path);
+  const uploaded = await uploadString(fileRef, value, "data_url");
+  return getDownloadURL(uploaded.ref);
+}
+
+async function persistFirebaseProfile(user) {
+  if (!user?.authId) return;
+  const { db, doc, setDoc } = await getFirebaseServices();
+  const profile = firestoreProfile(user);
+  if (user.photo?.startsWith("data:")) user.photo = profile.photo = await firebaseStoreDataUrl(`users/${user.authId}/profile/avatar`, user.photo);
+  if (user.cvData) user.cvData = profile.cvUrl = await firebaseStoreDataUrl(`users/${user.authId}/profile/resume`, user.cvData);
+  await setDoc(doc(db, "users", user.authId), profile, { merge: true });
+}
+
+async function createFirebaseEmailAccount(email, password, draft) {
+  const { auth, createUserWithEmailAndPassword, updateProfile } = await getFirebaseServices();
+  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  if (draft.name) await updateProfile(credential.user, { displayName: draft.name, photoURL: draft.photo || null });
+  const user = authProfileFromUser(credential.user, draft);
+  await persistFirebaseProfile(user);
+  return user;
+}
+
+async function signInFirebaseEmailAccount(email, password, draft = {}) {
+  const { auth, signInWithEmailAndPassword, doc, getDoc, db } = await getFirebaseServices();
+  const credential = await signInWithEmailAndPassword(auth, email, password);
+  const profileSnap = await getDoc(doc(db, "users", credential.user.uid));
+  const user = authProfileFromUser(credential.user, profileSnap.exists() ? profileSnap.data() : draft);
+  if (!profileSnap.exists()) await persistFirebaseProfile(user);
+  return user;
+}
+
+async function signOutFirebaseAccount() {
+  const { auth, signOut } = await getFirebaseServices();
+  await signOut(auth);
+}
+
+function firebaseAuthErrorText(error) {
+  const messages = {
+    "auth/email-already-in-use": "An account with this email already exists. Please log in.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/invalid-credential": "The email or password is incorrect.",
+    "auth/user-not-found": "No account exists for this email. Please register first.",
+    "auth/wrong-password": "The email or password is incorrect.",
+    "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+    "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase yet.",
+    "auth/network-request-failed": "Could not reach Firebase. Check your internet connection."
+  };
+  return messages[error?.code] || error?.message || "Firebase authentication failed.";
+}
+
+function moveLocalAccountData(oldUserId, firebaseUid) {
+  if (!oldUserId || oldUserId === firebaseUid) return;
+  D.jobs = D.jobs.map(job => job.owner === oldUserId ? { ...job, owner: firebaseUid } : job);
+  D.apps = D.apps
+    .filter(app => app.u === oldUserId)
+    .map(app => ({ ...app, u: firebaseUid }));
+  D.saved = D.saved
+    .filter(saved => saved.u === oldUserId)
+    .map(saved => ({ ...saved, u: firebaseUid }));
+  D.notifications = D.notifications
+    .filter(notification => notification.u === oldUserId)
+    .map(notification => ({ ...notification, u: firebaseUid }));
+}
+
+const hasPendingGoogleSignIn = () => sessionStorage.getItem("ldsteeljobs_firebase_google_pending") === "1";
+
+async function beginGoogleSignIn(role, next) {
+  sessionStorage.setItem("ldsteeljobs_firebase_google_role", role || "seeker");
+  sessionStorage.setItem("ldsteeljobs_firebase_google_pending", "1");
+  try {
+    const { auth, GoogleAuthProvider, signInWithRedirect } = await getFirebaseAuth();
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithRedirect(auth, provider);
+  } catch (error) {
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
+    throw error;
+  }
+}
+
+async function finishGoogleSignIn() {
+  if (!hasPendingGoogleSignIn()) return null;
+  const { auth, getRedirectResult } = await getFirebaseAuth();
+  const result = await getRedirectResult(auth);
+  if (!result?.user) return null;
+
+  const authUser = result.user;
+  const email = String(authUser.email || "").trim().toLowerCase();
+  const previous = D.users.find(u => u.authId === authUser.uid || (email && u.email === email));
+  if (previous && previous.id !== authUser.uid) moveLocalAccountData(previous.id, authUser.uid);
+  const user = authProfileFromUser(authUser, previous || {
+    role: sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker"
+  });
+  if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email });
+  delete user.pw;
+  D.users = D.users.filter(u => u.id !== authUser.uid && u.email !== email);
+  D.users.push(user);
+  D.me = user.id;
+  if (user.role === "seeker") syncSmartJobAlerts(user);
+  await persistFirebaseProfile(user);
+  saveDB();
+  await firestoreSaveQueue;
+  await loadFirestoreState();
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
+  return user;
+}
 
 const CATS = [
   ["Engineering Jobs", "helmet", "Steel Engineer,Mechanical Engineer,Electrical Engineer,Production Engineer,Metallurgical Engineer,Structural Engineer,Welding Engineer,Quality Control Engineer,Maintenance Engineer,Instrumentation Engineer,Automation Engineer,Design Engineer"],
@@ -65,6 +248,7 @@ const POP = ["MIG Welder", "Rolling Mill Operator", "Mechanical Fitter", "CNC Op
 const STORAGE_KEY = "ldsteeljobs_india_v5";
 const WIN = 6e5;
 let D = null;
+let firestoreSaveQueue = Promise.resolve();
 
 const today = (offset = 0) => new Date(Date.now() - offset * 864e5).toISOString().slice(0, 10);
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -81,10 +265,84 @@ async function sha256(str) {
 function saveDB() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
+    if (D?.me) {
+      firestoreSaveQueue = firestoreSaveQueue
+        .then(() => persistCurrentFirestoreData())
+        .catch(error => {
+          console.error("Firestore save failed", error);
+          if (typeof toast === "function") toast("Cloud save failed. Your changes remain on this device; check Firebase setup.");
+        });
+    }
     return true;
   } catch (e) {
     if (typeof toast === "function") toast("Browser storage full — try a smaller file.");
     return false;
+  }
+}
+
+async function persistCurrentFirestoreData() {
+  const { auth, db, collection, deleteDoc, doc, getDocs, query, setDoc, where } = await getFirebaseServices();
+  await auth.authStateReady();
+  const signedIn = auth.currentUser;
+  D.me = signedIn?.uid || null;
+  if (!signedIn || !D || D.me !== signedIn.uid) return;
+  const user = D.users.find(u => u.id === signedIn.uid || u.authId === signedIn.uid);
+  if (!user) return;
+
+  await persistFirebaseProfile(user);
+  if (user.company) {
+    await setDoc(doc(db, "companies", signedIn.uid), {
+      ownerUid: signedIn.uid,
+      name: user.name || "",
+      company: user.company,
+      photo: user.photo || "",
+      headline: user.headline || "",
+      city: user.ploc || "",
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  }
+
+  const ownedJobs = D.jobs.filter(j => j.owner === signedIn.uid);
+  const savedJobIds = new Set(ownedJobs.map(job => String(job.id)));
+  const existingJobs = await getDocs(query(collection(db, "jobs"), where("ownerUid", "==", signedIn.uid)));
+  for (const snapshot of existingJobs.docs) {
+    if (!savedJobIds.has(snapshot.id)) await deleteDoc(snapshot.ref);
+  }
+  for (const job of ownedJobs) {
+    await setDoc(doc(db, "jobs", String(job.id)), { ...job, ownerUid: signedIn.uid });
+  }
+
+  const visibleApps = D.apps.filter(app => app.u === signedIn.uid || D.jobs.some(j => j.id === app.j && j.owner === signedIn.uid));
+  for (const app of visibleApps) {
+    const job = D.jobs.find(j => j.id === app.j);
+    const safeApp = JSON.parse(JSON.stringify(app));
+    if (safeApp.details?.cvData) {
+      safeApp.details.cvUrl = await firebaseStoreDataUrl(
+        `users/${signedIn.uid}/applications/${app.id}/resume`,
+        safeApp.details.cvData
+      );
+      delete safeApp.details.cvData;
+    }
+    await setDoc(doc(db, "applications", String(app.id)), {
+      ...safeApp,
+      applicantUid: app.u,
+      employerUid: job?.owner || app.employerUid || "seed",
+      jobId: app.j
+    }, { merge: true });
+  }
+
+  const savedRef = collection(db, "users", signedIn.uid, "savedJobs");
+  const savedDocs = await getDocs(savedRef);
+  const wantedSaved = new Set(D.saved.filter(s => s.u === signedIn.uid).map(s => String(s.j)));
+  for (const saved of D.saved.filter(s => s.u === signedIn.uid)) {
+    await setDoc(doc(db, "users", signedIn.uid, "savedJobs", String(saved.j)), { jobId: String(saved.j), addedAt: saved.addedAt || new Date().toISOString() });
+  }
+  for (const saved of savedDocs.docs) {
+    if (!wantedSaved.has(saved.id)) await deleteDoc(saved.ref);
+  }
+
+  for (const notification of D.notifications.filter(n => n.u === signedIn.uid)) {
+    await setDoc(doc(db, "users", signedIn.uid, "notifications", String(notification.id)), notification);
   }
 }
 
@@ -111,7 +369,7 @@ function seedJobs() {
   ];
 
   return rows.map((r, i) => ({
-    id: uid(),
+    id: `seed_${[r[0], r[1], r[3]].join("_").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
     title: r[0],
     cat: jobCatIdx(r[0]),
     company: r[1],
@@ -154,6 +412,116 @@ function seedJobs() {
   }));
 }
 
+async function loadFirestoreState() {
+  const { auth, collection, db, doc, getDoc, getDocs, query, where } = await getFirebaseServices();
+  await auth.authStateReady();
+  const signedIn = auth.currentUser;
+  const oldUsers = D.users || [];
+  const oldJobs = D.jobs || [];
+  const oldApps = D.apps || [];
+  const oldSaved = D.saved || [];
+  const oldNotifications = D.notifications || [];
+  const cachedUser = signedIn ? oldUsers.find(u => u.id === signedIn.uid || u.authId === signedIn.uid) : null;
+  const legacyUser = signedIn
+    ? oldUsers.find(u => u.id !== signedIn.uid && String(u.email || "").toLowerCase() === String(signedIn.email || "").toLowerCase())
+    : null;
+
+  const [jobsSnap, companiesSnap] = await Promise.all([
+    getDocs(collection(db, "jobs")),
+    getDocs(collection(db, "companies"))
+  ]);
+  const jobsById = new Map(seedJobs().map(job => [String(job.id), job]));
+  jobsSnap.forEach(snapshot => jobsById.set(snapshot.id, { id: snapshot.id, ...snapshot.data() }));
+  if (signedIn && legacyUser) {
+    for (const job of oldJobs.filter(item => item.owner === legacyUser.id)) {
+      const migratedJob = { ...job, owner: signedIn.uid };
+      if (!jobsById.has(String(job.id))) jobsById.set(String(job.id), migratedJob);
+    }
+  }
+  D.jobs = [...jobsById.values()];
+
+  const companies = companiesSnap.docs.map(snapshot => {
+    const company = snapshot.data();
+    return {
+      id: snapshot.id,
+      authId: snapshot.id,
+      role: "employer",
+      name: company.name || company.company || "Employer",
+      company: company.company || "",
+      photo: company.photo || "",
+      headline: company.headline || "",
+      ploc: company.city || "",
+      vs: company.vs || "Unverified"
+    };
+  });
+
+  if (!signedIn) {
+    D.users = [...oldUsers.filter(user => user.role !== "admin"), ...companies];
+    D.apps = oldApps;
+    D.saved = oldSaved;
+    D.notifications = oldNotifications;
+    return;
+  }
+
+  const userSnap = await getDoc(doc(db, "users", signedIn.uid));
+  let profile = userSnap.exists()
+    ? { ...userSnap.data(), id: signedIn.uid, authId: signedIn.uid }
+    : authProfileFromUser(signedIn, cachedUser || legacyUser || {});
+  if (profile.cvUrl && !profile.cvData) profile.cvData = profile.cvUrl;
+  if (legacyUser || (!userSnap.exists() && cachedUser)) {
+    profile = { ...(legacyUser || cachedUser), ...profile, id: signedIn.uid, authId: signedIn.uid };
+    delete profile.pw;
+  }
+  D.me = signedIn.uid;
+  D.users = [profile, ...companies.filter(company => company.id !== signedIn.uid)];
+
+  const [candidateApps, employerApps, savedSnap, notificationsSnap] = await Promise.all([
+    getDocs(query(collection(db, "applications"), where("applicantUid", "==", signedIn.uid))),
+    getDocs(query(collection(db, "applications"), where("employerUid", "==", signedIn.uid))),
+    getDocs(collection(db, "users", signedIn.uid, "savedJobs")),
+    getDocs(collection(db, "users", signedIn.uid, "notifications"))
+  ]);
+  const remoteApps = new Map();
+  for (const snapshot of [...candidateApps.docs, ...employerApps.docs]) {
+    const value = snapshot.data();
+    remoteApps.set(snapshot.id, {
+      ...value,
+      details: value.details ? { ...value.details, cvData: value.details.cvUrl || value.details.cvData || "" } : value.details,
+      id: snapshot.id,
+      u: value.applicantUid || value.u,
+      j: value.jobId || value.j
+    });
+  }
+  for (const app of oldApps) {
+    if (legacyUser && app.u === legacyUser.id && !remoteApps.has(String(app.id))) {
+      remoteApps.set(String(app.id), { ...app, u: signedIn.uid });
+    }
+  }
+  D.apps = [...remoteApps.values()];
+  const applicationProfiles = D.apps
+    .filter(app => app.u !== signedIn.uid && app.details)
+    .map(app => ({
+      id: app.u,
+      name: app.details.name || "Candidate",
+      email: app.details.email || "",
+      phone: app.details.phone || "",
+      photo: app.details.photo || "",
+      role: "seeker"
+    }));
+  for (const applicant of applicationProfiles) {
+    if (!D.users.some(user => user.id === applicant.id)) D.users.push(applicant);
+  }
+  D.saved = [
+    ...(legacyUser ? oldSaved.filter(saved => saved.u === legacyUser.id).map(saved => ({ ...saved, u: signedIn.uid })) : []),
+    ...savedSnap.docs.map(snapshot => ({ u: signedIn.uid, j: snapshot.id }))
+  ];
+  D.notifications = [
+    ...(legacyUser ? oldNotifications.filter(notification => notification.u === legacyUser.id).map(notification => ({ ...notification, u: signedIn.uid })) : []),
+    ...notificationsSnap.docs.map(snapshot => ({ ...snapshot.data(), id: snapshot.id, u: signedIn.uid }))
+  ];
+  if (!userSnap.exists()) await persistCurrentFirestoreData();
+}
+
 async function initDB() {
   try {
     D = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -193,6 +561,11 @@ async function initDB() {
   }
   if (!Array.isArray(D.notifications)) { D.notifications = []; saveDB(); }
   if (!D.seoLog) { syncDynamicSEOIndex(); saveDB(); }
+  try {
+    await loadFirestoreState();
+  } catch (error) {
+    console.warn("Firestore data is not available yet; keeping the local cache.", error);
+  }
   return D;
 }
 

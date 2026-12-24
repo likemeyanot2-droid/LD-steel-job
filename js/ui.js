@@ -495,11 +495,12 @@ function toggleSave(jobId) {
   return true;
 }
 
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const btn = e.target.closest("[data-a]");
   if (!btn) return;
   const act = btn.dataset.a;
   if (act === "out") {
+    try { await signOutFirebaseAccount(); } catch (error) { console.error("Firebase sign-out failed", error); }
     D.me = null;
     saveDB();
     location.href = "index.html";

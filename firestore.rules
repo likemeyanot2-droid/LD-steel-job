@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.authId == uid
+        && request.resource.data.id == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['seeker', 'employer', 'hr', 'agency', 'contractor', 'supplier']
+        && request.resource.data.keys().hasOnly([
+          'id', 'authId', 'authProvider', 'email', 'name', 'photo', 'role', 'phone',
+          'address', 'ploc', 'interests', 'company', 'vs', 'alerts', 'headline', 'about',
+          'skills', 'edu', 'exp', 'workTenure', 'sal', 'curSal', 'expSal', 'notice',
+          'cv', 'cvUrl', 'docsReady', 'vdoc', 'web', 'city', 'createdAt', 'updatedAt'
+        ]);
+      allow update: if isOwner(uid)
+        && request.resource.data.authId == uid
+        && request.resource.data.id == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && (request.resource.data.vs == resource.data.vs
+          || (resource.data.vs == 'Unverified' && request.resource.data.vs == 'Pending'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'photo', 'phone', 'address', 'ploc', 'interests', 'company', 'alerts',
+          'headline', 'about', 'skills', 'edu', 'exp', 'workTenure', 'sal', 'curSal',
+          'expSal', 'notice', 'cv', 'cvUrl', 'docsReady', 'vdoc', 'vs', 'web', 'city', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /savedJobs/{jobId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /notifications/{notificationId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /companies/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid)
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'name', 'company', 'photo', 'headline', 'city', 'updatedAt'
+        ]);
+      allow update: if isOwner(uid)
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'company', 'photo', 'headline', 'city', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /applications/{applicationId} {
+      allow read: if signedIn()
+        && (resource.data.applicantUid == request.auth.uid || resource.data.employerUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.applicantUid == request.auth.uid
+        && request.resource.data.jobId is string
+        && request.resource.data.employerUid is string
+        && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
+        && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid == request.resource.data.employerUid;
+      allow update: if signedIn()
+        && ((resource.data.employerUid == request.auth.uid
+              && request.resource.data.applicantUid == resource.data.applicantUid
+              && request.resource.data.employerUid == resource.data.employerUid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist']))
+            || (resource.data.applicantUid == request.auth.uid
+              && request.resource.data.applicantUid == resource.data.applicantUid
+              && request.resource.data.employerUid == resource.data.employerUid
+              && request.resource.data.status == 'Withdrawn'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist'])));
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

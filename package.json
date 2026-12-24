@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "firebase-admin": "^14.7.0"
+  },
+  "scripts": {
+    "seed:firestore": "node scripts/seed-firestore.mjs"
+  }
+}

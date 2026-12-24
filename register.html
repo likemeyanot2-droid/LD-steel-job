@@ -125,7 +125,7 @@
             </button>
 
             <div class="or-line">Or continue with</div>
-            <a class="google-btn" href="login.html${nextQ}" style="text-decoration:none">${GOOGLE_ICON}<span>Continue with Google</span></a>
+            <button class="google-btn" id="google-register-btn" type="button">${GOOGLE_ICON}<span>Continue with Google</span></button>
 
             <p style="text-align:center;font-size:.9rem;margin:.85rem 0 0">
               Already have an account? <a href="login.html${nextQ}" style="font-weight:700;text-decoration:none">Login Now</a>
@@ -189,8 +189,7 @@
           const matchedCity = CITIES.find(c => addr.toLowerCase().includes(c.toLowerCase())) || "";
           const company = String(fd.get("company") || "").trim();
 
-          const user = {
-            id: uid(),
+          const draft = {
             role: fd.get("role") || "seeker",
             name: String(fd.get("name") || "").trim(),
             email: em,
@@ -201,13 +200,20 @@
             company,
             vs: company ? "Unverified" : "",
             photo: finalPhoto,
-            alerts: { enabled: true, city: matchedCity, minSal: "" },
-            pw: await sha256(em + fd.get("pw"))
+            alerts: { enabled: true, city: matchedCity, minSal: "" }
           };
+          let user;
+          try {
+            user = await createFirebaseEmailAccount(em, String(fd.get("pw") || ""), draft);
+          } catch (error) {
+            err.textContent = firebaseAuthErrorText(error);
+            return;
+          }
           D.users.push(user);
           D.me = user.id;
           if (user.role === "seeker") syncSmartJobAlerts(user);
           saveDB();
+          await firestoreSaveQueue;
           toast("Account created!");
           location.href = next || "profile.html";
         });
@@ -216,6 +222,32 @@
       renderForm();
       $("#choose-seeker").addEventListener("click", () => { mode = "seeker"; renderForm(); });
       $("#choose-emp").addEventListener("click", () => { mode = "employer"; renderForm(); });
+
+      $("#rf").addEventListener("click", async e => {
+        const button = e.target.closest("#google-register-btn");
+        if (!button) return;
+        button.disabled = true;
+        try {
+          await beginGoogleSignIn(mode, next);
+        } catch (error) {
+          const err = $("#fe");
+          if (err) err.textContent = `Google sign-in could not start: ${error.message || error}`;
+          button.disabled = false;
+        }
+      });
+
+      if (hasPendingGoogleSignIn()) {
+        try {
+          const googleUser = await finishGoogleSignIn();
+          if (googleUser) {
+            toast("Signed in with Google!");
+            location.replace(next || (googleUser.phone ? "dashboard.html" : "profile.html"));
+          }
+        } catch (error) {
+          const err = $("#fe");
+          if (err) err.textContent = `Google sign-in could not be completed: ${error.message || error}`;
+        }
+      }
     })();
   </script>
 </body>
