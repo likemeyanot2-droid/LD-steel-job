@@ -281,6 +281,7 @@ function saveDB() {
 }
 
 async function persistCurrentFirestoreData() {
+  if (location.protocol === "file:") return;
   const { auth, db, collection, deleteDoc, doc, getDocs, query, setDoc, where } = await getFirebaseServices();
   await auth.authStateReady();
   const signedIn = auth.currentUser;
@@ -561,10 +562,15 @@ async function initDB() {
   }
   if (!Array.isArray(D.notifications)) { D.notifications = []; saveDB(); }
   if (!D.seoLog) { syncDynamicSEOIndex(); saveDB(); }
-  try {
-    await loadFirestoreState();
-  } catch (error) {
-    console.warn("Firestore data is not available yet; keeping the local cache.", error);
+  if (location.protocol !== "file:") {
+    try {
+      await Promise.race([
+        loadFirestoreState(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore load timed out")), 3500))
+      ]);
+    } catch (error) {
+      console.warn("Firestore data is not available yet; keeping the local cache.", error);
+    }
   }
   return D;
 }
