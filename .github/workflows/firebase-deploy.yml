@@ -25,22 +25,31 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install project dependencies
-        run: npm ci
+      - name: Check JavaScript syntax
+        run: node --check js/data.js && node --check js/cache.js && node --check js/ui.js
 
-      - name: Configure Firebase credentials
+      - name: Check Firebase credentials
+        id: creds
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "Missing GitHub Actions secret: FIREBASE_SERVICE_ACCOUNT"
-            exit 1
+            echo "::notice::Skipping Firebase deploy: add GitHub Actions secret FIREBASE_SERVICE_ACCOUNT to enable auto-deploy and Firestore seeding."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Install project dependencies
+        if: steps.creds.outputs.enabled == 'true'
+        run: npm ci
 
       - name: Deploy Firebase Hosting and Firestore rules
+        if: steps.creds.outputs.enabled == 'true'
         run: npx --yes firebase-tools deploy --only hosting,firestore:rules,storage --project ld-steel-job
 
       - name: Seed public starter jobs
+        if: steps.creds.outputs.enabled == 'true'
         run: npm run seed:firestore
