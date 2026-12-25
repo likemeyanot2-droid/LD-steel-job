@@ -55,6 +55,10 @@
                 <div style="margin-bottom:.75rem">
                   <span class="role-tag ${isSeeker ? "seeker" : ""}">${isSeeker ? "Candidate Account" : "Employer Account (" + esc(u.role) + ")"}</span>
                 </div>
+                ${isSeeker ? `<div class="panel" style="margin-bottom:.9rem;background:#FEF2F2;border-color:#FECACA;border-left:4px solid var(--red)">
+                  <strong style="color:var(--red)">Important Service Fee Notice:</strong>
+                  <p style="margin:.25rem 0 0;font-size:.9rem">When you get a job and join the company through LD Steel Jobs, a platform service fee is payable to the website after joining.</p>
+                </div>` : ""}
 
                 <div class="photo-upload-row">
                   <span id="prof-av-box">${av(u, 88)}</span>
@@ -157,6 +161,10 @@
                     <a class="btn alt" href="dashboard.html">Go to Dashboard</a>
                   </div>
                 </div>
+                ${isSeeker ? `<div class="card" style="border-left:4px solid var(--red);background:#FEF2F2">
+                  <h3 style="color:var(--red);margin-bottom:.3rem">After-Joining Fee</h3>
+                  <p style="margin:0;font-size:.88rem">Once selected and after joining your job, the applicable service fee is payable to LD Steel Jobs. See <a href="terms.html">Terms &amp; Conditions</a>.</p>
+                </div>` : ""}
               </aside>
             </div>
           </div>`;

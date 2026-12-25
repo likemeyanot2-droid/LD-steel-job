@@ -283,9 +283,12 @@
               </div>
             </div>
 
-            <label>Resume / CV (PDF or DOCX, max 2 MB) ${resumeReq ? '<span class="txt-crimson">* Required by Employer</span>' : '(Optional)'}</label>
-            <input type="file" id="apply-cv-in" accept=".pdf,.docx,.doc">
+            <label>Resume / CV (PDF, DOCX, or Image, max 5 MB — images auto-compressed) ${resumeReq ? '<span class="txt-crimson">* Required by Employer</span>' : '(Optional)'}</label>
+            <input type="file" id="apply-cv-in" accept=".pdf,.docx,.doc,image/*">
             <p class="mut" style="font-size:.85rem;margin:.25rem 0">${u.cv ? "Profile resume attached: <strong>" + esc(u.cv) + "</strong> (upload above only to replace)" : (resumeReq ? "No resume in profile yet — please upload above." : "Recommended for faster shortlisting.")}</p>
+
+            <label>Supporting Document / Certificate (Optional — Image auto-compressed or PDF, max 5 MB)</label>
+            <input type="file" id="apply-doc-in" accept=".pdf,image/*">
 
             <label>Required Documents Availability (Tick what you have ready)</label>
             <div class="chk-grid">
@@ -347,6 +350,19 @@
             return;
           }
 
+          let extraDocName = "";
+          let extraDocData = "";
+          const extraDocFile = $("#apply-doc-in")?.files[0];
+          if (extraDocFile) {
+            try {
+              const res = await compressUploadFile(extraDocFile, 960, 0.72);
+              if (res) { extraDocName = res.name; extraDocData = res.data; }
+            } catch (err) {
+              errEl.textContent = err.message;
+              return;
+            }
+          }
+
           const details = {
             name: fd.get("name").trim(),
             photo: pendingPhoto,
@@ -364,6 +380,8 @@
             shiftOk: fd.get("shiftOk"),
             cv: cvName,
             cvData,
+            extraDoc: extraDocName,
+            extraDocData,
             docsReady: fd.getAll("docsReady"),
             note: fd.get("note").trim(),
             submittedAt: today()

@@ -226,12 +226,17 @@
       $("#rf").addEventListener("click", async e => {
         const button = e.target.closest("#google-register-btn");
         if (!button) return;
+        const company = mode === "employer" ? String(document.querySelector('[name="company"]')?.value || "").trim() : "";
         button.disabled = true;
         try {
-          await beginGoogleSignIn(mode, next);
+          const googleUser = await beginGoogleSignIn(mode, next, company);
+          if (googleUser) {
+            toast("Signed in with Google!");
+            location.href = next || (googleUser.phone ? "dashboard.html" : "profile.html");
+          }
         } catch (error) {
           const err = $("#fe");
-          if (err) err.textContent = `Google sign-in could not start: ${error.message || error}`;
+          if (err) err.textContent = firebaseAuthErrorText(error);
           button.disabled = false;
         }
       });

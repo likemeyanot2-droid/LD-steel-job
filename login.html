@@ -88,15 +88,61 @@
         toast("Contact support@ldsteeljobs.in or use Google Sign-In.");
       });
 
-      $("#google-login-btn").addEventListener("click", async e => {
-        const button = e.currentTarget;
-        button.disabled = true;
-        try {
-          await beginGoogleSignIn("seeker", next);
-        } catch (error) {
-          $("#fe").textContent = `Google sign-in could not start: ${error.message || error}`;
-          button.disabled = false;
-        }
+      $("#google-login-btn").addEventListener("click", () => {
+        openModal("Choose Account Type for Google Sign-In", `
+          <p class="mut" style="margin-top:0;font-size:.9rem">Select how you want to use LD Steel Jobs before signing in with Google.</p>
+          <form id="g-type-form">
+            <div class="choice" style="margin-bottom:1rem">
+              <button type="button" class="active" data-grole="seeker">
+                <span class="tic" style="width:38px;height:38px">${ic("user", 18)}</span>
+                <span><strong style="display:block;font-size:.94rem">Candidate</strong><small class="mut">Search &amp; Apply Jobs</small></span>
+              </button>
+              <button type="button" data-grole="employer">
+                <span class="tic" style="width:38px;height:38px;background:var(--navy);color:#fff">${ic("building", 18)}</span>
+                <span><strong style="display:block;font-size:.94rem">Employer</strong><small class="mut">Post &amp; Monitor Applicants</small></span>
+              </button>
+            </div>
+            <input type="hidden" name="role" id="g-role-val" value="seeker">
+            <div id="g-comp-wrap" style="display:none;margin-bottom:.75rem">
+              <label for="g-comp">Company / Steel Plant Name *</label>
+              <input name="company" id="g-comp" placeholder="e.g. Gobindgarh Ispat Udyog">
+            </div>
+            <p class="err" id="g-err"></p>
+            <button type="submit" class="btn" id="g-go-btn" style="width:100%">${GOOGLE_ICON}<span>Continue with Google</span></button>
+          </form>
+        `);
+
+        let pickedRole = "seeker";
+        document.querySelectorAll("[data-grole]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            pickedRole = btn.dataset.grole;
+            $("#g-role-val").value = pickedRole;
+            document.querySelectorAll("[data-grole]").forEach(b => b.classList.toggle("active", b === btn));
+            const isEmp = pickedRole === "employer";
+            $("#g-comp-wrap").style.display = isEmp ? "block" : "none";
+            $("#g-comp").required = isEmp;
+          });
+        });
+
+        $("#g-type-form").addEventListener("submit", async ev => {
+          ev.preventDefault();
+          const company = pickedRole === "employer" ? String($("#g-comp").value || "").trim() : "";
+          const goBtn = $("#g-go-btn");
+          const gErr = $("#g-err");
+          gErr.textContent = "";
+          goBtn.disabled = true;
+          try {
+            const googleUser = await beginGoogleSignIn(pickedRole, next, company);
+            if (googleUser) {
+              closeModal();
+              toast("Signed in with Google!");
+              location.href = next || (googleUser.phone ? "dashboard.html" : "profile.html");
+            }
+          } catch (error) {
+            gErr.textContent = firebaseAuthErrorText(error);
+            goBtn.disabled = false;
+          }
+        });
       });
 
       if (hasPendingGoogleSignIn()) {
@@ -164,7 +210,8 @@
         } catch (error) {
           for (const key of [idVal, "*"]) (D.rl[key] = D.rl[key] || []).push(Date.now());
           saveDB();
-          err.textContent = firebaseAuthErrorText(error);
+          const triesLeft = Math.max(0, 5 - (D.rl[idVal]?.length || 0));
+          err.textContent = `${firebaseAuthErrorText(error)}${triesLeft > 0 ? ` (${triesLeft} tries left before lockout)` : " (Account login temporarily locked for 10 min)"}`;
         }
       });
     })();

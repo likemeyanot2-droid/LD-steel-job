@@ -120,7 +120,9 @@ function firebaseAuthErrorText(error) {
     "auth/user-not-found": "No account exists for this email. Please register first.",
     "auth/wrong-password": "The email or password is incorrect.",
     "auth/weak-password": "Choose a stronger password with at least 6 characters.",
-    "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase yet.",
+    "auth/operation-not-allowed": "Google or Email sign-in is not enabled in Firebase Console yet.",
+    "auth/popup-closed-by-user": "Sign-in popup was closed before completing login.",
+    "auth/unauthorized-domain": "This domain is not authorized in Firebase Authentication settings.",
     "auth/network-request-failed": "Could not reach Firebase. Check your internet connection."
   };
   return messages[error?.code] || error?.message || "Firebase authentication failed.";
@@ -142,16 +144,64 @@ function moveLocalAccountData(oldUserId, firebaseUid) {
 
 const hasPendingGoogleSignIn = () => sessionStorage.getItem("ldsteeljobs_firebase_google_pending") === "1";
 
-async function beginGoogleSignIn(role, next) {
-  sessionStorage.setItem("ldsteeljobs_firebase_google_role", role || "seeker");
+async function finalizeGoogleAuthUser(authUser, role, company = "") {
+  const email = String(authUser.email || "").trim().toLowerCase();
+  const previous = D.users.find(u => u.authId === authUser.uid || (email && u.email === email));
+  if (previous && previous.id !== authUser.uid) moveLocalAccountData(previous.id, authUser.uid);
+  const draft = previous || {
+    role: role || sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
+    company: company || sessionStorage.getItem("ldsteeljobs_firebase_google_company") || ""
+  };
+  if (draft.company && !draft.vs) draft.vs = "Unverified";
+  const user = authProfileFromUser(authUser, draft);
+  if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email });
+  delete user.pw;
+  D.users = D.users.filter(u => u.id !== authUser.uid && u.email !== email);
+  D.users.push(user);
+  D.me = user.id;
+  if (user.role === "seeker") syncSmartJobAlerts(user);
+  if (location.protocol !== "file:") {
+    try {
+      await persistFirebaseProfile(user);
+      saveDB();
+      await firestoreSaveQueue;
+      await loadFirestoreState();
+    } catch (e) {
+      console.warn("Google profile sync deferred:", e);
+      saveDB();
+    }
+  } else {
+    saveDB();
+  }
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
+  return user;
+}
+
+async function beginGoogleSignIn(role, next, company = "") {
+  const chosenRole = role || "seeker";
+  sessionStorage.setItem("ldsteeljobs_firebase_google_role", chosenRole);
+  sessionStorage.setItem("ldsteeljobs_firebase_google_company", company || "");
   sessionStorage.setItem("ldsteeljobs_firebase_google_pending", "1");
   try {
-    const { auth, GoogleAuthProvider, signInWithRedirect } = await getFirebaseAuth();
+    const { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await getFirebaseAuth();
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithRedirect(auth, provider);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      if (result?.user) return await finalizeGoogleAuthUser(result.user, chosenRole, company);
+      return null;
+    } catch (popupErr) {
+      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(popupErr?.code)) {
+        await signInWithRedirect(auth, provider);
+        return null;
+      }
+      throw popupErr;
+    }
   } catch (error) {
     sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
     sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
     throw error;
   }
@@ -162,27 +212,11 @@ async function finishGoogleSignIn() {
   const { auth, getRedirectResult } = await getFirebaseAuth();
   const result = await getRedirectResult(auth);
   if (!result?.user) return null;
-
-  const authUser = result.user;
-  const email = String(authUser.email || "").trim().toLowerCase();
-  const previous = D.users.find(u => u.authId === authUser.uid || (email && u.email === email));
-  if (previous && previous.id !== authUser.uid) moveLocalAccountData(previous.id, authUser.uid);
-  const user = authProfileFromUser(authUser, previous || {
-    role: sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker"
-  });
-  if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email });
-  delete user.pw;
-  D.users = D.users.filter(u => u.id !== authUser.uid && u.email !== email);
-  D.users.push(user);
-  D.me = user.id;
-  if (user.role === "seeker") syncSmartJobAlerts(user);
-  await persistFirebaseProfile(user);
-  saveDB();
-  await firestoreSaveQueue;
-  await loadFirestoreState();
-  sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
-  sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
-  return user;
+  return await finalizeGoogleAuthUser(
+    result.user,
+    sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
+    sessionStorage.getItem("ldsteeljobs_firebase_google_company") || ""
+  );
 }
 
 const CATS = [
@@ -552,6 +586,7 @@ async function initDB() {
       apps: [],
       saved: [],
       notifications: [],
+      adminLogs: [],
       seoLog: { updatedAt: today(), indexedCities: [], indexedUrls: 0 },
       inquiries: (prev && Array.isArray(prev.inquiries)) ? prev.inquiries : [],
       me: prev ? prev.me : null,
@@ -561,6 +596,7 @@ async function initDB() {
     saveDB();
   }
   if (!Array.isArray(D.notifications)) { D.notifications = []; saveDB(); }
+  if (!Array.isArray(D.adminLogs)) { D.adminLogs = []; saveDB(); }
   if (!D.seoLog) { syncDynamicSEOIndex(); saveDB(); }
   if (location.protocol !== "file:") {
     try {
@@ -895,16 +931,63 @@ function compressPhoto(file, maxSize = 240, quality = 0.82) {
   });
 }
 
+function logAdminAction(action, target, detail = "") {
+  const actor = currentUser();
+  D.adminLogs = D.adminLogs || [];
+  D.adminLogs.unshift({
+    id: uid(),
+    action,
+    target: String(target || ""),
+    detail: String(detail || ""),
+    by: actor?.email || actor?.name || "admin",
+    at: new Date().toISOString()
+  });
+  if (D.adminLogs.length > 300) D.adminLogs.length = 300;
+}
+
+function deleteUserAccount(userId) {
+  const target = D.users.find(u => u.id === userId);
+  if (!target || target.role === "admin") return false;
+  D.users = D.users.filter(u => u.id !== userId);
+  D.apps = D.apps.filter(a => a.u !== userId);
+  D.saved = D.saved.filter(s => s.u !== userId);
+  D.notifications = (D.notifications || []).filter(n => n.u !== userId);
+  if (target.role !== "seeker") {
+    const ownedIds = new Set(D.jobs.filter(j => j.owner === userId).map(j => j.id));
+    D.jobs = D.jobs.filter(j => j.owner !== userId);
+    D.apps = D.apps.filter(a => !ownedIds.has(a.j));
+    syncDynamicSEOIndex();
+    if (typeof JobQueryCache !== "undefined") JobQueryCache.invalidate();
+  }
+  logAdminAction("Deleted Profile", target.name || target.email, `${target.role}${target.company ? " · " + target.company : ""}`);
+  saveDB();
+  return true;
+}
+
 function readResumeSmall(file) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve(null);
-    if (!/\.(pdf|docx|doc)$/i.test(file.name) || file.size > 2 * 1024 * 1024) {
-      return reject(new Error("Resume must be PDF or DOCX under 2 MB."));
+    if (!/\.(pdf|docx|doc|jpg|jpeg|png|webp)$/i.test(file.name) || file.size > 5 * 1024 * 1024) {
+      return reject(new Error("File must be PDF, DOCX, or Image under 5 MB."));
     }
-    if (file.size > 350 * 1024) return resolve({ name: file.name, data: "" });
+    if (file.type && file.type.startsWith("image/")) {
+      compressPhoto(file, 960, 0.72)
+        .then(data => resolve({ name: file.name, data }))
+        .catch(reject);
+      return;
+    }
+    if (file.size > 400 * 1024) return resolve({ name: file.name, data: "" });
     const r = new FileReader();
     r.onload = () => resolve({ name: file.name, data: String(r.result || "") });
     r.onerror = () => resolve({ name: file.name, data: "" });
     r.readAsDataURL(file);
   });
+}
+
+function compressUploadFile(file, maxSize = 960, quality = 0.72) {
+  if (!file) return Promise.resolve(null);
+  if (file.type && file.type.startsWith("image/")) {
+    return compressPhoto(file, maxSize, quality).then(data => ({ name: file.name, data }));
+  }
+  return readResumeSmall(file);
 }

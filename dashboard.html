@@ -95,6 +95,7 @@
           ${(d.docsReady || []).length ? `<p><strong>Documents Ready:</strong> ${d.docsReady.map(x => `<span class="pill perk">${esc(x)}</span>`).join(" ")}</p>` : ""}
           ${d.note ? `<div class="panel" style="background:#F8FAFC"><strong>Work Summary / Note:</strong><p style="margin:.3rem 0 0;white-space:pre-line">${esc(d.note)}</p></div>` : ""}
           ${d.cvData ? `<p style="margin-top:.8rem"><a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
+          ${d.extraDoc ? `<div style="margin-top:.8rem"><strong>Supporting Document:</strong> ${esc(d.extraDoc)}${d.extraDocData && d.extraDocData.startsWith("data:image/") ? `<div style="margin-top:.45rem"><img src="${d.extraDocData}" alt="Supporting document" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--bd)"></div>` : ""}${d.extraDocData ? `<p style="margin:.45rem 0 0"><a class="btn sm alt" href="${d.extraDocData}" download="${esc(d.extraDoc)}">Download Document</a></p>` : ""}</div>` : ""}
         `);
       }
 
@@ -510,6 +511,31 @@
             <h4>Live Generated Sitemap Preview</h4>
             <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
           </div>`;
+        } else if (tab === "Profiles") {
+          body = `<div class="card scroll"><table>
+            <tr><th>User</th><th>Role / Company</th><th>Contact &amp; City</th><th>Action</th></tr>
+            ${us.map(x => `<tr>
+              <td><div style="display:flex;gap:.6rem;align-items:center">${av(x, 38)}<div><strong>${esc(x.name || "User")}</strong><br><span class="mut">${esc(x.email || "")}</span></div></div></td>
+              <td><span class="tag ${x.role === "admin" ? "v" : x.role === "seeker" ? "b" : "u"}">${esc(x.role)}</span>${x.company ? `<br><span class="mut">${esc(x.company)}</span>` : ""}</td>
+              <td>${esc(x.phone || "—")}<br><span class="mut">${esc(x.ploc || x.city || x.address || "—")}</span></td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn sm alt" data-viewuser="${esc(x.id)}">View</button>
+                ${x.role !== "admin" ? `<button type="button" class="btn sm bad" data-deluser="${esc(x.id)}">Delete</button>` : ""}
+              </td>
+            </tr>`).join("")}
+          </table></div>`;
+        } else if (tab === "Admin Logs") {
+          const logs = D.adminLogs || [];
+          body = `<div class="card scroll"><table>
+            <tr><th>Time</th><th>Action</th><th>Target</th><th>Details</th><th>By</th></tr>
+            ${logs.map(l => `<tr>
+              <td style="white-space:nowrap;font-size:.85rem">${esc((l.at || "").slice(0, 19).replace("T", " "))}</td>
+              <td><strong>${esc(l.action)}</strong></td>
+              <td>${esc(l.target)}</td>
+              <td class="mut">${esc(l.detail)}</td>
+              <td class="mut">${esc(l.by)}</td>
+            </tr>`).join("") || `<tr><td colspan="5">No admin activity logs yet.</td></tr>`}
+          </table></div>`;
         } else {
           body = `<div class="kp">
             <div><b>${us.length}</b>Users</div>
@@ -518,6 +544,7 @@
             <div><b>${cos.filter(c => c.vs === "Verified").length}</b>Verified</div>
             <div><b>${liveJobs().length}</b>Active Jobs</div>
             <div><b>${D.apps.length}</b>Applications</div>
+            <div><b>${(D.adminLogs || []).length}</b>Admin Logs</div>
           </div>`;
         }
 
@@ -525,11 +552,11 @@
           ${innerBanner({
             crumb: "Admin Panel",
             titleHtml: `Platform <span class="txt-red">Administration</span>`,
-            subtitle: "Verify steel employers, moderate listings, review inquiries & inspect auto-SEO sitemap.",
+            subtitle: "Verify steel employers, inspect/delete profiles, moderate listings & review admin logs.",
             bgImg: "images/banner-coils.jpg"
           })}
           <div class="wrap">
-            ${tabsHtml(["Overview", "Companies", "Jobs", "Inquiries", "SEO & Sitemap"])}
+            ${tabsHtml(["Overview", "Profiles", "Companies", "Jobs", "Inquiries", "Admin Logs", "SEO & Sitemap"])}
             ${body}
           </div>`;
       }
@@ -596,17 +623,57 @@
         if (vs) {
           const [id, st] = vs.dataset.vset.split("|");
           const comp = D.users.find(x => x.id === id);
-          if (comp) { comp.vs = st; saveDB(); toast("Company marked " + st); render(); }
+          if (comp) { comp.vs = st; logAdminAction("Company Status", comp.company || comp.name, `Marked ${st}`); saveDB(); toast("Company marked " + st); render(); }
         }
 
         const dj = e.target.closest("[data-deljob]");
         if (dj) {
+          const jobObj = findJob(dj.dataset.deljob);
           D.jobs = D.jobs.filter(j => j.id !== dj.dataset.deljob);
+          logAdminAction("Removed Job", jobObj?.title || dj.dataset.deljob, jobObj?.company || "");
           syncDynamicSEOIndex();
           JobQueryCache.invalidate();
           saveDB();
           toast("Job removed & sitemap updated");
           render();
+        }
+
+        const vu = e.target.closest("[data-viewuser]");
+        if (vu) {
+          const prof = D.users.find(x => x.id === vu.dataset.viewuser);
+          if (prof) {
+            openModal(`Profile: ${esc(prof.name || "User")}`, `
+              <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+                ${av(prof, 64)}
+                <div>
+                  <h3 style="margin:0">${esc(prof.name || "User")}</h3>
+                  <span class="tag b">${esc(prof.role)}</span> ${prof.vs ? `<span class="tag v">${esc(prof.vs)}</span>` : ""}
+                </div>
+              </div>
+              <div class="specs-grid">
+                <div class="spec-box"><small>Email</small><b>${esc(prof.email || "—")}</b></div>
+                <div class="spec-box"><small>Phone</small><b>${esc(prof.phone || "—")}</b></div>
+                <div class="spec-box"><small>Company</small><b>${esc(prof.company || "—")}</b></div>
+                <div class="spec-box"><small>City / Address</small><b>${esc(prof.address || prof.ploc || prof.city || "—")}</b></div>
+                <div class="spec-box"><small>Qualification</small><b>${esc(prof.edu || "—")}</b></div>
+                <div class="spec-box"><small>Experience</small><b>${esc(prof.exp || "0")} yrs</b></div>
+                <div class="spec-box"><small>Skills</small><b>${esc(prof.skills || "—")}</b></div>
+                <div class="spec-box"><small>Resume</small><b>${esc(prof.cv || "None")}</b></div>
+              </div>
+              ${prof.cvData ? `<p><a class="btn sm" href="${prof.cvData}" download="${esc(prof.cv || "resume.pdf")}">Download Resume</a></p>` : ""}
+            `);
+          }
+        }
+
+        const du = e.target.closest("[data-deluser]");
+        if (du) {
+          const prof = D.users.find(x => x.id === du.dataset.deluser);
+          if (prof && confirm(`Delete profile "${prof.name || prof.email}" and its data?`)) {
+            if (deleteUserAccount(prof.id)) {
+              toast("Profile deleted");
+              render();
+            }
+          }
         }
       });
 

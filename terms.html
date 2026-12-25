@@ -22,25 +22,43 @@
       renderChrome("terms");
       applySEO({
         title: "Terms & Conditions – LD Steel Jobs",
-        description: "Terms of use for job seekers and steel industry employers on LD Steel Jobs.",
+        description: "Full terms, fraud disclaimer, verification policy, and candidate service fee rules for LD Steel Jobs.",
         pagePath: "terms.html"
       });
       $("#terms-root").innerHTML = `
         ${innerBanner({
           crumb: "Terms & Conditions",
           titleHtml: `Terms &amp; <span class="txt-red">Conditions</span>`,
-          subtitle: "Platform guidelines for steel industry job seekers and employers.",
+          subtitle: "Platform guidelines, fraud disclaimer, and user responsibilities for LD Steel Jobs.",
           bgImg: "images/banner-coils.jpg"
         })}
         <div class="wrap narrow">
           <div class="card">
             <p class="mut" style="margin-top:0">Last updated: December 2026</p>
-            <h3>1. Platform use</h3>
-            <p>LD Steel Jobs is intended exclusively for steel industry recruitment across India. Spam, misleading job postings, or non-steel advertisements may be removed without notice.</p>
-            <h3>2. Honest job listings &amp; applications</h3>
-            <p>Employers must accurately state salary ranges, shift timings, working conditions, and hiring requirements. Candidates must submit truthful contact details, work tenure, qualifications, and resumes.</p>
-            <h3>3. No recruitment fee policy</h3>
-            <p>Job seekers should never pay unauthorized placement or registration fees. Report suspicious listings via the <a href="contact.html">Contact Us</a> page.</p>
+
+            <h3>1. Platform Scope</h3>
+            <p>LD Steel Jobs is an online job portal connecting steel and manufacturing industry job seekers with employers, HR teams, contractors, and recruitment agencies across India. By creating an account, browsing, posting a job, or applying, you agree to these Terms &amp; Conditions.</p>
+
+            <h3>2. No Responsibility for Fraud or Third-Party Losses</h3>
+            <p><strong>Important Disclaimer:</strong> LD Steel Jobs acts strictly as a listing and discovery platform. <strong>The website, its owners, and administrators are NOT responsible for any fraud, scam, fake job offer, financial loss, salary dispute, misrepresentation, unauthorized payment, or misconduct</strong> carried out by any employer, recruiter, agency, contractor, or candidate. All users must independently verify company credentials, plant address, offer letters, and terms before sharing original documents, travelling, or making any transaction.</p>
+
+            <h3>3. Accurate Job Listings &amp; Honest Applications</h3>
+            <p>Employers must accurately state salary ranges, shift timings, working conditions, location, and required documents. Candidates must provide truthful contact details, full address, experience, work tenure, qualifications, and genuine resumes or certificates.</p>
+
+            <h3>4. Candidate Post-Joining Service Fee Policy</h3>
+            <p>When a candidate gets selected and <strong>joins a company</strong> through LD Steel Jobs, an applicable service fee is payable to the website after joining, as displayed on the candidate profile notice. Do not pay unauthorized third-party agents or unverified personal accounts claiming to represent the platform.</p>
+
+            <h3>5. Account Security &amp; Login Rate Limiting</h3>
+            <p>Users are responsible for keeping their login email, password, and Google account secure. To protect accounts from unauthorized access, repeated failed login attempts trigger an automatic temporary lockout.</p>
+
+            <h3>6. Uploaded Images, Resumes &amp; Documents</h3>
+            <p>Profile photos, resumes, and supporting documents uploaded on the site are automatically validated and compressed (where applicable) for fast storage and delivery to the employer you apply to. Users must not upload malicious files, illegal content, or another person's private documents without consent.</p>
+
+            <h3>7. Admin Moderation &amp; Account Deletion</h3>
+            <p>LD Steel Jobs administrators reserve the right to review, verify, reject, suspend, or permanently delete any job post, company profile, or user account that violates these terms, appears suspicious, or receives credible complaints. Moderation actions are recorded in admin activity logs.</p>
+
+            <h3>8. Limitation of Liability &amp; Contact</h3>
+            <p>The platform is provided on an "as is" basis without warranties of continuous availability or guaranteed employment. For reporting suspicious listings or support inquiries, please reach out through our <a href="contact.html">Contact Us</a> page.</p>
           </div>
         </div>`;
     })();
