@@ -319,7 +319,7 @@
         const f = e.target.files[0];
         if (!f) return;
         try {
-          logoPhoto = EDGE_API_CONFIG.WORKER_URL
+          logoPhoto = (typeof EdgeClient !== "undefined" && typeof EDGE_API_CONFIG !== "undefined" && EDGE_API_CONFIG.WORKER_URL)
             ? await EdgeClient.uploadMedia(f, "photos")
             : await compressPhoto(f, 240, 0.82);
           u.photo = logoPhoto;
@@ -387,7 +387,7 @@
         if (editing) {
           Object.assign(editing, payload);
           syncDynamicSEOIndex();
-          EdgeClient.publishJob(editing);
+          if (typeof EdgeClient !== "undefined") EdgeClient.publishJob(editing);
           saveDB();
           toast("Job updated & SEO/sitemap refreshed");
         } else {
@@ -395,6 +395,7 @@
             id: uid(),
             company: u.company,
             owner: u.id,
+            ownerUid: u.id,
             date: today(),
             open: true,
             ...payload
@@ -402,7 +403,7 @@
           D.jobs.push(newJob);
           notifySeekersForNewJob(newJob);
           syncDynamicSEOIndex();
-          EdgeClient.publishJob(newJob);
+          if (typeof EdgeClient !== "undefined") EdgeClient.publishJob(newJob);
           saveDB();
           toast("Job published! City added to SEO & matching candidates notified.");
         }

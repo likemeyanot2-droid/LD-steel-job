@@ -319,7 +319,6 @@ async function persistCurrentFirestoreData() {
   const { auth, db, collection, deleteDoc, doc, getDocs, query, setDoc, where } = await getFirebaseServices();
   await auth.authStateReady();
   const signedIn = auth.currentUser;
-  D.me = signedIn?.uid || null;
   if (!signedIn || !D || D.me !== signedIn.uid) return;
   const user = D.users.find(u => u.id === signedIn.uid || u.authId === signedIn.uid);
   if (!user) return;
@@ -357,6 +356,13 @@ async function persistCurrentFirestoreData() {
         safeApp.details.cvData
       );
       delete safeApp.details.cvData;
+    }
+    if (safeApp.details?.extraDocData) {
+      safeApp.details.extraDocUrl = await firebaseStoreDataUrl(
+        `users/${signedIn.uid}/applications/${app.id}/document`,
+        safeApp.details.extraDocData
+      );
+      delete safeApp.details.extraDocData;
     }
     await setDoc(doc(db, "applications", String(app.id)), {
       ...safeApp,
@@ -466,6 +472,9 @@ async function loadFirestoreState() {
     getDocs(collection(db, "companies"))
   ]);
   const jobsById = new Map(seedJobs().map(job => [String(job.id), job]));
+  for (const job of oldJobs) {
+    if (job && job.id) jobsById.set(String(job.id), job);
+  }
   jobsSnap.forEach(snapshot => jobsById.set(snapshot.id, { id: snapshot.id, ...snapshot.data() }));
   if (signedIn && legacyUser) {
     for (const job of oldJobs.filter(item => item.owner === legacyUser.id)) {
@@ -490,11 +499,22 @@ async function loadFirestoreState() {
     };
   });
 
+  const mergeUsers = (...lists) => {
+    const map = new Map();
+    for (const list of lists) {
+      for (const u of (list || [])) {
+        if (u && u.id) map.set(String(u.id), { ...(map.get(String(u.id)) || {}), ...u });
+      }
+    }
+    return [...map.values()];
+  };
+
   if (!signedIn) {
-    D.users = [...oldUsers.filter(user => user.role !== "admin"), ...companies];
+    D.users = mergeUsers(oldUsers, companies);
     D.apps = oldApps;
     D.saved = oldSaved;
     D.notifications = oldNotifications;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) {}
     return;
   }
 
@@ -508,7 +528,7 @@ async function loadFirestoreState() {
     delete profile.pw;
   }
   D.me = signedIn.uid;
-  D.users = [profile, ...companies.filter(company => company.id !== signedIn.uid)];
+  D.users = mergeUsers(oldUsers, companies, [profile]);
 
   const [candidateApps, employerApps, savedSnap, notificationsSnap] = await Promise.all([
     getDocs(query(collection(db, "applications"), where("applicantUid", "==", signedIn.uid))),
@@ -517,20 +537,28 @@ async function loadFirestoreState() {
     getDocs(collection(db, "users", signedIn.uid, "notifications"))
   ]);
   const remoteApps = new Map();
+  for (const app of oldApps) {
+    if (app && app.id) {
+      const migrated = legacyUser && app.u === legacyUser.id ? { ...app, u: signedIn.uid } : app;
+      remoteApps.set(String(migrated.id), migrated);
+    }
+  }
   for (const snapshot of [...candidateApps.docs, ...employerApps.docs]) {
     const value = snapshot.data();
+    const localApp = remoteApps.get(snapshot.id);
     remoteApps.set(snapshot.id, {
+      ...(localApp || {}),
       ...value,
-      details: value.details ? { ...value.details, cvData: value.details.cvUrl || value.details.cvData || "" } : value.details,
+      details: value.details ? {
+        ...(localApp?.details || {}),
+        ...value.details,
+        cvData: value.details.cvUrl || value.details.cvData || localApp?.details?.cvData || "",
+        extraDocData: value.details.extraDocUrl || value.details.extraDocData || localApp?.details?.extraDocData || ""
+      } : localApp?.details,
       id: snapshot.id,
-      u: value.applicantUid || value.u,
-      j: value.jobId || value.j
+      u: value.applicantUid || value.u || localApp?.u,
+      j: value.jobId || value.j || localApp?.j
     });
-  }
-  for (const app of oldApps) {
-    if (legacyUser && app.u === legacyUser.id && !remoteApps.has(String(app.id))) {
-      remoteApps.set(String(app.id), { ...app, u: signedIn.uid });
-    }
   }
   D.apps = [...remoteApps.values()];
   const applicationProfiles = D.apps
@@ -546,14 +574,22 @@ async function loadFirestoreState() {
   for (const applicant of applicationProfiles) {
     if (!D.users.some(user => user.id === applicant.id)) D.users.push(applicant);
   }
-  D.saved = [
-    ...(legacyUser ? oldSaved.filter(saved => saved.u === legacyUser.id).map(saved => ({ ...saved, u: signedIn.uid })) : []),
-    ...savedSnap.docs.map(snapshot => ({ u: signedIn.uid, j: snapshot.id }))
-  ];
-  D.notifications = [
-    ...(legacyUser ? oldNotifications.filter(notification => notification.u === legacyUser.id).map(notification => ({ ...notification, u: signedIn.uid })) : []),
-    ...notificationsSnap.docs.map(snapshot => ({ ...snapshot.data(), id: snapshot.id, u: signedIn.uid }))
-  ];
+  const savedMap = new Map();
+  for (const s of oldSaved) {
+    const uId = legacyUser && s.u === legacyUser.id ? signedIn.uid : s.u;
+    if (uId && s.j) savedMap.set(`${uId}:${s.j}`, { u: uId, j: s.j });
+  }
+  savedSnap.docs.forEach(snapshot => savedMap.set(`${signedIn.uid}:${snapshot.id}`, { u: signedIn.uid, j: snapshot.id }));
+  D.saved = [...savedMap.values()];
+
+  const notifMap = new Map();
+  for (const n of oldNotifications) {
+    const uId = legacyUser && n.u === legacyUser.id ? signedIn.uid : n.u;
+    if (n && n.id) notifMap.set(String(n.id), { ...n, u: uId });
+  }
+  notificationsSnap.docs.forEach(snapshot => notifMap.set(snapshot.id, { ...snapshot.data(), id: snapshot.id, u: signedIn.uid }));
+  D.notifications = [...notifMap.values()];
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) {}
   if (!userSnap.exists()) await persistCurrentFirestoreData();
 }
 
