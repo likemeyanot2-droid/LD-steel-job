@@ -153,3 +153,15 @@ body.ld{--ld-red:var(--red,#d62828);--ld-navy:var(--navy,#0f2244);--ld-bd:var(--
 .ld .home-cat-grid:empty{min-height:112px}
 .ld .jobs:empty{min-height:160px}
 @media (max-width:760px){.ld .ld-contact{grid-template-columns:minmax(0,1fr)}}
+
+/* admin gate, help faq, legal doc */
+.gate{max-width:520px;margin:2.5rem auto;padding:2rem}
+.jump{display:flex;gap:.55rem;flex-wrap:wrap;margin:0 0 1rem}
+.faq{border-top:1px solid #e2e8f0;padding:.8rem 0}
+.faq:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;color:#0f2244;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{margin:.45rem 0 0;line-height:1.6}
+.doc{line-height:1.65}
+.doc h3{margin-top:1.2rem;color:#0f2244}
+.callout{padding:.9rem 1rem;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #b91c1c}

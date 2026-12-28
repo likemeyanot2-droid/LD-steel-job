@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
 <body>
   <header id="site-header"></header>
@@ -33,30 +35,31 @@
           bgImg: "images/banner-coils.jpg"
         })}
         <div class="wrap narrow">
-          <div class="card" style="margin-bottom:1rem">
+          <nav class="jump" aria-label="Guide sections"><a class="btn sm alt" href="#seekers">I'm looking for a job</a><a class="btn sm alt" href="#employers">I'm hiring</a></nav>
+          <div class="card" id="seekers" style="margin-bottom:1rem">
             <h2>For Job Seekers (Candidate Account)</h2>
-            <details open style="margin:.7rem 0">
-              <summary style="cursor:pointer;font-weight:700">1. How do I sign in and complete my profile?</summary>
+            <details class="faq" open>
+              <summary>1. How do I sign in and complete my profile?</summary>
               <p class="mut">Register a <strong>Candidate Account</strong> (via Email/Mobile or <strong>Continue with Google</strong>). On <a href="profile.html">My Profile</a>, upload your <strong>Profile Photo</strong>, Email, Phone, Current City, Work Tenure (how long you've worked), Total Experience, Skills, and PDF/DOCX Resume.</p>
             </details>
-            <details open style="margin:.7rem 0">
-              <summary style="cursor:pointer;font-weight:700">2. How do Smart Job Matching &amp; Smart Notifications work?</summary>
+            <details class="faq" open>
+              <summary>2. How do Smart Job Matching &amp; Smart Notifications work?</summary>
               <p class="mut">Every job shows your live <strong>Match %</strong> calculated from your trade skills, interested areas, city, experience, qualification, and salary. Open the Bell icon or <a href="dashboard.html?tab=Smart+Alerts">Smart Alerts</a> to configure your city &amp; salary alerts.</p>
             </details>
-            <details style="margin:.7rem 0">
-              <summary style="cursor:pointer;font-weight:700">3. What happens when I apply for a job?</summary>
+            <details class="faq">
+              <summary>3. What happens when I apply for a job?</summary>
               <p class="mut">Before applying, you see the employer's exact conditions (e.g., Resume Mandatory, Min Experience, Qualification, Contact &amp; Address). Clicking <strong>Apply Now</strong> lets you confirm all fields and sends your complete dossier straight to the Employer's Monitor.</p>
             </details>
           </div>
 
-          <div class="card">
+          <div class="card" id="employers">
             <h2>For Employers &amp; Steel Plants (Employer Account)</h2>
-            <details open style="margin:.7rem 0">
-              <summary style="cursor:pointer;font-weight:700">1. Who can post a job &amp; what conditions can be set?</summary>
+            <details class="faq" open>
+              <summary>1. Who can post a job &amp; what conditions can be set?</summary>
               <p class="mut">Only separate <strong>Employer / HR / Contractor</strong> accounts can access <a href="post-job.html">Post a Job</a>. You can require a mandatory Resume, Email, Phone, minimum years of experience, qualification, relocation preference, and joining documents.</p>
             </details>
-            <details open style="margin:.7rem 0">
-              <summary style="cursor:pointer;font-weight:700">2. How does the Post Monitor System work?</summary>
+            <details class="faq" open>
+              <summary>2. How does the Post Monitor System work?</summary>
               <p class="mut">In your <a href="dashboard.html?tab=Post+Monitor">Employer Dashboard &rarr; Post Monitor</a>, click <strong>Monitor Post</strong> on any job listing to inspect every applicant in 1 click: Match %, Photo, Phone, Email, Address, Work Tenure, Resume download, Condition Pass/Fail checks, and 1-click Shortlist / Interview / Hire updates.</p>
             </details>
           </div>

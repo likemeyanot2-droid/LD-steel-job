@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
 <body>
   <header id="site-header"></header>
@@ -26,7 +28,7 @@
       }
       renderChrome("dash");
       $("#admin-root").innerHTML = `
-        <div class="card" style="text-align:center;margin:2rem auto">
+        <div class="card gate" style="text-align:center">
           <h2>Admin Access Required</h2>
           <p class="mut">${u ? "Your current account does not have admin privileges." : "Please sign in with your administrator account to view profiles, logs, and moderation tools."}</p>
           <a class="btn" href="login.html?next=${encodeURIComponent("dashboard.html?tab=Overview")}">${u ? "Switch Account" : "Admin Login"}</a>
