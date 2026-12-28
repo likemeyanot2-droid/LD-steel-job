@@ -200,8 +200,25 @@ async function ensureSessionUser() {
 }
 
 async function finalizeGoogleAuthUser(authUser, role, company = "") {
-  const email = String(authUser.email || "").trim().toLowerCase();
-  const previous = D.users.find(u => u.id === authUser.uid || u.authId === authUser.uid || (email && u.email === email));
+  const emailLower = String(authUser.email || "").trim().toLowerCase();
+  let remoteProfile = null;
+  let remoteExists = false;
+  if (location.protocol !== "file:") {
+    try {
+      const { db, doc, getDoc } = await getFirebaseServices();
+      const snap = await Promise.race([
+        getDoc(doc(db, "users", authUser.uid)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2500))
+      ]);
+      if (snap && snap.exists()) {
+        remoteExists = true;
+        remoteProfile = { ...snap.data(), id: authUser.uid, authId: authUser.uid };
+      }
+    } catch (e) {
+      console.warn("Could not check existing Firestore profile:", e);
+    }
+  }
+  const previous = remoteProfile || D.users.find(u => u.id === authUser.uid || u.authId === authUser.uid || (emailLower && String(u.email || "").toLowerCase() === emailLower));
   if (previous && previous.id !== authUser.uid) moveLocalAccountData(previous.id, authUser.uid);
   const draft = previous || {
     role: role || sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
@@ -209,19 +226,21 @@ async function finalizeGoogleAuthUser(authUser, role, company = "") {
   };
   if (draft.company && !draft.vs) draft.vs = "Unverified";
   const user = authProfileFromUser(authUser, draft);
-  if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email });
+  if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email: authUser.email || previous.email });
   delete user.pw;
-  D.users = D.users.filter(u => u.id !== authUser.uid && (!email || u.email !== email));
+  D.users = D.users.filter(u => u.id !== authUser.uid && (!emailLower || String(u.email || "").toLowerCase() !== emailLower));
   D.users.push(user);
   D.me = user.id;
   saveLocalDB();
   if (user.role === "seeker") syncSmartJobAlerts(user);
   if (location.protocol !== "file:") {
-    try {
-      await persistFirebaseProfile(user);
-    } catch (e) {
-      console.error("Google Firestore profile create failed:", e?.code || e?.message || e);
-      if (typeof toast === "function") toast("Signed in, but cloud profile sync failed (" + (e?.code || "check Firestore rules") + ").");
+    if (!remoteExists) {
+      try {
+        await persistFirebaseProfile(user);
+      } catch (e) {
+        console.error("Google Firestore profile create failed:", e?.code || e?.message || e);
+        if (typeof toast === "function") toast("Signed in, but cloud profile sync failed (" + (e?.code || "check Firestore rules") + ").");
+      }
     }
     try {
       saveDB();
