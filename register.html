@@ -232,7 +232,7 @@
           const googleUser = await beginGoogleSignIn(mode, next, company);
           if (googleUser) {
             toast("Signed in with Google!");
-            location.href = next || (googleUser.phone ? "dashboard.html" : "profile.html");
+            location.href = next || (googleUser.phone ? "index.html" : "profile.html");
           }
         } catch (error) {
           const err = $("#fe");

@@ -51,7 +51,7 @@ function authProfileFromUser(authUser, draft = {}) {
     id: authUser.uid,
     authId: authUser.uid,
     authProvider: authUser.providerData?.[0]?.providerId === "google.com" ? "google" : "password",
-    email: String(authUser.email || draft.email || "").trim().toLowerCase(),
+    email: String(authUser.email || draft.email || "").trim(),
     name: draft.name || authUser.displayName || String(authUser.email || "").split("@")[0] || "User",
     photo: draft.photo || authUser.photoURL || "",
     role: draft.role || "seeker",
@@ -66,7 +66,8 @@ function authProfileFromUser(authUser, draft = {}) {
 }
 
 function firestoreProfile(user) {
-  const profile = { ...user };
+  const profile = { ...user, updatedAt: new Date().toISOString() };
+  if (!profile.createdAt) profile.createdAt = profile.updatedAt;
   delete profile.pw;
   delete profile.cvData;
   return profile;
@@ -218,12 +219,16 @@ async function finalizeGoogleAuthUser(authUser, role, company = "") {
   if (location.protocol !== "file:") {
     try {
       await persistFirebaseProfile(user);
+    } catch (e) {
+      console.error("Google Firestore profile create failed:", e?.code || e?.message || e);
+      if (typeof toast === "function") toast("Signed in, but cloud profile sync failed (" + (e?.code || "check Firestore rules") + ").");
+    }
+    try {
       saveDB();
       await Promise.race([firestoreSaveQueue, new Promise(r => setTimeout(r, 2500))]);
       await Promise.race([loadFirestoreState(), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) {
       console.warn("Google profile sync deferred:", e);
-      saveLocalDB();
     }
   }
   saveLocalDB();
