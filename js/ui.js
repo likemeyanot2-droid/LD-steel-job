@@ -416,34 +416,70 @@ function renderChrome(active) {
 
   const footerEl = $("#site-footer");
   if (footerEl) {
-    footerEl.innerHTML = `<div class="wrap">
-      <div>
-        <b>LD Steel Jobs</b>
-        <p style="margin:.4rem 0 0">Dedicated steel industry job portal covering Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur, Pune &amp; industrial hubs across India.</p>
-      </div>
-      <div>
-        <b>For job seekers</b>
-        <a href="jobs.html">Find steel jobs</a>
-        <a href="categories.html">Steel job categories</a>
-        <a href="locations.html">Steel cities &amp; hubs</a>
-        <a href="profile.html">My profile &amp; photo</a>
-      </div>
-      <div>
-        <b>For employers</b>
-        <a href="post-job.html">Post a job (with conditions)</a>
-        <a href="companies.html">Hiring steel plants</a>
-        <a href="register.html?type=employer">Employer account signup</a>
-        <a href="dashboard.html">Post Monitor System</a>
-      </div>
-      <div>
-        <b>LD Steel Jobs</b>
-        <a href="about.html">About Us</a>
-        <a href="contact.html">Contact Us</a>
-        <a href="help.html">Posting &amp; Apply Guide</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="terms.html">Terms &amp; Conditions</a>
-      </div>
-    </div>`;
+    const fl = (href, label) => `<a class="ft-link" href="${href}"><span>${label}</span>${ic("chevR", 14)}</a>`;
+    footerEl.className = "ft-pro";
+    footerEl.innerHTML = `
+      <div class="ft-coils" aria-hidden="true"></div>
+      <div class="ft-arc" aria-hidden="true"></div>
+      <div class="ft-in">
+        <div class="ft-grid">
+          <div class="ft-brand">
+            <a class="ft-logo" href="index.html">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M18 4L5 30h8l5-10V4z" fill="#F36B21"/>
+                <path d="M18 4l13 26h-8l-5-10V4z" fill="#FFFFFF"/>
+                <path d="M12 22h12l-2 4H10l2-4z" fill="#FFFFFF"/>
+              </svg>
+              <span>LD Steel <em>Jobs</em></span>
+            </a>
+            <small class="ft-tag">India's Steel Industry Recruitment Platform</small>
+            <p class="ft-desc">A dedicated job portal for the steel and manufacturing sector, connecting talented professionals with leading plants, manufacturers and industrial hubs across India.</p>
+            <div class="ft-social" aria-label="Social links">
+              <a href="contact.html" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9 8.5H3.6V19h3.3V8.5zM5.2 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 12.8c0-3.2-1.7-4.6-4-4.6-1.8 0-2.7 1-3.1 1.7V8.5h-3.3V19h3.3v-5.6c0-1.5.3-2.9 2.1-2.9 1.8 0 1.8 1.7 1.8 3V19h3.2v-6.2z"/></svg></a>
+              <a href="contact.html" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.2V8.8l5.2 3.2-5.2 3.2z"/></svg></a>
+              <a href="contact.html" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+              <a href="contact.html" aria-label="X"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 3H22l-6.8 7.8L23 21h-6.2l-4.9-6.3L6.3 21H3.2l7.2-8.2L1 3h6.4l4.4 5.8L18.9 3zm-1.1 16.2h1.7L6.5 4.7H4.6l13.2 14.5z"/></svg></a>
+              <a href="contact.html" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V5h-3c-2.8 0-4.5 1.8-4.5 4.6V12H7v3.6h2.5V21h3.8v-5.4h3l.5-3.6h-3.5V9.9c0-.6.3-.9.7-.9z"/></svg></a>
+            </div>
+          </div>
+
+          <div class="ft-col">
+            <h4 class="ft-head">${ic("user", 18)} For Job Seekers</h4>
+            ${fl("jobs.html", "Find Steel Jobs")}
+            ${fl("categories.html", "Steel Job Categories")}
+            ${fl("locations.html", "Steel Cities &amp; Hubs")}
+            ${fl("profile.html", "My Profile &amp; Resume")}
+            ${fl("dashboard.html?tab=Smart+Alerts", "Job Alerts")}
+          </div>
+
+          <div class="ft-col">
+            <h4 class="ft-head">${ic("brief", 18)} For Employers</h4>
+            ${fl("post-job.html", "Post a Job")}
+            ${fl("companies.html", "Hiring Steel Plants")}
+            ${fl("register.html?type=employer", "Employer Registration")}
+            ${fl("dashboard.html?tab=Post+Monitor", "Post Monitor System")}
+            ${fl("dashboard.html", "Employer Dashboard")}
+          </div>
+
+          <div class="ft-col">
+            <h4 class="ft-head">${ic("layers", 18)} LD Steel Jobs</h4>
+            ${fl("about.html", "About Us")}
+            ${fl("contact.html", "Contact Us")}
+            ${fl("help.html", "Posting &amp; Apply Guide")}
+            ${fl("privacy.html", "Privacy Policy")}
+            ${fl("terms.html", "Terms &amp; Conditions")}
+          </div>
+        </div>
+
+        <div class="ft-bot">
+          <p class="ft-copy">&copy; ${new Date().getFullYear()} LD Steel Jobs. All rights reserved.</p>
+          <div class="ft-trust">
+            <span>${ic("shield", 18)} Verified Companies</span>
+            <span>${ic("users", 18)} Trusted by Professionals</span>
+            <span>${ic("factory", 18)} Steel Industry Focused</span>
+          </div>
+        </div>
+      </div>`;
   }
 
   const bnEl = $("#bn");

@@ -779,3 +779,162 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
 .ld-map-pop-foot a{color:#F36B21;text-decoration:none}
 .ld-map-pop-foot a:hover{text-decoration:underline}
 @media (max-width:640px){#steel-map{height:300px}}
+
+/* ===== Executive Steel-Coil Footer (All 17 Pages) ===== */
+footer.ft-pro{
+  position:relative;
+  background:linear-gradient(135deg,#081728 0%,#10243A 58%,#0B1D31 100%);
+  color:#cbd5e1;
+  overflow:hidden;
+  margin-top:3rem;
+}
+footer.ft-pro .ft-coils{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  width:24%;
+  min-width:220px;
+  background:
+    linear-gradient(90deg,rgba(11,29,49,.88) 0%,rgba(11,29,49,.28) 42%,rgba(11,29,49,.18) 100%),
+    url("../images/banner-coils.jpg") right center/cover no-repeat;
+  clip-path:ellipse(92% 115% at 100% 50%);
+  z-index:0;
+}
+footer.ft-pro .ft-arc{
+  position:absolute;
+  top:-18%;
+  right:16%;
+  width:180px;
+  height:72%;
+  border-right:5px solid #F36B21;
+  border-radius:0 999px 999px 0;
+  opacity:.9;
+  pointer-events:none;
+  z-index:0;
+}
+footer.ft-pro .ft-in{
+  position:relative;
+  z-index:1;
+  max-width:1200px;
+  margin:0 auto;
+  padding:2.6rem 1.25rem 1.6rem;
+}
+footer.ft-pro .ft-grid{
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr 1fr;
+  gap:2rem 1.8rem;
+  align-items:start;
+}
+footer.ft-pro .ft-brand{
+  padding-right:1.6rem;
+  border-right:1px solid rgba(255,255,255,.12);
+}
+footer.ft-pro .ft-logo{
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  text-decoration:none;
+  color:#fff;
+  font-size:1.55rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+  margin:0;
+}
+footer.ft-pro .ft-logo em{font-style:normal;color:#F36B21}
+footer.ft-pro .ft-tag{
+  display:block;
+  font-size:.78rem;
+  color:#94a3b8;
+  margin:.2rem 0 .85rem 2.9rem;
+}
+footer.ft-pro .ft-desc{
+  font-size:.88rem;
+  line-height:1.6;
+  color:#cbd5e1;
+  margin:0 0 1.15rem;
+  max-width:300px;
+}
+footer.ft-pro .ft-social{
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+footer.ft-pro .ft-social a{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  margin:0;
+  border-radius:8px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);
+  color:#e2e8f0;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease;
+}
+footer.ft-pro .ft-social a:hover{
+  background:#F36B21;
+  border-color:#F36B21;
+  color:#fff;
+  transform:translateY(-2px);
+}
+footer.ft-pro .ft-head{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  color:#fff;
+  font-size:1rem;
+  font-weight:700;
+  margin:0 0 .9rem;
+}
+footer.ft-pro .ft-head .ic{color:#F36B21}
+footer.ft-pro .ft-link{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  padding:.32rem 0;
+  margin:0;
+  max-width:210px;
+  color:#cbd5e1;
+  font-size:.89rem;
+  text-decoration:none;
+  transition:color .14s ease,transform .14s ease;
+}
+footer.ft-pro .ft-link .ic{color:#94a3b8;transition:color .14s ease,transform .14s ease}
+footer.ft-pro .ft-link:hover{color:#fff;transform:translateX(2px)}
+footer.ft-pro .ft-link:hover .ic{color:#F36B21;transform:translateX(2px)}
+footer.ft-pro .ft-bot{
+  margin-top:2rem;
+  padding-top:1.15rem;
+  border-top:1px solid rgba(255,255,255,.16);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+footer.ft-pro .ft-copy{margin:0;font-size:.84rem;color:#94a3b8}
+footer.ft-pro .ft-trust{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+footer.ft-pro .ft-trust span{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  font-size:.84rem;
+  font-weight:600;
+  color:#e2e8f0;
+  padding-left:1.1rem;
+  border-left:1px solid rgba(255,255,255,.18);
+}
+footer.ft-pro .ft-trust span:first-child{padding-left:0;border-left:0}
+footer.ft-pro .ft-trust .ic{color:#F36B21}
+@media (max-width:1020px){
+  footer.ft-pro .ft-coils,footer.ft-pro .ft-arc{display:none}
+  footer.ft-pro .ft-grid{grid-template-columns:1fr 1fr}
+  footer.ft-pro .ft-brand{border-right:0;padding-right:0}
+}
+@media (max-width:580px){
+  footer.ft-pro .ft-grid{grid-template-columns:1fr}
+  footer.ft-pro .ft-link{max-width:none}
+  footer.ft-pro .ft-trust span{padding-left:0;border-left:0}
+}
