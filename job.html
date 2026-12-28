@@ -45,7 +45,7 @@
           "title": j.title,
           "description": j.desc,
           "datePosted": j.date,
-          "employmentType": j.type.toUpperCase(),
+          "employmentType": String(j.type || "FULL_TIME").toUpperCase(),
           "hiringOrganization": { "@type": "Organization", "name": j.company },
           "jobLocation": {
             "@type": "Place",

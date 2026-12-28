@@ -163,6 +163,15 @@ function matchPillHtml(m) {
   return `<span class="match-badge${cls}" title="${esc(m.reasons.join(" · "))}">${ic("spark", 12)}${m.score}% Match</span>`;
 }
 
+function jobMeta(j) {
+  return `<ul class="meta">
+    <li>${ic("pin", 14)}${esc(j.city)}, ${esc(j.state)}</li>
+    <li>${ic("rupee", 14)}${sal(j)}</li>
+    <li>${ic("brief", 14)}${j.exp ? j.exp + "+ yrs exp" : "Fresher ok"}</li>
+    <li>${ic("clock", 14)}${esc(j.shift || "Day Shift")} · ${esc(j.type || "Full Time")}</li>
+  </ul>`;
+}
+
 function jobCard(j) {
   const u = currentUser();
   const sv = u && D.saved.some(s => s.u === u.id && s.j === j.id);
@@ -182,12 +191,7 @@ function jobCard(j) {
         <strong>${esc(j.company)}</strong> ${badge(j)}
         ${j.dept ? `<span>· ${esc(j.dept)}</span>` : ""}
       </p>
-      <ul class="meta">
-        <li>${ic("pin", 14)}${esc(j.city)}, ${esc(j.state)}</li>
-        <li>${ic("rupee", 14)}${sal(j)}</li>
-        <li>${ic("brief", 14)}${j.exp ? j.exp + "+ yrs exp" : "Fresher ok"}</li>
-        <li>${ic("clock", 14)}${esc(j.shift || "Day Shift")} · ${esc(j.type)}</li>
-      </ul>
+      ${jobMeta(j)}
       ${j.desc ? `<p class="jc-desc">${esc(j.desc)}</p>` : ""}
       <div class="jc-foot">
         <span><strong>Qualification:</strong> ${esc(j.edu || "Any")}</span>
