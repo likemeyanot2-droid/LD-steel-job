@@ -94,8 +94,8 @@
           ${(d.skills || cand.skills) ? `<p><strong>Skills &amp; Machinery:</strong> ${esc(d.skills || cand.skills)}</p>` : ""}
           ${(d.docsReady || []).length ? `<p><strong>Documents Ready:</strong> ${d.docsReady.map(x => `<span class="pill perk">${esc(x)}</span>`).join(" ")}</p>` : ""}
           ${d.note ? `<div class="panel" style="background:#F8FAFC"><strong>Work Summary / Note:</strong><p style="margin:.3rem 0 0;white-space:pre-line">${esc(d.note)}</p></div>` : ""}
-          ${d.cvData ? `<p style="margin-top:.8rem"><a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
-          ${d.extraDoc ? `<div style="margin-top:.8rem"><strong>Supporting Document:</strong> ${esc(d.extraDoc)}${d.extraDocData && d.extraDocData.startsWith("data:image/") ? `<div style="margin-top:.45rem"><img src="${d.extraDocData}" alt="Supporting document" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--bd)"></div>` : ""}${d.extraDocData ? `<p style="margin:.45rem 0 0"><a class="btn sm alt" href="${d.extraDocData}" download="${esc(d.extraDoc)}">Download Document</a></p>` : ""}</div>` : ""}
+          ${safeFileUrl(d.cvData) ? `<p style="margin-top:.8rem"><a class="btn sm" href="${esc(safeFileUrl(d.cvData))}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
+          ${d.extraDoc ? `<div style="margin-top:.8rem"><strong>Supporting Document:</strong> ${esc(d.extraDoc)}${safeFileUrl(d.extraDocData) && safeFileUrl(d.extraDocData).startsWith("data:image/") ? `<div style="margin-top:.45rem"><img src="${esc(safeFileUrl(d.extraDocData))}" alt="Supporting document" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--bd)"></div>` : ""}${safeFileUrl(d.extraDocData) ? `<p style="margin:.45rem 0 0"><a class="btn sm alt" href="${esc(safeFileUrl(d.extraDocData))}" download="${esc(d.extraDoc)}">Download Document</a></p>` : ""}</div>` : ""}
         `);
       }
 
@@ -269,7 +269,7 @@
               </select>
               <div style="display:flex;gap:.45rem;margin-top:.45rem">
                 <button type="button" class="btn sm alt" style="flex:1" data-viewapp="${esc(a.id)}">Monitor Details</button>
-                ${d.cvData ? `<a class="btn sm" href="${d.cvData}" download="${esc(d.cv || "resume.pdf")}">CV</a>` : ""}
+                ${safeFileUrl(d.cvData) ? `<a class="btn sm" href="${esc(safeFileUrl(d.cvData))}" download="${esc(d.cv || "resume.pdf")}">CV</a>` : ""}
               </div>
             </div>
           </div>
@@ -660,7 +660,7 @@
                 <div class="spec-box"><small>Skills</small><b>${esc(prof.skills || "—")}</b></div>
                 <div class="spec-box"><small>Resume</small><b>${esc(prof.cv || "None")}</b></div>
               </div>
-              ${prof.cvData ? `<p><a class="btn sm" href="${prof.cvData}" download="${esc(prof.cv || "resume.pdf")}">Download Resume</a></p>` : ""}
+              ${safeFileUrl(prof.cvData) ? `<p><a class="btn sm" href="${esc(safeFileUrl(prof.cvData))}" download="${esc(prof.cv || "resume.pdf")}">Download Resume</a></p>` : ""}
             `);
           }
         }

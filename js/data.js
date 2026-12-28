@@ -1039,6 +1039,13 @@ function compressPhoto(file, maxSize = 240, quality = 0.82) {
   });
 }
 
+function safeFileUrl(url) {
+  const s = String(url || "").trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^data:(image\/(png|jpeg|jpg|webp|gif)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document));base64,[a-z0-9+/=]+$/i.test(s)) return s;
+  return "";
+}
+
 function logAdminAction(action, target, detail = "") {
   const actor = currentUser();
   D.adminLogs = D.adminLogs || [];
