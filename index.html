@@ -15,30 +15,51 @@
   <header id="site-header"></header>
 
   <main>
-    <section class="hero-full hero-home">
-      <div class="eyebrow">India's Steel Industry Job Portal</div>
-      <h1>Build Your Career in <span class="txt-red">India's Steel</span> Industry</h1>
-      <p class="hero-sub">Direct jobs across Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur &amp; industrial cities nationwide — with Smart Job Matching.</p>
-
-      <form class="float-sb" id="home-search">
-        <div class="sb-fld">
-          <span id="ic-brief"></span>
-          <input name="q" placeholder="Job Title, Skill or Plant (e.g. Furnace, Welder)" aria-label="Job Title, Skill or Plant" list="title-list">
+    <section class="hero-light">
+      <div class="hero-light-bg" aria-hidden="true"></div>
+      <div class="hero-light-stripe" aria-hidden="true"></div>
+      <div class="hero-light-in">
+        <div class="hero-light-copy">
+          <div class="hero-pill-badge"><span id="ic-badge"></span> India's Leading Steel Industry Job Portal</div>
+          <h1>Build Your Career in India's <span class="hero-orange-hl">Steel Industry</span></h1>
+          <p class="hero-light-sub">Discover verified jobs across Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Patiala, Raipur, Jamshedpur &amp; industrial hubs nationwide.</p>
+          <div class="hero-trust-row">
+            <span class="hero-trust-item"><span id="tr-1"></span> Verified<br>Companies</span>
+            <span class="hero-trust-item"><span id="tr-2"></span> Real<br>Opportunities</span>
+            <span class="hero-trust-item"><span id="tr-3"></span> Career<br>Growth</span>
+          </div>
         </div>
-        <div class="sb-fld">
-          <span id="ic-pin"></span>
-          <input name="loc" placeholder="City or Industrial Area (All India)" aria-label="City or Industrial Area" list="loc-list">
-        </div>
-        <button class="btn" type="submit" id="hero-search-btn">Search Jobs</button>
-      </form>
-      <datalist id="title-list"></datalist>
-      <datalist id="loc-list"></datalist>
 
-      <div class="pop-row" id="pop-tags"></div>
+        <form class="float-sb" id="home-search">
+          <div class="sb-fld">
+            <span id="ic-brief"></span>
+            <input name="q" placeholder="Job title, skill or role (e.g. Welder, Operator)" aria-label="Job Title, Skill or Plant" list="title-list">
+          </div>
+          <div class="sb-fld">
+            <span id="ic-pin"></span>
+            <input name="loc" placeholder="City, state or industrial area" aria-label="City or Industrial Area" list="loc-list">
+          </div>
+          <div class="sb-fld">
+            <span id="ic-exp"></span>
+            <select name="exp" aria-label="Experience">
+              <option value="">Any Experience</option>
+              <option value="0">Fresher (0 yrs)</option>
+              <option value="1-2">1 – 2 years</option>
+              <option value="3-5">3 – 5 years</option>
+              <option value="5+">5+ years</option>
+            </select>
+          </div>
+          <button class="btn" type="submit" id="hero-search-btn">Search Jobs</button>
+        </form>
+        <datalist id="title-list"></datalist>
+        <datalist id="loc-list"></datalist>
+
+        <div class="pop-row" id="pop-tags"></div>
+      </div>
     </section>
 
-    <div class="stats-wrap">
-      <div class="stats-card" id="home-stats"></div>
+    <div class="stats-wrap-dark">
+      <div class="stats-card stats-card-dark" id="home-stats"></div>
     </div>
 
     <section class="wrap sec">
@@ -165,8 +186,13 @@
         }
       });
 
+      $("#ic-badge").innerHTML = ic("shield", 16);
+      $("#tr-1").innerHTML = ic("shield", 22);
+      $("#tr-2").innerHTML = ic("users", 22);
+      $("#tr-3").innerHTML = ic("bolt", 22);
       $("#ic-brief").innerHTML = ic("brief", 20);
       $("#ic-pin").innerHTML = ic("pin", 20);
+      $("#ic-exp").innerHTML = ic("sliders", 19);
       $("#hero-search-btn").innerHTML = ic("search", 18) + " Search Jobs";
       $("#track-1").innerHTML = ic("user", 22);
       $("#track-2").innerHTML = ic("building", 22);
@@ -226,8 +252,10 @@
         const p = new URLSearchParams();
         const q = (fd.get("q") || "").trim();
         const loc = (fd.get("loc") || "").trim();
+        const exp = (fd.get("exp") || "").trim();
         if (q) p.set("q", q);
         if (loc) p.set("loc", loc);
+        if (exp) p.set("exp", exp);
         location.href = "jobs.html" + (p.toString() ? "?" + p.toString() : "");
       });
     })();

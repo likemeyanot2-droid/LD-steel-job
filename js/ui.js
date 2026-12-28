@@ -4,8 +4,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-  <path d="M18 4L5 30h8l5-10V4z" fill="#B91C1C"/>
+const BRAND_MARK = `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+  <path d="M18 4L5 30h8l5-10V4z" fill="#F25C05"/>
   <path d="M18 4l13 26h-8l-5-10V4z" fill="#0B2239"/>
   <path d="M12 22h12l-2 4H10l2-4z" fill="#0B2239"/>
 </svg>`;

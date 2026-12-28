@@ -165,7 +165,7 @@
               <h3 style="margin:0">Notification Feed (${notifs.length})</h3>
               <button type="button" class="btn sm alt" id="dash-mark-read">Mark All Read</button>
             </div>
-            ${notifs.map(n => `<a href="${esc(n.link)}" class="panel" style="display:block;text-decoration:none;color:inherit;margin-bottom:.55rem;${n.read ? "" : "border-left:4px solid var(--red);background:#FEF2F2"}">
+            ${notifs.map(n => `<a href="${esc(n.link)}" class="panel" style="display:block;text-decoration:none;color:inherit;margin-bottom:.55rem;${n.read ? "" : "border-left:4px solid var(--red);background:#FFF3EB"}">
               <strong>${esc(n.title)}</strong>
               <div class="mut" style="font-size:.88rem">${esc(n.body)} · ${esc(relDate(n.date))}</div>
             </a>`).join("") || `<p class="mut" style="margin:0">No notifications yet.</p>`}

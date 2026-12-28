@@ -2,17 +2,17 @@
   --navy: #0B2239;
   --navy2: #08182A;
   --steel: #163452;
-  --red: #B91C1C;
-  --red2: #991B1B;
-  --red-lt: #EF4444;
-  --bg: #F4F6FA;
+  --red: #F25C05;
+  --red2: #D94E04;
+  --red-lt: #FF7A2F;
+  --bg: #F4F7FC;
   --card: #FFFFFF;
   --tx: #0F172A;
   --mut: #64748B;
   --bd: #E2E8F0;
   --ok: #15803D;
   --warn: #B45309;
-  --bad: #B91C1C;
+  --bad: #D94E04;
   color-scheme: light;
   box-sizing: border-box;
 }
@@ -143,7 +143,7 @@ header {
   font-size: .88rem;
   font-weight: 500;
 }
-.nav-dd a:hover { background: #FEF2F2; color: var(--red); }
+.nav-dd a:hover { background: #FFF3EB; color: var(--red); }
 
 .nav-auth {
   display: flex;
@@ -200,10 +200,10 @@ header {
   -webkit-tap-highlight-color: transparent;
   transition: transform .12s cubic-bezier(.2,.8,.2,1), background-color .14s ease, border-color .14s ease, color .14s ease, box-shadow .14s ease;
 }
-.btn:hover { background: var(--red2); border-color: var(--red2); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(185, 28, 28, .22); }
+.btn:hover { background: var(--red2); border-color: var(--red2); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(242, 92, 5, .22); }
 .btn:active { transform: scale(.97); box-shadow: none; }
 .btn.alt { background: #fff; color: var(--red); border: 1.5px solid var(--red); }
-.btn.alt:hover { background: #FEF2F2; box-shadow: 0 4px 12px rgba(185, 28, 28, .12); }
+.btn.alt:hover { background: #FFF3EB; box-shadow: 0 4px 12px rgba(242, 92, 5, .12); }
 .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
 .btn.navy:hover { background: var(--steel); border-color: var(--steel); }
 .btn.sm { min-height: 36px; padding: .35rem .95rem; font-size: .86rem; border-radius: 8px; }
@@ -523,7 +523,7 @@ header {
 .hcat-card:hover {
   transform: translateY(-2px);
   border-color: var(--red);
-  box-shadow: 0 10px 24px rgba(185, 28, 28, .1);
+  box-shadow: 0 10px 24px rgba(242, 92, 5, .1);
 }
 .hcat-card b { font-size: .88rem; font-weight: 700; line-height: 1.25; }
 .hcat-card::after {
@@ -800,7 +800,7 @@ header {
   color: var(--tx);
 }
 .notif-item:hover { background: #F8FAFC; }
-.notif-item.unread { background: #FEF2F2; }
+.notif-item.unread { background: #FFF3EB; }
 .notif-item b { display: block; font-size: .88rem; color: var(--navy); }
 .notif-item small { display: block; color: var(--mut); font-size: .8rem; margin-top: .15rem; }
 
@@ -830,7 +830,7 @@ header {
   background: #F8FAFC;
 }
 .cond-item.pass { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
-.cond-item.fail { background: #FEF2F2; border-color: #FECACA; color: var(--red); }
+.cond-item.fail { background: #FFF3EB; border-color: #FFD5B8; color: var(--red); }
 
 .google-btn {
   width: 100%;
@@ -903,12 +903,12 @@ header {
   color: var(--navy);
   border: 1px solid var(--bd);
 }
-.pill.recent { background: #FEF2F2; color: var(--red); border-color: #FECACA; }
+.pill.recent { background: #FFF3EB; color: var(--red); border-color: #FFD5B8; }
 .pill.perk { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
 
 .ac { display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; }
 .ib { background: none; border: 0; color: var(--mut); cursor: pointer; padding: .35rem; border-radius: 8px; }
-.ib:hover { color: var(--red); background: #FEF2F2; }
+.ib:hover { color: var(--red); background: #FFF3EB; }
 .sv { color: var(--red); }
 .sv svg { fill: currentColor; }
 
@@ -995,8 +995,8 @@ header {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: rgba(185, 28, 28, .22);
-  border: 1px solid rgba(239, 68, 68, .45);
+  background: rgba(242, 92, 5, .22);
+  border: 1px solid rgba(255, 122, 47, .45);
   color: #FCA5A5;
   display: grid;
   place-items: center;
@@ -1073,7 +1073,7 @@ header {
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: #FEF2F2;
+  background: #FFF3EB;
   color: var(--red);
   display: grid;
   place-items: center;
@@ -1283,7 +1283,7 @@ main { animation: ldFadeIn .18s ease-out; }
   gap: .75rem;
   align-items: center;
 }
-.choice button:hover, .choice button.active { border-color: var(--red); background: #FEF2F2; }
+.choice button:hover, .choice button.active { border-color: var(--red); background: #FFF3EB; }
 
 /* Footer */
 footer {
