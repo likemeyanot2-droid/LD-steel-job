@@ -435,3 +435,104 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(11,34,57,.28)}
 .ld .cat-more-wrap{text-align:center;margin:1.35rem 0 .25rem}
 @media (max-width:980px){.ld .cat-clean-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ld .cat-clean-grid{grid-template-columns:1fr}}
+
+/* ===== Expert Hiring Companies Directory ===== */
+.ld .co-kp{margin:1.2rem 0 1.4rem}
+.ld .co-ver-toggle{
+  margin:0;
+  padding:.5rem .9rem;
+  background:#fff;
+  border:1.5px solid var(--ld-bd);
+  border-radius:10px;
+  font-size:.86rem;
+  font-weight:700;
+  color:var(--ld-navy);
+  min-height:44px;
+}
+.ld .co-pro-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.1rem;
+}
+.ld .co-pro-card{
+  background:#fff;
+  border:1px solid var(--ld-bd);
+  border-radius:16px;
+  padding:1.2rem;
+  box-shadow:var(--ld-shadow);
+  display:flex;
+  flex-direction:column;
+  gap:.95rem;
+  transition:transform .16s ease,box-shadow .18s ease,border-color .16s ease;
+}
+.ld .co-pro-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--ld-red);
+  box-shadow:var(--ld-shadow-lg);
+}
+.ld .co-pro-head{display:flex;gap:.85rem;align-items:flex-start}
+.ld .co-pro-logo{
+  width:54px;
+  height:54px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#0b2239 0%,#163452 100%);
+  color:#fff;
+  font-family:"Barlow Semi Condensed","Plus Jakarta Sans",sans-serif;
+  font-weight:700;
+  font-size:1.15rem;
+  display:grid;
+  place-items:center;
+  flex:none;
+  overflow:hidden;
+}
+.ld .co-pro-logo img{width:100%;height:100%;object-fit:cover}
+.ld .co-pro-head h3{margin:0;font-size:1.06rem;line-height:1.25;color:var(--ld-navy);overflow-wrap:anywhere}
+.ld .co-pro-sector{margin:.15rem 0 .4rem;font-size:.82rem;color:var(--ld-mut);overflow-wrap:anywhere}
+.ld .co-pro-meta{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.ld .co-pro-loc{display:inline-flex;align-items:center;gap:.2rem;font-size:.78rem;font-weight:600;color:#475569}
+.ld .co-pro-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.6rem;
+  padding:.7rem .85rem;
+  background:var(--ld-soft);
+  border:1px solid #eef2f7;
+  border-radius:12px;
+}
+.ld .co-pro-stats small{display:block;font-size:.72rem;font-weight:600;color:var(--ld-mut);text-transform:uppercase;letter-spacing:.03em}
+.ld .co-pro-stats b{font-family:"Barlow Semi Condensed","Plus Jakarta Sans",sans-serif;font-size:1.05rem;color:var(--ld-navy);font-variant-numeric:tabular-nums}
+.ld .co-pro-roles{display:flex;flex-direction:column;gap:.4rem;flex:1}
+.ld .co-pro-roles>small{font-size:.72rem;font-weight:700;color:var(--ld-mut);text-transform:uppercase;letter-spacing:.04em}
+.ld .co-role-link{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.5rem;
+  padding:.48rem .7rem;
+  border-radius:9px;
+  border:1px solid #e2e8f0;
+  background:#fff;
+  text-decoration:none;
+  color:var(--ld-navy);
+  font-size:.84rem;
+  font-weight:600;
+  transition:border-color .14s ease,background-color .14s ease;
+}
+.ld .co-role-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld .co-role-link b{color:var(--ld-red);font-size:.78rem;flex:none}
+.ld .co-role-link:hover{border-color:var(--ld-red);background:#fef2f2}
+.ld .co-pro-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.75rem;
+  padding-top:.8rem;
+  border-top:1px solid #f1f5f9;
+  font-size:.85rem;
+  font-weight:700;
+  color:#475569;
+}
+.ld .co-pro-foot>span{display:inline-flex;align-items:center;gap:.35rem}
+.ld .co-pro-foot .btn{min-height:38px}
+@media (max-width:1040px){.ld .co-pro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.ld .co-pro-grid{grid-template-columns:1fr}}
