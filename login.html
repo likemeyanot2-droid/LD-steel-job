@@ -164,28 +164,55 @@
         });
       });
 
-      if (hasPendingGoogleSignIn()) {
-        try {
-          const googleUser = await finishGoogleSignIn();
-          if (googleUser) {
-            toast("Signed in with Google!");
-            location.replace(next || (googleUser.phone ? "dashboard.html" : "profile.html"));
-          }
-        } catch (error) {
-          $("#fe").textContent = `Google sign-in could not be completed: ${error.message || error}`;
-        }
-      }
+      const RL_KEY = "ld_login_rl";
+      const submitBtn = $("#login-form button[type='submit']");
+      let lockTimer = null;
 
+      function loadRL() {
+        try { return JSON.parse(localStorage.getItem(RL_KEY)) || {}; } catch (e) { return {}; }
+      }
+      function saveRL(rl) {
+        try { localStorage.setItem(RL_KEY, JSON.stringify(rl)); } catch (e) {}
+        D.rl = rl;
+      }
       function lockLeft(em) {
         const now = Date.now();
-        D.rl = D.rl || {};
-        for (const k in D.rl) D.rl[k] = D.rl[k].filter(t => now - t < WIN);
+        const rl = loadRL();
+        for (const k in rl) {
+          rl[k] = (rl[k] || []).filter(t => now - t < WIN);
+          if (!rl[k].length) delete rl[k];
+        }
+        saveRL(rl);
         const check = (k, m) => {
-          const a = D.rl[k] || [];
+          const a = rl[k] || [];
           return a.length >= m ? a[0] + WIN - now : 0;
         };
-        return Math.max(check(em, 5), check("*", 10));
+        return Math.max(em ? check(em, 5) : 0, check("*", 10));
       }
+      function fmtLeft(ms) {
+        const s = Math.max(1, Math.ceil(ms / 1000));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+      function startLockCountdown(em) {
+        if (lockTimer) clearInterval(lockTimer);
+        const tick = () => {
+          const left = lockLeft(em);
+          if (left > 0) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = `Locked (${fmtLeft(left)})`;
+            $("#fe").textContent = `Too many failed login attempts. Try again in ${fmtLeft(left)}.`;
+          } else {
+            clearInterval(lockTimer);
+            lockTimer = null;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Login";
+          }
+        };
+        tick();
+        if (lockLeft(em) > 0) lockTimer = setInterval(tick, 1000);
+      }
+
+      if (lockLeft("") > 0) startLockCountdown("");
 
       $("#login-form").addEventListener("submit", async e => {
         e.preventDefault();
@@ -195,12 +222,12 @@
         const err = $("#fe");
         err.textContent = "";
 
-        const left = lockLeft(idVal);
-        if (left > 0) {
-          err.textContent = `Too many attempts. Try again in ${Math.ceil(left / 6e4)} minute(s).`;
+        if (lockLeft(idVal) > 0) {
+          startLockCountdown(idVal);
           return;
         }
 
+        submitBtn.disabled = true;
         try {
           let u;
           const localLegacy = D.users.find(x => x.email === idVal && x.id !== D.me);
@@ -214,6 +241,7 @@
           if (localLegacy) moveLocalAccountData(localLegacy.id, u.id);
           if (u.vs === "Suspended") {
             err.textContent = "This account is suspended.";
+            submitBtn.disabled = false;
             return;
           }
           D.users = D.users.filter(x => x.id !== u.id && x.email !== u.email);
@@ -221,16 +249,25 @@
           D.me = u.id;
           if (localLegacy) await persistCurrentFirestoreData();
           await loadFirestoreState();
-          delete D.rl[idVal];
+          const rl = loadRL();
+          delete rl[idVal];
+          saveRL(rl);
           if (u.role === "seeker") syncSmartJobAlerts(currentUser());
           saveDB();
           await firestoreSaveQueue;
           location.href = next || "dashboard.html";
         } catch (error) {
-          for (const key of [idVal, "*"]) (D.rl[key] = D.rl[key] || []).push(Date.now());
+          const rl = loadRL();
+          for (const key of [idVal, "*"]) (rl[key] = rl[key] || []).push(Date.now());
+          saveRL(rl);
           saveDB();
-          const triesLeft = Math.max(0, 5 - (D.rl[idVal]?.length || 0));
-          err.textContent = `${firebaseAuthErrorText(error)}${triesLeft > 0 ? ` (${triesLeft} tries left before lockout)` : " (Account login temporarily locked for 10 min)"}`;
+          if (lockLeft(idVal) > 0) {
+            startLockCountdown(idVal);
+          } else {
+            const triesLeft = Math.max(0, 5 - (rl[idVal]?.length || 0));
+            err.textContent = `${firebaseAuthErrorText(error)} (${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left before 10 min lockout)`;
+            submitBtn.disabled = false;
+          }
         }
       });
     })();
