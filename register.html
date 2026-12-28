@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <title>Create Account – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+
+<body class="ld">
   <header id="site-header"></header>
   <main class="auth-split" id="reg-root"></main>
   <div class="bn" id="bn"></div>
@@ -50,13 +54,13 @@
               <p class="mut" style="margin:0;font-size:.88rem">Separate accounts for Candidates and Steel Employers</p>
             </div>
 
-            <div class="choice" style="margin-bottom:1rem">
+            <div class="ld-choice">
               <button type="button" id="choose-seeker">
-                <span class="tic" style="width:38px;height:38px">${ic("user", 18)}</span>
+                <span class="tic">${ic("user", 18)}</span>
                 <span><strong style="display:block;font-size:.94rem">Candidate Account</strong><small class="mut">Normal Signup &amp; Apply</small></span>
               </button>
               <button type="button" id="choose-emp">
-                <span class="tic" style="width:38px;height:38px;background:var(--navy);color:#fff">${ic("building", 18)}</span>
+                <span class="tic" style="background:var(--navy);color:#fff">${ic("building", 18)}</span>
                 <span><strong style="display:block;font-size:.94rem">Employer Account</strong><small class="mut">Post &amp; Monitor System</small></span>
               </button>
             </div>
@@ -97,7 +101,7 @@
               <input name="company" required placeholder="e.g. Gobindgarh Ispat Udyog">
             `}
 
-            <div class="row">
+            <div class="ld-grid two">
               <div><label>Full Name *</label><input name="name" required placeholder="Your full name"></div>
               <div><label>Contact Number *</label><input name="phone" inputmode="tel" pattern="[0-9+ ]{10,14}" required placeholder="10-digit mobile"></div>
             </div>
@@ -114,11 +118,15 @@
               <div class="chips" id="int-chips" style="margin-top:.35rem">
                 ${CATS.map((c, idx) => `<button type="button" class="chip ${pickedInterests.includes(idx) ? "active" : ""}" data-int="${idx}">${esc(c.n.replace(" Jobs", ""))}</button>`).join("")}
               </div>
-              <p class="mut" style="font-size:.8rem;margin:.35rem 0 0">You can add, change, or delete any interested area later in your Profile.</p>
+              <p class="ld-hint">You can add, change, or delete any interested area later in your Profile.</p>
             ` : ""}
 
-            <label>Password (min 8 characters) *</label>
-            <input name="pw" type="password" minlength="8" required placeholder="Create password">
+            <label for="reg-pw">Password (min 8 characters) *</label>
+            <div class="ld-pw">
+              <input id="reg-pw" name="pw" type="password" minlength="8" autocomplete="new-password" required placeholder="Create password">
+              <button type="button" id="reg-pw-tog">Show</button>
+            </div>
+            <p class="ld-hint">Use at least 8 characters. You can also continue with Google below.</p>
 
             <p class="err" id="fe"></p>
             <button type="submit" class="btn ${mode === "employer" ? "navy" : ""}" style="width:100%;margin-top:.4rem">
@@ -132,6 +140,16 @@
               Already have an account? <a href="login.html${nextQ}" style="font-weight:700;text-decoration:none">Login Now</a>
             </p>
           </form>`;
+
+        const pwTog = $("#reg-pw-tog");
+        if (pwTog) {
+          pwTog.addEventListener("click", () => {
+            const inp = $("#reg-pw");
+            const show = inp.type === "password";
+            inp.type = show ? "text" : "password";
+            pwTog.textContent = show ? "Hide" : "Show";
+          });
+        }
 
         if (mode === "seeker") {
           $("#int-chips").addEventListener("click", ev => {
@@ -183,7 +201,7 @@
 
           let finalPhoto = regPhoto;
           if (regPhotoFile && typeof EdgeClient !== "undefined" && EDGE_API_CONFIG.WORKER_URL) {
-            try { finalPhoto = await EdgeClient.uploadMedia(regPhotoFile, "photos"); } catch (ex) {}
+            try { finalPhoto = await EdgeClient.uploadMedia(regPhotoFile, "photos"); } catch (ex) { }
           }
 
           const addr = String(fd.get("address") || "").trim();
@@ -260,4 +278,5 @@
     })();
   </script>
 </body>
+
 </html>
