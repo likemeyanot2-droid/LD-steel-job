@@ -29,6 +29,25 @@
       const next = getQuery().get("next");
       const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
 
+      if (hasPendingGoogleSignIn()) {
+        try {
+          const googleUser = await finishGoogleSignIn();
+          if (googleUser) {
+            toast("Signed in with Google!");
+            location.replace(next || (googleUser.phone ? "dashboard.html" : "profile.html"));
+            return;
+          }
+        } catch (error) {
+          console.warn("Pending Google sign-in error:", error);
+        }
+      }
+
+      const alreadySignedIn = await ensureSessionUser();
+      if (alreadySignedIn) {
+        location.replace(next || (alreadySignedIn.phone ? "dashboard.html" : "profile.html"));
+        return;
+      }
+
       $("#auth-root").innerHTML = `
         ${authSplitLeft()}
         <div class="auth-right">

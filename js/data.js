@@ -81,11 +81,24 @@ async function firebaseStoreDataUrl(path, value) {
 }
 
 async function persistFirebaseProfile(user) {
-  if (!user?.authId) return;
+  if (!user?.authId || location.protocol === "file:") return;
   const { db, doc, setDoc } = await getFirebaseServices();
   const profile = firestoreProfile(user);
-  if (user.photo?.startsWith("data:")) user.photo = profile.photo = await firebaseStoreDataUrl(`users/${user.authId}/profile/avatar`, user.photo);
-  if (user.cvData) user.cvData = profile.cvUrl = await firebaseStoreDataUrl(`users/${user.authId}/profile/resume`, user.cvData);
+  if (user.photo?.startsWith("data:")) {
+    try {
+      user.photo = profile.photo = await firebaseStoreDataUrl(`users/${user.authId}/profile/avatar`, user.photo);
+    } catch (e) {
+      console.warn("Avatar upload skipped:", e);
+      delete profile.photo;
+    }
+  }
+  if (user.cvData && user.cvData.startsWith("data:")) {
+    try {
+      user.cvData = profile.cvUrl = await firebaseStoreDataUrl(`users/${user.authId}/profile/resume`, user.cvData);
+    } catch (e) {
+      console.warn("Resume upload skipped:", e);
+    }
+  }
   await setDoc(doc(db, "users", user.authId), profile, { merge: true });
 }
 
@@ -144,9 +157,50 @@ function moveLocalAccountData(oldUserId, firebaseUid) {
 
 const hasPendingGoogleSignIn = () => sessionStorage.getItem("ldsteeljobs_firebase_google_pending") === "1";
 
+function saveLocalDB() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
+    return true;
+  } catch (e) {
+    // Strip large inline base64 blobs from local cache retry so session (D.me) & records always save
+    try {
+      const slim = JSON.parse(JSON.stringify(D));
+      (slim.apps || []).forEach(a => {
+        if (a.details?.cvData?.length > 100000) a.details.cvData = "";
+        if (a.details?.extraDocData?.length > 100000) a.details.extraDocData = "";
+      });
+      (slim.users || []).forEach(u => {
+        if (u.cvData?.length > 100000) u.cvData = "";
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      return true;
+    } catch (e2) {
+      if (typeof toast === "function") toast("Browser storage full — try a smaller file.");
+      return false;
+    }
+  }
+}
+
+async function ensureSessionUser() {
+  const existing = currentUser();
+  if (existing) return existing;
+  if (location.protocol === "file:") return null;
+  try {
+    const { auth } = await Promise.race([
+      getFirebaseServices(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+    ]);
+    await auth.authStateReady();
+    if (auth.currentUser) {
+      return await finalizeGoogleAuthUser(auth.currentUser);
+    }
+  } catch (e) {}
+  return currentUser();
+}
+
 async function finalizeGoogleAuthUser(authUser, role, company = "") {
   const email = String(authUser.email || "").trim().toLowerCase();
-  const previous = D.users.find(u => u.authId === authUser.uid || (email && u.email === email));
+  const previous = D.users.find(u => u.id === authUser.uid || u.authId === authUser.uid || (email && u.email === email));
   if (previous && previous.id !== authUser.uid) moveLocalAccountData(previous.id, authUser.uid);
   const draft = previous || {
     role: role || sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
@@ -156,27 +210,27 @@ async function finalizeGoogleAuthUser(authUser, role, company = "") {
   const user = authProfileFromUser(authUser, draft);
   if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email });
   delete user.pw;
-  D.users = D.users.filter(u => u.id !== authUser.uid && u.email !== email);
+  D.users = D.users.filter(u => u.id !== authUser.uid && (!email || u.email !== email));
   D.users.push(user);
   D.me = user.id;
+  saveLocalDB();
   if (user.role === "seeker") syncSmartJobAlerts(user);
   if (location.protocol !== "file:") {
     try {
       await persistFirebaseProfile(user);
       saveDB();
-      await firestoreSaveQueue;
-      await loadFirestoreState();
+      await Promise.race([firestoreSaveQueue, new Promise(r => setTimeout(r, 2500))]);
+      await Promise.race([loadFirestoreState(), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) {
       console.warn("Google profile sync deferred:", e);
-      saveDB();
+      saveLocalDB();
     }
-  } else {
-    saveDB();
   }
+  saveLocalDB();
   sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
   sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
   sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
-  return user;
+  return currentUser() || user;
 }
 
 async function beginGoogleSignIn(role, next, company = "") {
@@ -297,21 +351,15 @@ async function sha256(str) {
 }
 
 function saveDB() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
-    if (D?.me) {
-      firestoreSaveQueue = firestoreSaveQueue
-        .then(() => persistCurrentFirestoreData())
-        .catch(error => {
-          console.error("Firestore save failed", error);
-          if (typeof toast === "function") toast("Cloud save failed. Your changes remain on this device; check Firebase setup.");
-        });
-    }
-    return true;
-  } catch (e) {
-    if (typeof toast === "function") toast("Browser storage full — try a smaller file.");
-    return false;
+  const ok = saveLocalDB();
+  if (D?.me && location.protocol !== "file:") {
+    firestoreSaveQueue = firestoreSaveQueue
+      .then(() => persistCurrentFirestoreData())
+      .catch(error => {
+        console.error("Firestore save failed", error);
+      });
   }
+  return ok;
 }
 
 async function persistCurrentFirestoreData() {
@@ -323,53 +371,77 @@ async function persistCurrentFirestoreData() {
   const user = D.users.find(u => u.id === signedIn.uid || u.authId === signedIn.uid);
   if (!user) return;
 
-  await persistFirebaseProfile(user);
+  try {
+    await persistFirebaseProfile(user);
+  } catch (e) {
+    console.warn("Profile sync skipped:", e);
+  }
   if (user.company) {
-    await setDoc(doc(db, "companies", signedIn.uid), {
-      ownerUid: signedIn.uid,
-      name: user.name || "",
-      company: user.company,
-      photo: user.photo || "",
-      headline: user.headline || "",
-      city: user.ploc || "",
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
+    try {
+      await setDoc(doc(db, "companies", signedIn.uid), {
+        ownerUid: signedIn.uid,
+        name: user.name || "",
+        company: user.company,
+        photo: user.photo || "",
+        headline: user.headline || "",
+        city: user.ploc || "",
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (e) {
+      console.warn("Company sync skipped:", e);
+    }
   }
 
   const ownedJobs = D.jobs.filter(j => j.owner === signedIn.uid);
   const savedJobIds = new Set(ownedJobs.map(job => String(job.id)));
-  const existingJobs = await getDocs(query(collection(db, "jobs"), where("ownerUid", "==", signedIn.uid)));
-  for (const snapshot of existingJobs.docs) {
-    if (!savedJobIds.has(snapshot.id)) await deleteDoc(snapshot.ref);
-  }
-  for (const job of ownedJobs) {
-    await setDoc(doc(db, "jobs", String(job.id)), { ...job, ownerUid: signedIn.uid });
+  try {
+    const existingJobs = await getDocs(query(collection(db, "jobs"), where("ownerUid", "==", signedIn.uid)));
+    for (const snapshot of existingJobs.docs) {
+      if (!savedJobIds.has(snapshot.id)) await deleteDoc(snapshot.ref);
+    }
+    for (const job of ownedJobs) {
+      await setDoc(doc(db, "jobs", String(job.id)), { ...job, ownerUid: signedIn.uid });
+    }
+  } catch (e) {
+    console.warn("Jobs sync skipped:", e);
   }
 
   const visibleApps = D.apps.filter(app => app.u === signedIn.uid || D.jobs.some(j => j.id === app.j && j.owner === signedIn.uid));
   for (const app of visibleApps) {
     const job = D.jobs.find(j => j.id === app.j);
     const safeApp = JSON.parse(JSON.stringify(app));
-    if (safeApp.details?.cvData) {
-      safeApp.details.cvUrl = await firebaseStoreDataUrl(
-        `users/${signedIn.uid}/applications/${app.id}/resume`,
-        safeApp.details.cvData
-      );
-      delete safeApp.details.cvData;
+    if (safeApp.details?.cvData?.startsWith?.("data:")) {
+      try {
+        safeApp.details.cvUrl = await firebaseStoreDataUrl(
+          `users/${signedIn.uid}/applications/${app.id}/resume`,
+          safeApp.details.cvData
+        );
+        delete safeApp.details.cvData;
+      } catch (e) {
+        if (safeApp.details.cvData.length > 250000) delete safeApp.details.cvData;
+      }
     }
-    if (safeApp.details?.extraDocData) {
-      safeApp.details.extraDocUrl = await firebaseStoreDataUrl(
-        `users/${signedIn.uid}/applications/${app.id}/document`,
-        safeApp.details.extraDocData
-      );
-      delete safeApp.details.extraDocData;
+    if (safeApp.details?.extraDocData?.startsWith?.("data:")) {
+      try {
+        safeApp.details.extraDocUrl = await firebaseStoreDataUrl(
+          `users/${signedIn.uid}/applications/${app.id}/document`,
+          safeApp.details.extraDocData
+        );
+        delete safeApp.details.extraDocData;
+      } catch (e) {
+        if (safeApp.details.extraDocData.length > 250000) delete safeApp.details.extraDocData;
+      }
     }
-    await setDoc(doc(db, "applications", String(app.id)), {
-      ...safeApp,
-      applicantUid: app.u,
-      employerUid: job?.owner || app.employerUid || "seed",
-      jobId: app.j
-    }, { merge: true });
+    try {
+      await setDoc(doc(db, "applications", String(app.id)), {
+        ...safeApp,
+        applicantUid: app.u,
+        employerUid: job?.owner || app.employerUid || "seed",
+        jobId: app.j
+      }, { merge: true });
+    } catch (e) {
+      console.warn("Application sync skipped:", app.id, e);
+    }
   }
 
   const savedRef = collection(db, "users", signedIn.uid, "savedJobs");

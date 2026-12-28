@@ -20,7 +20,7 @@
   <script>
     (async function () {
       await initDB();
-      const u = currentUser();
+      const u = await ensureSessionUser();
       if (!u) {
         location.href = "login.html?next=" + encodeURIComponent("profile.html");
         return;

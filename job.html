@@ -424,6 +424,9 @@
           }
 
           saveDB();
+          if (location.protocol !== "file:") {
+            await Promise.race([firestoreSaveQueue, new Promise(r => setTimeout(r, 2500))]);
+          }
           closeModal();
           toast("Application submitted! Track status in your Dashboard.");
           renderPage();
