@@ -211,3 +211,114 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(11,34,57,.28)}
   .ld .card.doc{padding:1.2rem}
   .ld .kp{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ===== Distinct Hero Banners: Home (Twilight Cinematic) vs Find Jobs (Daylight Split) ===== */
+.ld .hero-home{
+  padding:4.2rem 1.25rem 6rem;
+  background:#071526;
+}
+.ld .hero-home::before{
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 35%, rgba(7,21,38,.48) 0%, rgba(7,21,38,.78) 68%, rgba(7,21,38,.94) 100%),
+    linear-gradient(180deg, rgba(7,21,38,.55) 0%, rgba(7,21,38,.36) 45%, rgba(7,21,38,.88) 100%),
+    url("../images/banner-home-hero.jpg") center 55%/cover no-repeat;
+}
+.ld .hero-home .eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.38rem .95rem;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(6px);
+  letter-spacing:.12em;
+  font-size:.74rem;
+}
+.ld .hero-home .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none}
+.ld .hero-home .eyebrow::after{display:none}
+.ld .hero-home h1{font-size:clamp(2.2rem,5vw,3.5rem);letter-spacing:-.025em;max-width:780px;margin:.85rem auto .75rem}
+.ld .hero-home .hero-sub{max-width:640px;margin:0 auto 1.6rem;color:#e2e8f0;font-size:1.05rem}
+
+.ld .hero-jobs{
+  position:relative;
+  background:#08182a;
+  color:#fff;
+  overflow:hidden;
+  border-bottom:3px solid var(--ld-red);
+}
+.ld .hero-jobs-in{
+  position:relative;
+  z-index:2;
+  max-width:1200px;
+  margin:0 auto;
+  padding:2.8rem 1.25rem 3rem;
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+  gap:2rem;
+  align-items:center;
+}
+.ld .hero-jobs-bg{
+  position:absolute;
+  inset:0 0 0 38%;
+  background:url("../images/banner-find-jobs.jpg") right center/cover no-repeat;
+  z-index:0;
+}
+.ld .hero-jobs-bg::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#08182a 0%,rgba(8,24,42,.86) 24%,rgba(8,24,42,.22) 65%,rgba(8,24,42,.38) 100%);
+}
+.ld .hero-jobs-copy{text-align:left;max-width:690px}
+.ld .hero-jobs-crumb{font-size:.82rem;color:#94a3b8;margin-bottom:.75rem;display:flex;align-items:center;gap:.45rem}
+.ld .hero-jobs-crumb a{color:#cbd5e1;text-decoration:none}
+.ld .hero-jobs-crumb a:hover{color:#fff;text-decoration:underline}
+.ld .hero-jobs-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  font-size:.76rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#fca5a5;
+  margin-bottom:.5rem;
+}
+.ld .hero-jobs h1{
+  color:#fff;
+  font-size:clamp(2rem,3.6vw,2.85rem);
+  line-height:1.12;
+  margin:0 0 .65rem;
+  border-left:4px solid var(--ld-red);
+  padding-left:.85rem;
+  text-shadow:0 2px 14px rgba(8,24,42,.45);
+}
+.ld .hero-jobs .hero-sub{
+  text-align:left;
+  margin:0 0 1.25rem;
+  color:#dbeafe;
+  max-width:560px;
+  font-size:.98rem;
+}
+.ld .hero-jobs form.float-sb{
+  margin:0;
+  max-width:690px;
+}
+.ld .hero-jobs .pop-row{
+  justify-content:flex-start;
+  margin-top:.9rem;
+}
+.ld .hero-jobs-media{
+  display:none;
+}
+@media (max-width:960px){
+  .ld .hero-jobs-in{grid-template-columns:1fr;padding:2rem 1.25rem 2.2rem}
+  .ld .hero-jobs-bg{inset:0}
+  .ld .hero-jobs-bg::before{background:linear-gradient(180deg,rgba(8,24,42,.88) 0%,rgba(8,24,42,.78) 60%,rgba(8,24,42,.92) 100%)}
+}
+@media (max-width:560px){
+  .ld .hero-home{padding:2.8rem 1rem 4.6rem}
+  .ld .hero-home h1{font-size:2rem}
+  .ld .hero-jobs-in{padding:1.8rem 1rem 2rem}
+}
