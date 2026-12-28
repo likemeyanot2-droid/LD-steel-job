@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <title>Steel Industry Cities &amp; Industrial Hubs – LD Steel Jobs</title>
-  <meta name="description" content="Explore steel jobs across India: Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Zirakpur, Patiala, Jalandhar, Amritsar, Khanna, Rajpura, Dera Bassi, Batala, Bathinda, Phagwara, Karnal, Raipur, Jamshedpur, Pune and all new areas.">
+  <meta name="description" content="Explore steel jobs across India on a live interactive map: Mandi Gobindgarh, Ludhiana, Mohali, Chandigarh, Zirakpur, Patiala, Jalandhar, Amritsar, Khanna, Rajpura, Dera Bassi, Batala, Bathinda, Phagwara, Karnal, Raipur, Jamshedpur, Pune.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/enhance.css">
 </head>
@@ -17,6 +18,7 @@
   <footer id="site-footer"></footer>
   <div class="bn" id="bn"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/data.js"></script>
   <script src="js/ui.js"></script>
   <script>
@@ -28,6 +30,29 @@
       const dynAreas = getDynamicAreas();
       const jobs = liveJobs();
       const cos = companiesList();
+
+      const CITY_COORDS = {
+        "mandi gobindgarh": [30.6642, 76.2981],
+        "ludhiana": [30.9010, 75.8573],
+        "mohali": [30.7046, 76.7179],
+        "chandigarh": [30.7333, 76.7794],
+        "zirakpur": [30.6425, 76.8173],
+        "patiala": [30.3398, 76.3869],
+        "jalandhar": [31.3260, 75.5762],
+        "amritsar": [31.6340, 74.8723],
+        "khanna": [30.7056, 76.2217],
+        "rajpura": [30.4789, 76.5924],
+        "dera bassi": [30.5877, 76.8427],
+        "batala": [31.8186, 75.2028],
+        "bathinda": [30.2110, 74.9455],
+        "phagwara": [31.2240, 75.7708],
+        "karnal": [29.6857, 76.9905],
+        "raipur": [21.2514, 81.6296],
+        "jamshedpur": [22.8046, 86.2029],
+        "pune": [18.5204, 73.8567],
+        "sirhind": [30.6435, 76.3840],
+        "fatehgarh sahib": [30.6435, 76.3840]
+      };
 
       applySEO({
         title: "Steel Industry Locations & Cities Across India – LD Steel Jobs",
@@ -46,18 +71,11 @@
         }
       });
 
-      const INDIA_MAP = `<svg viewBox="0 0 220 230" width="170" height="175" aria-hidden="true" style="display:block;margin:.4rem auto">
-        <path d="M98 16l22 10 12 22 28 16 14 26 26 8-6 22-24 14-14 26-24 38-18 20-16-24-22-36-20-26 6-30-16-20 18-24 14-24z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
-        <circle cx="96" cy="54" r="5" fill="#B91C1C"/><circle cx="145" cy="98" r="5" fill="#B91C1C"/>
-        <circle cx="152" cy="116" r="5" fill="#B91C1C"/><circle cx="128" cy="126" r="5" fill="#B91C1C"/>
-        <circle cx="76" cy="136" r="5" fill="#B91C1C"/><circle cx="130" cy="158" r="5" fill="#B91C1C"/>
-      </svg>`;
-
       $("#loc-root").innerHTML = `
         ${innerBanner({
           crumb: "Locations",
           titleHtml: `Steel Industry <span class="txt-red">Locations</span>`,
-          subtitle: "Explore major steel hubs & automatically discovered industrial areas across India.",
+          subtitle: "Explore major steel hubs on a live interactive map & discover open jobs by city or industrial belt.",
           bgImg: "images/banner-plant-night.jpg",
           hasOverlap: true
         })}
@@ -80,10 +98,24 @@
         </div>
 
         <div class="wrap">
-          <div class="loc-layout">
+          <section class="card loc-map-card">
+            <div class="loc-map-head">
+              <div>
+                <h2 style="margin:0;display:flex;align-items:center;gap:.45rem"><span class="txt-crimson">${ic("pin", 22)}</span> Interactive Steel Hub Map</h2>
+                <p class="mut" style="margin:.2rem 0 0;font-size:.88rem">Tap any city pin to preview open jobs &amp; jump directly to hiring plants.</p>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button type="button" class="btn sm alt" id="map-fit-north">Northern Belt</button>
+                <button type="button" class="btn sm alt" id="map-fit-all">All India</button>
+              </div>
+            </div>
+            <div id="steel-map" aria-label="Interactive map of steel industry job locations in India"></div>
+          </section>
+
+          <div class="loc-layout" style="margin-top:1.4rem">
             <div>
               <div class="sec-head">
-                <h2><span class="txt-crimson">${ic("pin", 22)}</span> Active Steel Cities &amp; Hubs (${dynHubs.length})</h2>
+                <h2 class="accent-bar" id="hub-heading">Active Steel Cities &amp; Hubs (${dynHubs.length})</h2>
                 <a class="head-link" href="jobs.html">View All Jobs &rarr;</a>
               </div>
               <div class="loc-grid" id="loc-cards"></div>
@@ -95,14 +127,7 @@
               </div>
             </div>
 
-            <aside style="display:flex;flex-direction:column;gap:1.1rem">
-              <div class="card" style="text-align:center">
-                <h3 style="margin-bottom:.2rem">All-India Steel Network</h3>
-                <div style="width:36px;height:3px;background:var(--red);margin:.3rem auto .6rem;border-radius:99px"></div>
-                ${INDIA_MAP}
-                <p class="mut" style="font-size:.86rem;margin:.2rem 0 0">Covering core northern steel corridors, Tricity hubs, central foundries &amp; national clusters.</p>
-              </div>
-
+            <aside class="ld-side">
               <div class="state-panel">
                 <div class="state-panel-head">${ic("layers", 18)} Browse by Region / Belt</div>
                 <div id="state-rows"></div>
@@ -124,6 +149,59 @@
         `<a class="chip" href="jobs.html?loc=${encodeURIComponent(a)}">${esc(a)}</a>`
       ).join("") + `<a class="chip" href="jobs.html?loc=Other">Other Cities</a>`;
 
+      let map = null;
+      let markerLayer = null;
+      const markersByCity = new Map();
+
+      function initMap() {
+        if (typeof L === "undefined" || !$("#steel-map")) return;
+        map = L.map("steel-map", { scrollWheelZoom: false }).setView([26.8, 78.2], 5);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+          maxZoom: 18
+        }).addTo(map);
+        markerLayer = L.layerGroup().addTo(map);
+      }
+
+      function updateMap(hubs, fit = true) {
+        if (!map || !markerLayer) return;
+        markerLayer.clearLayers();
+        markersByCity.clear();
+        const bounds = [];
+
+        hubs.forEach(h => {
+          const coords = CITY_COORDS[h.city.toLowerCase()];
+          if (!coords) return;
+          const count = jobs.filter(j => j.city.toLowerCase() === h.city.toLowerCase()).length;
+          const icon = L.divIcon({
+            className: "ld-map-pin-wrap",
+            html: `<span class="ld-map-pin ${count ? "has" : ""}">${count || "•"}</span>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+            popupAnchor: [0, -14]
+          });
+          const marker = L.marker(coords, { icon }).bindPopup(
+            `<div class="ld-map-pop">
+              <strong>${esc(h.city)}</strong>
+              <small>${esc(h.tag || h.state)}</small>
+              <div class="ld-map-pop-foot">
+                <span>${count} Open Job${count === 1 ? "" : "s"}</span>
+                <a href="jobs.html?loc=${encodeURIComponent(h.city)}">View Jobs &rarr;</a>
+              </div>
+            </div>`
+          );
+          marker.addTo(markerLayer);
+          markersByCity.set(h.city.toLowerCase(), { marker, coords });
+          bounds.push(coords);
+        });
+
+        if (fit && bounds.length) {
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 9 });
+        }
+      }
+
+      initMap();
+
       function render() {
         const q = $("#loc-q").value.trim().toLowerCase();
         const st = $("#loc-state").value.toLowerCase();
@@ -133,10 +211,13 @@
           (!st || h.state.toLowerCase() === st)
         );
 
+        $("#hub-heading").textContent = `Active Steel Cities & Hubs (${hubs.length})`;
+        updateMap(hubs, true);
+
         $("#loc-cards").innerHTML = hubs.map(h => {
           const count = jobs.filter(j => j.city.toLowerCase() === h.city.toLowerCase()).length;
-          return `<a class="loc-card" href="jobs.html?loc=${encodeURIComponent(h.city)}">
-            <img src="${h.img}" alt="${esc(h.city)} steel industry hub">
+          return `<a class="loc-card" data-city="${esc(h.city.toLowerCase())}" href="jobs.html?loc=${encodeURIComponent(h.city)}">
+            <img src="${h.img}" alt="${esc(h.city)} steel industry hub" loading="lazy">
             <div class="loc-card-body">
               <b>${esc(h.city)}</b>
               <small>${esc(h.tag || h.state)}</small>
@@ -160,6 +241,23 @@
       }
 
       render();
+
+      $("#loc-cards").addEventListener("mouseenter", e => {
+        const card = e.target.closest("[data-city]");
+        if (!card || !map) return;
+        const entry = markersByCity.get(card.dataset.city);
+        if (entry) {
+          map.panTo(entry.coords, { animate: true, duration: 0.35 });
+          entry.marker.openPopup();
+        }
+      }, true);
+
+      $("#map-fit-north").addEventListener("click", () => {
+        if (!map) return;
+        map.fitBounds([[29.5, 74.6], [32.0, 77.2]], { padding: [30, 30] });
+      });
+      $("#map-fit-all").addEventListener("click", () => updateMap(dynHubs, true));
+
       $("#loc-search-form").addEventListener("submit", e => { e.preventDefault(); render(); });
       $("#loc-q").addEventListener("input", render);
       $("#loc-state").addEventListener("change", render);

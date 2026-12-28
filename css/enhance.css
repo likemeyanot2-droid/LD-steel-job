@@ -536,3 +536,45 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(11,34,57,.28)}
 .ld .co-pro-foot .btn{min-height:38px}
 @media (max-width:1040px){.ld .co-pro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.ld .co-pro-grid{grid-template-columns:1fr}}
+
+/* ===== Real Interactive Map (locations.html) ===== */
+.ld .loc-map-card{padding:1.15rem;overflow:hidden}
+.ld .loc-map-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  margin-bottom:.9rem;
+}
+#steel-map{
+  width:100%;
+  height:420px;
+  border-radius:12px;
+  border:1px solid var(--ld-bd);
+  background:#e8eef5;
+  z-index:1;
+}
+.ld-map-pin-wrap{background:transparent;border:0}
+.ld-map-pin{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:#0b2239;
+  color:#fff;
+  font:700 12px "Barlow Semi Condensed","Plus Jakarta Sans",sans-serif;
+  border:2.5px solid #fff;
+  box-shadow:0 4px 12px rgba(11,34,57,.38);
+  transition:transform .14s ease;
+}
+.ld-map-pin.has{background:#b91c1c}
+.ld-map-pin:hover{transform:scale(1.16)}
+.ld-map-pop{min-width:175px;font-family:"Plus Jakarta Sans",sans-serif}
+.ld-map-pop strong{display:block;font-size:.98rem;color:#0b2239;margin-bottom:.15rem}
+.ld-map-pop small{display:block;color:#64748b;font-size:.78rem;margin-bottom:.55rem}
+.ld-map-pop-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.8rem;font-weight:700;color:#0b2239}
+.ld-map-pop-foot a{color:#b91c1c;text-decoration:none}
+.ld-map-pop-foot a:hover{text-decoration:underline}
+@media (max-width:640px){#steel-map{height:300px}}
