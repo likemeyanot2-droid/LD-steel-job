@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/enhance.css">
 </head>
@@ -24,7 +25,7 @@
 
       applySEO({
         title: "Steel Industry Job Categories Across India – LD Steel Jobs",
-        description: "Browse steel jobs by trade across India: Engineering, Production, MIG/TIG Welding, Fitter & Fabrication, Induction Furnace & CNC Operators, Quality & Safety, Scrap & Logistics.",
+        description: "Browse steel jobs simply by trade across India: Engineering, Production, Welding, Fitter, Machine Operators, Quality & Safety, Scrap, Import/Export, Logistics, and Helpers.",
         pagePath: "categories.html"
       });
 
@@ -32,28 +33,56 @@
       const cos = companiesList();
       const dynCities = getDynamicLocations();
 
+      const GROUP_MAP = {
+        tech: [0, 5],       // Engineering, Quality & Safety
+        floor: [1, 2, 3, 4, 9], // Production, Welding, Fitter, Machine Ops, Labour
+        biz: [6, 7, 8]      // Scrap, Import/Export, Logistics
+      };
+
       $("#cat-root").innerHTML = `
         ${innerBanner({
           crumb: "Categories",
-          titleHtml: "Job Categories",
-          subtitle: "Explore steel industry jobs across India by your area of expertise.",
-          bgImg: "images/banner-coils.jpg"
+          titleHtml: `Browse by <span class="txt-red">Category</span>`,
+          subtitle: "Simple search & clean trade categories so you can find the right steel job in seconds.",
+          bgImg: "images/banner-coils.jpg",
+          hasOverlap: true
         })}
+
+        <div class="overlap-search">
+          <div class="cat-toolbar">
+            <div class="cat-search-box">
+              <span id="cat-s-ic"></span>
+              <input id="cat-search" type="search" placeholder="Search any role or category (e.g. Welder, CNC, Furnace, Helper)..." aria-label="Search categories or roles">
+              <button type="button" id="cat-clear" hidden aria-label="Clear search">&times;</button>
+            </div>
+            <div class="tabs cat-tabs" role="tablist" aria-label="Filter categories">
+              <button type="button" class="on" data-grp="all">All Categories</button>
+              <button type="button" data-grp="open">Open Jobs Only</button>
+              <button type="button" data-grp="tech">Technical &amp; QA</button>
+              <button type="button" data-grp="floor">Plant Floor &amp; Trades</button>
+              <button type="button" data-grp="biz">Scrap &amp; Business</button>
+            </div>
+          </div>
+        </div>
 
         <div class="wrap">
           <div class="sec-head">
-            <h2 class="accent-bar">All Steel Industry Categories</h2>
-            <input id="cat-search" type="search" class="ld-input" placeholder="Filter categories or job titles..." aria-label="Filter categories or job titles">
+            <h2 class="accent-bar" id="cat-head">All Categories</h2>
+            <span class="mut" id="cat-count" style="font-size:.9rem;font-weight:600"></span>
           </div>
 
-          <div class="cat-horiz-grid" id="cat-cards"></div>
+          <div class="cat-clean-grid" id="cat-cards"></div>
 
-          <div class="card" id="cat-titles-box" style="margin-top:1.5rem">
-            <div class="sec-head" style="margin-bottom:.8rem">
-              <h3 style="margin:0" id="roles-head">All Steel Job Titles (${TITLES.length} roles)</h3>
-              <span class="mut" style="font-size:.88rem">Tap any role to view matching steel jobs</span>
+          <div class="card cat-roles-panel" id="cat-titles-box" hidden>
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <h3 style="margin:0" id="roles-head">Matching Roles</h3>
+              <span class="mut" style="font-size:.86rem">Tap any role to see live jobs</span>
             </div>
             <div class="chips" id="cat-titles"></div>
+          </div>
+
+          <div class="cat-more-wrap" id="cat-more-wrap">
+            <button type="button" class="btn alt" id="toggle-all-roles">Show all ${TITLES.length} job roles</button>
           </div>
 
           <div class="dark-stats">
@@ -64,35 +93,85 @@
           </div>
         </div>`;
 
-      function render(q = "") {
-        const ql = q.trim().toLowerCase();
-        const filtered = CATS.map((c, idx) => ({ ...c, idx })).filter(c =>
-          !ql || c.n.toLowerCase().includes(ql) || c.t.some(t => t.toLowerCase().includes(ql))
-        );
+      $("#cat-s-ic").innerHTML = ic("search", 18);
+
+      let activeGrp = "all";
+      let showAllRoles = false;
+
+      function render() {
+        const q = $("#cat-search").value.trim().toLowerCase();
+        $("#cat-clear").hidden = !q;
+
+        const filtered = CATS.map((c, idx) => ({
+          ...c,
+          idx,
+          count: jobs.filter(j => jobCat(j) === idx).length
+        })).filter(c => {
+          if (activeGrp === "open" && c.count === 0) return false;
+          if (GROUP_MAP[activeGrp] && !GROUP_MAP[activeGrp].includes(c.idx)) return false;
+          if (!q) return true;
+          return c.n.toLowerCase().includes(q) || c.t.some(t => t.toLowerCase().includes(q));
+        });
+
+        $("#cat-count").textContent = `${filtered.length} categor${filtered.length === 1 ? "y" : "ies"}`;
+        $("#cat-head").textContent = q ? `Search results for "${$("#cat-search").value.trim()}"` : "Choose a Category";
 
         $("#cat-cards").innerHTML = filtered.map(c => {
-          const count = jobs.filter(j => jobCat(j) === c.idx).length;
-          return `<a class="cat-hcard" href="jobs.html?cat=${c.idx}">
-            <span class="cat-hcard-ic">${ic(c.i, 36)}</span>
-            <span class="cat-hcard-txt">
-              <b>${esc(c.n.replace(" Jobs", ""))}</b>
-              <small>${count} Job${count === 1 ? "" : "s"} · ${c.t.length} roles</small>
-            </span>
-            <span class="cat-hcard-arr">${ic("chevR", 18)}</span>
-          </a>`;
-        }).join("") || `<div class="panel" style="grid-column:1/-1">No matching categories found.</div>`;
+          const preview = c.t.slice(0, 3).map(t => `<a href="jobs.html?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join("");
+          return `<article class="cat-clean-card">
+            <a class="cat-clean-top" href="jobs.html?cat=${c.idx}">
+              <span class="cat-hcard-ic">${ic(c.i, 28)}</span>
+              <div style="min-width:0;flex:1">
+                <b>${esc(c.n.replace(" Jobs", ""))}</b>
+                <small>${c.t.length} roles</small>
+              </div>
+              <span class="cat-open-pill ${c.count ? "has" : ""}">${c.count} open</span>
+            </a>
+            <div class="cat-clean-tags">
+              ${preview}
+              <a class="more" href="jobs.html?cat=${c.idx}">View all &rarr;</a>
+            </div>
+          </article>`;
+        }).join("") || `<div class="panel" style="grid-column:1/-1;text-align:center;padding:2rem">No matching categories found. Try another keyword or tap <strong>All Categories</strong>.</div>`;
 
-        const matchingRoles = TITLES.filter(([t, i]) =>
-          !ql || t.toLowerCase().includes(ql) || CATS[i].n.toLowerCase().includes(ql)
-        );
-        $("#roles-head").textContent = ql ? `Matching Roles (${matchingRoles.length})` : `All Steel Job Titles (${TITLES.length} roles)`;
-        $("#cat-titles").innerHTML = matchingRoles.map(([t]) =>
-          `<a class="chip" href="jobs.html?q=${encodeURIComponent(t)}">${esc(t)}</a>`
-        ).join("") || `<span class="mut">No matching job titles.</span>`;
+        const matchingRoles = TITLES.filter(([t, i]) => {
+          if (GROUP_MAP[activeGrp] && !GROUP_MAP[activeGrp].includes(i)) return false;
+          if (activeGrp === "open" && !jobs.some(j => jobCat(j) === i)) return false;
+          return !q || t.toLowerCase().includes(q) || CATS[i].n.toLowerCase().includes(q);
+        });
+
+        const showRolesBox = !!q || showAllRoles;
+        $("#cat-titles-box").hidden = !showRolesBox;
+        $("#cat-more-wrap").hidden = !!q;
+        $("#toggle-all-roles").textContent = showAllRoles ? "Hide full roles list" : `Show all ${TITLES.length} job roles`;
+
+        if (showRolesBox) {
+          $("#roles-head").textContent = q ? `Matching Job Roles (${matchingRoles.length})` : `All Steel Job Roles (${matchingRoles.length})`;
+          $("#cat-titles").innerHTML = matchingRoles.map(([t]) =>
+            `<a class="chip" href="jobs.html?q=${encodeURIComponent(t)}">${esc(t)}</a>`
+          ).join("") || `<span class="mut">No matching job titles.</span>`;
+        }
       }
 
       render();
-      $("#cat-search").addEventListener("input", e => render(e.target.value));
+
+      $("#cat-search").addEventListener("input", render);
+      $("#cat-clear").addEventListener("click", () => {
+        $("#cat-search").value = "";
+        $("#cat-search").focus();
+        render();
+      });
+      $("#toggle-all-roles").addEventListener("click", () => {
+        showAllRoles = !showAllRoles;
+        render();
+      });
+      document.querySelectorAll("[data-grp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeGrp = btn.dataset.grp;
+          document.querySelectorAll("[data-grp]").forEach(b => b.classList.toggle("on", b === btn));
+          render();
+        });
+      });
     })();
   </script>
 </body>
