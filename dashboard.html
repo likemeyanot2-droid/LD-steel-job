@@ -7,8 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+<body class="ld">
   <header id="site-header"></header>
   <main id="dash-root"></main>
   <footer id="site-footer"></footer>
@@ -36,8 +37,19 @@
       let tab = getQuery().get("tab") || "";
       let monitorJobId = getQuery().get("job") || "";
 
+      let filterText = "";
+      const pickTab = list => { if (!list.includes(tab)) tab = list[0]; };
+      const filterBox = label => `<input type="search" class="ld-input ld-filter" id="ld-filter" placeholder="${label}" aria-label="${label}" value="${esc(filterText)}">`;
+      function applyFilter() {
+        const q = filterText.trim().toLowerCase();
+        document.querySelectorAll("#dash-root .ld-row").forEach(r => { r.hidden = !!q && !r.dataset.s.includes(q); });
+        document.querySelectorAll("#dash-root .scroll tr").forEach((r, i) => {
+          if (!i) return;
+          const text = [...r.cells].filter(c => !c.querySelector("button")).map(c => c.textContent).join(" ").toLowerCase();
+          r.hidden = !!q && !text.includes(q);
+        });
+      }
       const tabsHtml = list => {
-        if (!list.includes(tab)) tab = list[0];
         return `<div class="tabs">${list.map(t => `<button type="button" class="${t === tab ? "on" : ""}" data-tab="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
       };
 
@@ -55,7 +67,7 @@
           { label: "Email Provided", ok: !!(d.email || cand.email) },
           { label: "Contact No.", ok: !!(d.phone || cand.phone) },
           { label: cond.reqResume ? "Resume Mandatory" : "Resume Attached", ok: !!(d.cv || cand.cv) || !cond.reqResume },
-          { label: `Exp >= ${cond.reqExpMin ?? j.exp ?? 0} yrs`, ok: Number(d.exp ?? cand.exp ?? 0) >= Number(cond.reqExpMin ?? j.exp ?? 0) },
+          { label: `Exp >= ${Number(cond.reqExpMin ?? j.exp ?? 0)} yrs`, ok: Number(d.exp ?? cand.exp ?? 0) >= Number(cond.reqExpMin ?? j.exp ?? 0) },
           { label: "Location / Address", ok: !!(d.currentLoc || cand.ploc) },
           { label: "Work Tenure Listed", ok: !!(d.workTenure || cand.workTenure) }
         ];
@@ -68,7 +80,7 @@
               <p class="mut" style="margin:.15rem 0">${esc(j.title)} at ${esc(j.company)} · Status: <strong>${esc(a.status)}</strong></p>
               <div style="display:flex;gap:.45rem;flex-wrap:wrap">
                 <span class="pill recent">Applied ${esc(d.submittedAt || (a.hist[0] && a.hist[0][1]) || "")}</span>
-                <span class="match-badge">${ic("spark", 12)}${mScore}% Match</span>
+                <span class="match-badge">${ic("spark", 12)}${Number(mScore) || 0}% Match</span>
               </div>
             </div>
           </div>
@@ -83,7 +95,7 @@
             <div class="spec-box"><small>Email Address</small><b>${esc(d.email || cand.email || "—")}</b></div>
             <div class="spec-box"><small>Where They Live</small><b>${esc(d.currentLoc || cand.ploc || "—")}</b></div>
             <div class="spec-box"><small>Relocation</small><b>${esc(d.relocate || "—")}</b></div>
-            <div class="spec-box"><small>Total Experience</small><b>${d.exp != null ? d.exp + " years" : (cand.exp ? cand.exp + " years" : "0 years")}</b></div>
+            <div class="spec-box"><small>Total Experience</small><b>${esc(d.exp ?? cand.exp ?? 0)} years</b></div>
             <div class="spec-box"><small>Working Tenure / Last Role</small><b>${esc(d.workTenure || d.lastRole || cand.workTenure || "—")}</b></div>
             <div class="spec-box"><small>Qualification</small><b>${esc(d.edu || cand.edu || "—")}</b></div>
             <div class="spec-box"><small>Expected Salary</small><b>${d.expSal ? "₹" + Number(d.expSal).toLocaleString("en-IN") + "/mo" : "—"}</b></div>
@@ -97,6 +109,30 @@
           ${safeFileUrl(d.cvData) ? `<p style="margin-top:.8rem"><a class="btn sm" href="${esc(safeFileUrl(d.cvData))}" download="${esc(d.cv || "resume.pdf")}">Download Resume (${esc(d.cv)})</a></p>` : ""}
           ${d.extraDoc ? `<div style="margin-top:.8rem"><strong>Supporting Document:</strong> ${esc(d.extraDoc)}${safeFileUrl(d.extraDocData) && safeFileUrl(d.extraDocData).startsWith("data:image/") ? `<div style="margin-top:.45rem"><img src="${esc(safeFileUrl(d.extraDocData))}" alt="Supporting document" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--bd)"></div>` : ""}${safeFileUrl(d.extraDocData) ? `<p style="margin:.45rem 0 0"><a class="btn sm alt" href="${esc(safeFileUrl(d.extraDocData))}" download="${esc(d.extraDoc)}">Download Document</a></p>` : ""}</div>` : ""}
         `);
+      }
+
+      function seoPanel() {
+        const seo = D.seoLog || {};
+        const xml = buildSitemapXml();
+        return `<div class="card">
+            <div class="sec-head" style="margin-bottom:.75rem">
+              <div>
+                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
+                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
+              </div>
+              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
+            </div>
+            <div class="kp">
+              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
+              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
+              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
+              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
+            </div>
+            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
+            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+            <h4>Live Generated Sitemap Preview</h4>
+            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
+          </div>`;
       }
 
       function renderAlertsTab() {
@@ -137,6 +173,7 @@
       }
 
       function renderSeeker() {
+        pickTab(["Smart Matches", "Applied Jobs", "Saved Jobs", "Smart Alerts"]);
         const mine = D.apps.filter(a => a.u === u.id);
         const sv = D.saved.filter(s => s.u === u.id);
         const matched = [...liveJobs()]
@@ -154,28 +191,6 @@
           body = `<div class="jobs">${sv.map(s => findJob(s.j)).filter(Boolean).map(jobCard).join("") || `<div class="panel">No saved jobs yet. <a href="jobs.html">Browse steel jobs</a></div>`}</div>`;
         } else if (tab === "Smart Alerts") {
           body = renderAlertsTab();
-        } else if (tab === "SEO & Sitemap") {
-          const seo = D.seoLog || {};
-          const xml = buildSitemapXml();
-          body = `<div class="card">
-            <div class="sec-head" style="margin-bottom:.75rem">
-              <div>
-                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
-                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
-              </div>
-              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
-            </div>
-            <div class="kp">
-              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
-              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
-              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
-              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
-            </div>
-            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
-            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
-            <h4>Live Generated Sitemap Preview</h4>
-            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
-          </div>`;
         } else {
           body = mine.map(a => {
             const j = findJob(a.j) || { title: "Removed job", company: "", id: "" };
@@ -187,7 +202,7 @@
                   <span class="mut"> · ${esc(j.company)}</span>
                   <div style="margin:.35rem 0;display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
                     <span class="tag b">${esc(a.status)}</span>
-                    ${a.matchScore ? `<span class="match-badge">${a.matchScore}% Match</span>` : ""}
+                    ${a.matchScore ? `<span class="match-badge">${Number(a.matchScore) || 0}% Match</span>` : ""}
                   </div>
                   <div class="mut" style="font-size:.86rem">${a.hist.map(h => `${esc(h[0])} (${esc(h[1])})`).join(" &rarr; ")}</div>
                   ${d.expSal ? `<div class="mut" style="font-size:.86rem;margin-top:.25rem">Expected: ₹${Number(d.expSal).toLocaleString("en-IN")}/mo · Tenure: ${esc(d.workTenure || "—")}</div>` : ""}
@@ -240,20 +255,21 @@
         const hasResume = !!(d.cv || c.cv);
         const meetsExp = Number(d.exp ?? c.exp ?? 0) >= Number(cond.reqExpMin ?? j.exp ?? 0);
 
-        return `<div class="panel" style="margin-bottom:.75rem">
+        const search = [d.name || c.name, j.title, d.phone || c.phone, d.email || c.email, d.currentLoc || c.ploc, a.status].join(" ").toLowerCase();
+        return `<div class="panel ld-row" data-s="${esc(search)}" style="margin-bottom:.75rem">
           <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
             <div style="display:flex;gap:.85rem;align-items:flex-start;flex:1;min-width:260px">
               ${av({ name: d.name || c.name, photo }, 56)}
               <div>
                 <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
                   <strong style="font-size:1.06rem">${esc(d.name || c.name)}</strong>
-                  <span class="match-badge">${ic("spark", 12)}${mScore}% Match</span>
+                  <span class="match-badge">${ic("spark", 12)}${Number(mScore) || 0}% Match</span>
                 </div>
                 <div class="mut" style="font-size:.88rem;margin:.18rem 0">
                   For <strong>${esc(j.title)}</strong> · ${esc(d.phone || c.phone || "")} · ${esc(d.email || c.email || "")}
                 </div>
                 <div class="mut" style="font-size:.86rem">
-                  Lives in: <strong>${esc(d.currentLoc || c.ploc || "—")}</strong> · Tenure: <strong>${esc(d.workTenure || "—")}</strong> · Exp: <strong>${d.exp ?? c.exp ?? 0} yrs</strong>
+                  Lives in: <strong>${esc(d.currentLoc || c.ploc || "—")}</strong> · Tenure: <strong>${esc(d.workTenure || "—")}</strong> · Exp: <strong>${esc(d.exp ?? c.exp ?? 0)} yrs</strong>
                 </div>
                 <div class="job-pills">
                   <span class="pill ${hasResume || !cond.reqResume ? "perk" : "recent"}">${hasResume ? "✓ Resume: " + esc(d.cv || c.cv) : (cond.reqResume ? "✗ No Resume" : "No Resume")}</span>
@@ -277,6 +293,7 @@
       }
 
       function renderEmployer() {
+        pickTab(["Post Monitor", "All Applicants", "Overview", "Smart Alerts"]);
         const myJobs = D.jobs.filter(j => j.owner === u.id);
         const allApps = D.apps.filter(a => myJobs.some(j => j.id === a.j));
         const vs = u.vs || "Unverified";
@@ -299,7 +316,7 @@
                   <div>
                     <button type="button" class="btn sm alt" id="back-all-posts">&larr; All Job Posts</button>
                     <h2 style="margin:.6rem 0 .2rem">${esc(activeMonitoredJob.title)} — Post Monitor</h2>
-                    <span class="mut">${esc(activeMonitoredJob.city)}, ${esc(activeMonitoredJob.state)} · ${sal(activeMonitoredJob)} · Vacancies: ${activeMonitoredJob.vac}</span>
+                    <span class="mut">${esc(activeMonitoredJob.city)}, ${esc(activeMonitoredJob.state)} · ${sal(activeMonitoredJob)} · Vacancies: ${esc(activeMonitoredJob.vac)}</span>
                   </div>
                   <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                     <a class="btn sm alt" href="post-job.html?edit=${encodeURIComponent(activeMonitoredJob.id)}">Edit Post</a>
@@ -314,34 +331,13 @@
                 </div>
                 <div class="chips">
                   <span class="pill">${cond.reqResume ? "Condition: Resume Mandatory" : "Resume Optional"}</span>
-                  <span class="pill">Min Exp: ${cond.reqExpMin ?? activeMonitoredJob.exp} yrs</span>
+                  <span class="pill">Min Exp: ${esc(cond.reqExpMin ?? activeMonitoredJob.exp)} yrs</span>
                   <span class="pill">Qualification: ${esc(cond.reqEdu || activeMonitoredJob.edu)}</span>
                 </div>
               </div>
+              ${postApps.length ? filterBox("Search name, phone, city or status") : ""}
               ${postApps.map(a => renderApplicantRow(a, activeMonitoredJob)).join("") || `<div class="panel">No candidates have applied to this job post yet.</div>`}`;
-          } else if (tab === "SEO & Sitemap") {
-          const seo = D.seoLog || {};
-          const xml = buildSitemapXml();
-          body = `<div class="card">
-            <div class="sec-head" style="margin-bottom:.75rem">
-              <div>
-                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
-                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
-              </div>
-              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
-            </div>
-            <div class="kp">
-              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
-              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
-              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
-              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
-            </div>
-            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
-            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
-            <h4>Live Generated Sitemap Preview</h4>
-            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
-          </div>`;
-        } else {
+          } else {
             body = myJobs.map(j => {
               const postApps = allApps.filter(a => a.j === j.id);
               const shortlisted = postApps.filter(a => ["Shortlisted", "Interview", "Offered", "Hired"].includes(a.status)).length;
@@ -358,7 +354,7 @@
                     <div class="job-pills">
                       <span class="pill recent">${postApps.length} Applicant${postApps.length === 1 ? "" : "s"}</span>
                       <span class="pill perk">${shortlisted} Shortlisted / Hired</span>
-                      <span class="pill">${j.vac} Vacancies</span>
+                      <span class="pill">${esc(j.vac)} Vacancies</span>
                     </div>
                   </div>
                   <div style="display:flex;gap:.5rem;flex-wrap:wrap">
@@ -372,31 +368,9 @@
           }
         } else if (tab === "All Applicants") {
           const sorted = [...allApps].sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
-          body = sorted.map(a => renderApplicantRow(a, findJob(a.j) || { title: "Job", conditions: {} })).join("") || `<div class="panel">No applicants yet.</div>`;
+          body = (sorted.length ? filterBox("Search name, job, phone, city or status") : "") + (sorted.map(a => renderApplicantRow(a, findJob(a.j) || { title: "Job", conditions: {} })).join("") || `<div class="panel">No applicants yet.</div>`);
         } else if (tab === "Smart Alerts") {
           body = renderAlertsTab();
-        } else if (tab === "SEO & Sitemap") {
-          const seo = D.seoLog || {};
-          const xml = buildSitemapXml();
-          body = `<div class="card">
-            <div class="sec-head" style="margin-bottom:.75rem">
-              <div>
-                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
-                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
-              </div>
-              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
-            </div>
-            <div class="kp">
-              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
-              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
-              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
-              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
-            </div>
-            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
-            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
-            <h4>Live Generated Sitemap Preview</h4>
-            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
-          </div>`;
         } else {
           body = `
             <div class="kp">
@@ -410,7 +384,7 @@
                 ${av(u, 52)}
                 <div>
                   <strong>${esc(u.company)}</strong>
-                  <span class="tag ${vs === "Verified" ? "v" : "u"}">${vs}</span>
+                  <span class="tag ${vs === "Verified" ? "v" : "u"}">${esc(vs)}</span>
                   <div class="mut" style="font-size:.88rem">${esc(u.city || "Add city in profile")}</div>
                 </div>
               </div>
@@ -451,6 +425,7 @@
       }
 
       function renderAdmin() {
+        pickTab(["Overview", "Profiles", "Companies", "Jobs", "Inquiries", "Admin Logs", "SEO & Sitemap"]);
         const us = D.users;
         const cos = us.filter(x => x.company);
         let body = "";
@@ -490,27 +465,7 @@
             </tr>`).join("") || `<tr><td colspan="4">No contact inquiries yet</td></tr>`}
           </table></div>`;
         } else if (tab === "SEO & Sitemap") {
-          const seo = D.seoLog || {};
-          const xml = buildSitemapXml();
-          body = `<div class="card">
-            <div class="sec-head" style="margin-bottom:.75rem">
-              <div>
-                <h3 style="margin:0">Auto-Indexed Cities, Areas &amp; Dynamic Sitemap</h3>
-                <span class="mut" style="font-size:.86rem">Updates automatically whenever a job is posted, edited, or closed. Last sync: ${esc((seo.updatedAt || today()).slice(0, 19).replace("T", " "))}</span>
-              </div>
-              <button type="button" class="btn sm" id="dl-sitemap-btn">Download sitemap.xml</button>
-            </div>
-            <div class="kp">
-              <div><b>${(seo.indexedCities || []).length}</b>Indexed Cities</div>
-              <div><b>${(seo.indexedAreas || []).length}</b>Industrial Areas</div>
-              <div><b>${seo.indexedJobs || liveJobs().length}</b>Live Job URLs</div>
-              <div><b>${seo.indexedUrls || 0}</b>Total Sitemap URLs</div>
-            </div>
-            <h4>Auto-Indexed Cities (${(seo.indexedCities || []).length})</h4>
-            <div class="chips" style="margin-bottom:1rem">${(seo.indexedCities || []).map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
-            <h4>Live Generated Sitemap Preview</h4>
-            <textarea readonly rows="10" style="font-family:monospace;font-size:.8rem;background:#F8FAFC">${esc(xml)}</textarea>
-          </div>`;
+          body = seoPanel();
         } else if (tab === "Profiles") {
           body = `<div class="card scroll"><table>
             <tr><th>User</th><th>Role / Company</th><th>Contact &amp; City</th><th>Action</th></tr>
@@ -557,6 +512,7 @@
           })}
           <div class="wrap">
             ${tabsHtml(["Overview", "Profiles", "Companies", "Jobs", "Inquiries", "Admin Logs", "SEO & Sitemap"])}
+            ${["Profiles", "Companies", "Jobs", "Inquiries", "Admin Logs"].includes(tab) ? filterBox("Search this list") : ""}
             ${body}
           </div>`;
       }
@@ -565,18 +521,19 @@
         if (u.role === "admin") renderAdmin();
         else if (u.role === "seeker") renderSeeker();
         else renderEmployer();
+        applyFilter();
       }
 
       render();
 
       document.addEventListener("click", e => {
         const t = e.target.closest("[data-tab]");
-        if (t) { tab = t.dataset.tab; monitorJobId = ""; render(); }
+        if (t) { tab = t.dataset.tab; monitorJobId = ""; filterText = ""; render(); }
 
         const mon = e.target.closest("[data-monitor]");
-        if (mon) { tab = "Post Monitor"; monitorJobId = mon.dataset.monitor; render(); }
+        if (mon) { tab = "Post Monitor"; monitorJobId = mon.dataset.monitor; filterText = ""; render(); }
 
-        if (e.target.closest("#back-all-posts")) { monitorJobId = ""; render(); }
+        if (e.target.closest("#back-all-posts")) { monitorJobId = ""; filterText = ""; render(); }
 
         const va = e.target.closest("[data-viewapp]");
         if (va) showAppDetailsModal(va.dataset.viewapp);
@@ -589,7 +546,7 @@
         }
 
         const wd = e.target.closest("[data-wd]");
-        if (wd) {
+        if (wd && confirm("Withdraw this application?")) {
           const a = D.apps.find(x => x.id === wd.dataset.wd);
           if (a) { a.status = "Withdrawn"; a.hist.push(["Withdrawn", today()]); saveDB(); toast("Application withdrawn"); render(); }
         }
@@ -627,7 +584,7 @@
         }
 
         const dj = e.target.closest("[data-deljob]");
-        if (dj) {
+        if (dj && confirm("Remove this job post? This cannot be undone.")) {
           const jobObj = findJob(dj.dataset.deljob);
           D.jobs = D.jobs.filter(j => j.id !== dj.dataset.deljob);
           logAdminAction("Removed Job", jobObj?.title || dj.dataset.deljob, jobObj?.company || "");
@@ -675,6 +632,10 @@
             }
           }
         }
+      });
+
+      document.addEventListener("input", e => {
+        if (e.target.id === "ld-filter") { filterText = e.target.value; applyFilter(); }
       });
 
       document.addEventListener("change", e => {

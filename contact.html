@@ -7,8 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+<body class="ld">
   <header id="site-header"></header>
   <main id="contact-root"></main>
   <footer id="site-footer"></footer>
@@ -34,15 +35,15 @@
           bgImg: "images/banner-post-job.jpg"
         })}
         <div class="wrap narrow">
-          <div class="li" style="grid-template-columns:1.2fr .8fr">
-            <form class="card" id="contact-form">
+          <div class="ld-contact">
+            <form class="card ld-sec" id="contact-form">
               <h2 style="margin-bottom:.25rem">Send a Message</h2>
               <p class="mut" style="margin-top:0">Have a question about job posting conditions, verification, or your account?</p>
 
               <label>Full Name *</label>
               <input name="name" required placeholder="Your name">
 
-              <div class="row">
+              <div class="ld-grid two">
                 <div><label>Email *</label><input name="email" type="email" required placeholder="you@example.com"></div>
                 <div><label>Phone</label><input name="phone" type="tel" placeholder="10-digit mobile"></div>
               </div>
@@ -59,7 +60,7 @@
               <label>Message *</label>
               <textarea name="message" rows="4" required placeholder="Write your message here..."></textarea>
 
-              <p class="ok-msg" id="ok-msg"></p>
+              <p class="ok-msg" id="ok-msg" role="status"></p>
               <button type="submit" class="btn">${ic("send", 16)} Send Message</button>
             </form>
 
@@ -67,8 +68,8 @@
               <h3>Support Desk</h3>
               <div class="red-rule"></div>
               <p style="color:#CBD5E1;font-size:.92rem">Monday to Saturday, 9:30 AM – 6:30 PM IST.</p>
-              <div class="why-navy-item">${ic("mail", 18)}<span>support@ldsteeljobs.in</span></div>
-              <div class="why-navy-item">${ic("phone", 18)}<span>+91 98000 00000</span></div>
+              <div class="why-navy-item">${ic("mail", 18)}<span><a href="mailto:support@ldsteeljobs.in">support@ldsteeljobs.in</a></span></div>
+              <div class="why-navy-item">${ic("phone", 18)}<span><a href="tel:+919800000000">+91 98000 00000</a></span></div>
               <div class="why-navy-item">${ic("pin", 18)}<span>Mandi Gobindgarh · Ludhiana · All India</span></div>
             </aside>
           </div>

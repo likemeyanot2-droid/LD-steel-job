@@ -89,3 +89,64 @@ body.ld{--ld-red:var(--red,#d62828);--ld-navy:var(--navy,#0f2244);--ld-bd:var(--
 }
 @media (prefers-reduced-motion:reduce){.ld *{transition:none!important}}
 .ld [hidden]{display:none!important}
+
+/* ===== dashboard, home, categories, companies, contact, about ===== */
+.ld{--ld-shadow:0 1px 2px rgba(15,34,68,.05),0 8px 24px -12px rgba(15,34,68,.14)}
+.ld .btn{border-radius:10px;transition:transform .15s,box-shadow .15s,filter .15s}
+.ld .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.ld .sec-head{flex-wrap:wrap;gap:.75rem}
+.ld .panel{border:1px solid var(--ld-bd);border-radius:12px;overflow-wrap:anywhere}
+
+/* standalone filter inputs */
+.ld .ld-input,.ld #co-sort{min-height:44px;padding:.55rem .85rem;font:inherit;font-size:16px;background:#fff;border:1.5px solid var(--ld-bd);border-radius:10px}
+.ld .ld-input{width:100%;max-width:320px}
+.ld .ld-input:focus,.ld #co-sort:focus{outline:none;border-color:var(--ld-navy);box-shadow:0 0 0 3px rgba(15,34,68,.14)}
+
+/* hero search bars keep their own compact fields */
+.ld form.float-sb{box-shadow:0 18px 40px -18px rgba(15,34,68,.45);border-radius:16px}
+.ld form.float-sb .sb-fld input:not([type=checkbox]):not([type=file]):not([type=hidden]),.ld form.float-sb .sb-fld select{width:100%;min-height:46px;background:transparent;border:0;border-radius:8px;box-shadow:none}
+.ld form.float-sb .sb-fld:focus-within{box-shadow:inset 0 -2px 0 var(--ld-red)}
+
+/* tabs and stat tiles */
+.ld .tabs{display:flex;flex-wrap:nowrap;gap:.3rem;overflow-x:auto;margin:1.1rem 0;padding:.35rem;background:#fff;border:1px solid var(--ld-bd);border-radius:12px;scrollbar-width:thin}
+.ld .tabs button{flex:none;min-height:40px;padding:.5rem 1rem;font:inherit;font-weight:700;font-size:.88rem;color:var(--ld-mut);background:none;border:0;border-radius:8px;cursor:pointer;white-space:nowrap}
+.ld .tabs button:hover{background:var(--ld-soft);color:var(--ld-navy)}
+.ld .tabs button.on{background:var(--ld-navy);color:#fff}
+.ld .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.ld .kp>div{margin:0;padding:1rem 1.1rem;background:#fff;border:1px solid var(--ld-bd);border-left:4px solid var(--ld-red);border-radius:12px;box-shadow:var(--ld-shadow);color:var(--ld-mut);font-size:.82rem;font-weight:600;text-align:left}
+.ld .kp b{display:block;font-size:1.7rem;line-height:1.2;color:var(--ld-navy)}
+
+/* dashboard lists and tables */
+.ld .ld-row{background:#fff;padding:1.1rem;box-shadow:var(--ld-shadow)}
+.ld select[data-st]{width:100%;min-height:42px;padding:.45rem .7rem;font:inherit;font-weight:700;border:1.5px solid var(--ld-bd);border-radius:9px;background:var(--ld-soft)}
+.ld .scroll{overflow-x:auto;padding:0}
+.ld .scroll table{width:100%;border-collapse:collapse;font-size:.9rem}
+.ld .scroll th{padding:.8rem 1rem;text-align:left;background:var(--ld-soft);color:var(--ld-mut);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ld .scroll td{padding:.8rem 1rem;border-top:1px solid var(--ld-bd);vertical-align:middle}
+.ld .scroll tr:hover td{background:#fafbfe}
+.ld .ld-filter{margin-bottom:.85rem}
+
+/* clickable cards */
+.ld .hcat-card,.ld .cat-hcard,.ld .co-card{background:#fff;border:1px solid var(--ld-bd);border-radius:var(--ld-r);box-shadow:var(--ld-shadow);transition:transform .18s,box-shadow .18s,border-color .18s}
+.ld .hcat-card:hover,.ld .cat-hcard:hover,.ld .co-card:hover{transform:translateY(-3px);border-color:var(--ld-red);box-shadow:0 18px 32px -16px rgba(15,34,68,.35)}
+.ld a.chip,.ld a.pop-chip{text-decoration:none}
+.ld .co-logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ld .co-top b{overflow-wrap:anywhere}
+
+/* home: two account tracks */
+.ld .ld-tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.25rem}
+.ld .ld-tracks>.card{display:flex;flex-direction:column;padding:1.5rem}
+.ld .ld-tracks ol{list-style:none;counter-reset:s;padding:0!important;flex:1}
+.ld .ld-tracks li{counter-increment:s;position:relative;padding-left:2.4rem;margin-bottom:.7rem}
+.ld .ld-tracks li::before{content:counter(s);position:absolute;left:0;top:.05rem;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ld-tint);color:var(--ld-red);font-weight:800;font-size:.8rem}
+.ld .ld-tracks>.card>.btn{align-self:flex-start}
+
+/* contact and about */
+.ld .ld-contact{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:1.25rem;align-items:start;margin:1.5rem 0 3rem}
+.ld .ld-contact .why-navy-card a{color:inherit;overflow-wrap:anywhere}
+.ld .ok-msg:empty{display:none}
+.ld .ld-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.9rem}
+.ld .ld-features>div{padding:1.1rem;background:var(--ld-soft);border:1px solid var(--ld-bd);border-top:3px solid var(--ld-red);border-radius:12px}
+.ld .ld-features h4{margin:0 0 .35rem;color:var(--ld-navy)}
+.ld .ld-features p{margin:0;font-size:.9rem;line-height:1.6;color:#475569}
+@media (max-width:760px){.ld .ld-contact{grid-template-columns:minmax(0,1fr)}}

@@ -7,8 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+<body class="ld">
   <header id="site-header"></header>
   <main id="cat-root"></main>
   <footer id="site-footer"></footer>
@@ -42,7 +43,7 @@
         <div class="wrap">
           <div class="sec-head">
             <h2 class="accent-bar">All Steel Industry Categories</h2>
-            <input id="cat-search" placeholder="Filter categories or job titles..." style="max-width:290px">
+            <input id="cat-search" type="search" class="ld-input" placeholder="Filter categories or job titles..." aria-label="Filter categories or job titles">
           </div>
 
           <div class="cat-horiz-grid" id="cat-cards"></div>

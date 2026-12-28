@@ -7,8 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+<body class="ld">
   <header id="site-header"></header>
   <main id="co-root"></main>
   <footer id="site-footer"></footer>
@@ -40,18 +41,18 @@
           <form class="float-sb cols-4" id="co-search-form">
             <div class="sb-fld">
               <span id="ic-s"></span>
-              <input id="co-q" placeholder="Search company name...">
+              <input id="co-q" placeholder="Search company name..." aria-label="Search company name">
             </div>
             <div class="sb-fld">
               <span id="ic-p"></span>
-              <select id="co-loc">
+              <select id="co-loc" aria-label="Region or city">
                 <option value="">All Regions &amp; Cities</option>
                 ${STATES.filter(s => s !== "Other City").map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
               </select>
             </div>
             <div class="sb-fld">
               <span id="ic-g"></span>
-              <select id="co-cat">
+              <select id="co-cat" aria-label="Category">
                 <option value="">All Categories</option>
                 ${CATS.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join("")}
               </select>
@@ -66,7 +67,7 @@
             <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
               <label class="chk-item" style="margin:0"><input type="checkbox" id="co-vo"> Verified only</label>
               <label style="margin:0;color:var(--mut);font-weight:500">Sort by:</label>
-              <select id="co-sort" style="width:auto;min-width:150px">
+              <select id="co-sort" aria-label="Sort companies" style="width:auto;min-width:150px">
                 <option value="active">Most Active</option>
                 <option value="az">Name A – Z</option>
               </select>
@@ -100,7 +101,7 @@
         $("#co-grid").innerHTML = list.map(c => `
           <div class="co-card">
             <div class="co-top">
-              <span class="co-logo">${c.photo ? `<img src="${c.photo}" alt="${esc(c.n)}">` : esc(c.n.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span>
+              <span class="co-logo">${c.photo ? `<img src="${esc(c.photo)}" loading="lazy" alt="${esc(c.n)}">` : esc(c.n.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</span>
               <div style="min-width:0">
                 <b>${esc(c.n)}</b>
                 <small>${esc(c.sector)}</small>
