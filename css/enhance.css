@@ -165,3 +165,49 @@ body.ld{--ld-red:var(--red,#d62828);--ld-navy:var(--navy,#0f2244);--ld-bd:var(--
 .doc{line-height:1.65}
 .doc h3{margin-top:1.2rem;color:#0f2244}
 .callout{padding:.9rem 1rem;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #b91c1c}
+
+/* ===== ui-ux-pro-max: system polish, contrast, tabular nums & touch rhythm ===== */
+html{scroll-padding-top:86px;overflow-x:clip}
+body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(11,34,57,.28)}
+.ld h1,.ld h2,.ld h3{text-wrap:balance}
+.ld .kp b,.ld .stats-card b,.ld .dark-stats b,.ld .ld-ring b,.ld .pay{
+  font-family:"Barlow Semi Condensed","Plus Jakarta Sans",sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;
+}
+.ld .jc{
+  border:1px solid var(--ld-bd);
+  border-radius:var(--ld-r);
+  box-shadow:var(--ld-shadow);
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,border-color .16s ease;
+}
+.ld .jc:hover{
+  transform:translateY(-2px);
+  border-color:#cbd5e1;
+  box-shadow:var(--ld-shadow-lg);
+}
+.ld .jc .ac .btn{min-height:40px;white-space:nowrap}
+.ld .loc-card{
+  border:1px solid var(--ld-bd);
+  border-radius:var(--ld-r);
+  box-shadow:var(--ld-shadow);
+  transition:transform .16s ease,box-shadow .18s ease,border-color .16s ease;
+}
+.ld .loc-card:hover{transform:translateY(-3px);border-color:var(--ld-red);box-shadow:var(--ld-shadow-lg)}
+.ld .stats-card{border:1px solid var(--ld-bd);border-radius:16px;box-shadow:var(--ld-shadow-lg)}
+.ld .tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ld .tabs::-webkit-scrollbar{display:none}
+.ld .tabs button{min-height:44px;transition:background-color .14s ease,color .14s ease}
+.ld .ib{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.ld .bn a{min-height:52px;justify-content:center}
+.ld .modal-card{border:1px solid var(--ld-bd)}
+.ld .card.doc{padding:1.6rem}
+.ld .card.doc p,.ld .faq p{max-width:68ch}
+.ld .hero-full h1{text-shadow:0 2px 18px rgba(8,24,42,.38)}
+.ld .page-banner h1{text-shadow:0 2px 12px rgba(8,24,42,.32)}
+@media (max-width:560px){
+  .ld .jc{padding:1rem}
+  .ld .jc .ac .btn{flex:1;min-height:44px}
+  .ld .card.doc{padding:1.2rem}
+  .ld .kp{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
