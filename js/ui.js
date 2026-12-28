@@ -5,9 +5,9 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const BRAND_MARK = `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-  <path d="M18 4L5 30h8l5-10V4z" fill="#F25C05"/>
-  <path d="M18 4l13 26h-8l-5-10V4z" fill="#0B2239"/>
-  <path d="M12 22h12l-2 4H10l2-4z" fill="#0B2239"/>
+  <path d="M18 4L5 30h8l5-10V4z" fill="#F36B21"/>
+  <path d="M18 4l13 26h-8l-5-10V4z" fill="#10243A"/>
+  <path d="M12 22h12l-2 4H10l2-4z" fill="#10243A"/>
 </svg>`;
 
 const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

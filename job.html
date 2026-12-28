@@ -6,9 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+<body class="ld">
   <header id="site-header"></header>
   <main id="job-root"></main>
   <footer id="site-footer"></footer>
@@ -174,6 +176,19 @@
                 </div>` : ""}
               </aside>
             </div>
+
+            ${(() => {
+              const sim = liveJobs()
+                .filter(x => x.id !== j.id && (jobCat(x) === jobCat(j) || x.city === j.city))
+                .slice(0, 3);
+              return sim.length ? `<section style="margin-top:2rem">
+                <div class="sec-head">
+                  <h2 class="accent-bar">Similar Steel Jobs</h2>
+                  <a class="head-link" href="jobs.html?cat=${jobCat(j)}">View More &rarr;</a>
+                </div>
+                <div class="jobs">${sim.map(jobCard).join("")}</div>
+              </section>` : "";
+            })()}
           </div>`;
 
         const applyBtn = $("#open-apply-btn");

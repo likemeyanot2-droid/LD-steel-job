@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <title>Login – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhance.css">
 </head>
-<body>
+
+<body class="ld">
   <header id="site-header"></header>
   <main class="auth-split" id="auth-root"></main>
   <div class="bn" id="bn"></div>
@@ -173,7 +179,7 @@
         try { return JSON.parse(localStorage.getItem(RL_KEY)) || {}; } catch (e) { return {}; }
       }
       function saveRL(rl) {
-        try { localStorage.setItem(RL_KEY, JSON.stringify(rl)); } catch (e) {}
+        try { localStorage.setItem(RL_KEY, JSON.stringify(rl)); } catch (e) { }
         D.rl = rl;
       }
       function lockLeft(em) {
@@ -280,4 +286,5 @@
     })();
   </script>
 </body>
+
 </html>
