@@ -149,4 +149,7 @@ body.ld{--ld-red:var(--red,#d62828);--ld-navy:var(--navy,#0f2244);--ld-bd:var(--
 .ld .ld-features>div{padding:1.1rem;background:var(--ld-soft);border:1px solid var(--ld-bd);border-top:3px solid var(--ld-red);border-radius:12px}
 .ld .ld-features h4{margin:0 0 .35rem;color:var(--ld-navy)}
 .ld .ld-features p{margin:0;font-size:.9rem;line-height:1.6;color:#475569}
+.ld .stats-card:empty{min-height:94px}
+.ld .home-cat-grid:empty{min-height:112px}
+.ld .jobs:empty{min-height:160px}
 @media (max-width:760px){.ld .ld-contact{grid-template-columns:minmax(0,1fr)}}

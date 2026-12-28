@@ -126,7 +126,7 @@ async function signInFirebaseEmailAccount(email, password, draft = {}) {
 }
 
 async function signOutFirebaseAccount() {
-  try { sessionStorage.removeItem("ld_session_uid"); } catch (e) {}
+  try { sessionStorage.removeItem("ld_session_uid"); } catch (e) { }
   const { auth, signOut } = await getFirebaseServices();
   await signOut(auth);
 }
@@ -167,7 +167,7 @@ function saveLocalDB() {
   try {
     if (D?.me) sessionStorage.setItem("ld_session_uid", String(D.me));
     else sessionStorage.removeItem("ld_session_uid");
-  } catch (e) {}
+  } catch (e) { }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
     return true;
@@ -200,7 +200,7 @@ async function ensureSessionUser() {
       const bySid = D.users.find(u => u.id === sid || u.authId === sid);
       if (bySid) { D.me = bySid.id; return bySid; }
     }
-  } catch (e) {}
+  } catch (e) { }
   if (location.protocol === "file:") return null;
   try {
     const { auth } = await Promise.race([
@@ -211,7 +211,7 @@ async function ensureSessionUser() {
     if (auth.currentUser) {
       return await finalizeGoogleAuthUser(auth.currentUser);
     }
-  } catch (e) {}
+  } catch (e) { }
   return currentUser();
 }
 
@@ -644,7 +644,7 @@ async function loadFirestoreState() {
     D.apps = oldApps;
     D.saved = oldSaved;
     D.notifications = oldNotifications;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) { }
     return;
   }
 
@@ -719,7 +719,7 @@ async function loadFirestoreState() {
   }
   notificationsSnap.docs.forEach(snapshot => notifMap.set(snapshot.id, { ...snapshot.data(), id: snapshot.id, u: signedIn.uid }));
   D.notifications = [...notifMap.values()];
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) { }
   if (!userSnap.exists()) await persistCurrentFirestoreData();
 }
 
@@ -734,9 +734,9 @@ async function initDB() {
     let prev = null;
     try {
       prev = JSON.parse(localStorage.getItem("ldsteeljobs_punjab_v4")) ||
-             JSON.parse(localStorage.getItem("ldsteeljobs_v3")) ||
-             JSON.parse(localStorage.getItem("ldsteeljobs_v2"));
-    } catch (e) {}
+        JSON.parse(localStorage.getItem("ldsteeljobs_v3")) ||
+        JSON.parse(localStorage.getItem("ldsteeljobs_v2"));
+    } catch (e) { }
 
     D = {
       users: (prev && Array.isArray(prev.users) && prev.users.length) ? prev.users : [
@@ -765,14 +765,19 @@ async function initDB() {
   if (!Array.isArray(D.adminLogs)) { D.adminLogs = []; saveDB(); }
   if (!D.seoLog) { syncDynamicSEOIndex(); saveDB(); }
   if (location.protocol !== "file:") {
-    try {
-      await Promise.race([
-        loadFirestoreState(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore load timed out")), 3500))
-      ]);
-    } catch (error) {
-      console.warn("Firestore data is not available yet; keeping the local cache.", error);
-    }
+    // Do not block initial render on remote Firestore fetch; hydrate in background and notify UI.
+    Promise.race([
+      loadFirestoreState(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore load timed out")), 3500))
+    ])
+      .then(() => {
+        if (typeof document !== "undefined" && typeof Event === "function") {
+          document.dispatchEvent(new Event("ld:saved-changed"));
+        }
+      })
+      .catch(error => {
+        console.warn("Firestore data is not available yet; keeping the local cache.", error);
+      });
   }
   return D;
 }
