@@ -277,7 +277,7 @@ async function beginGoogleSignIn(role, next, company = "") {
   const chosenRole = role || "seeker";
   sessionStorage.setItem("ldsteeljobs_firebase_google_role", chosenRole);
   sessionStorage.setItem("ldsteeljobs_firebase_google_company", company || "");
-  sessionStorage.setItem("ldsteeljobs_firebase_google_pending", "1");
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
   try {
     const { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await getFirebaseAuth();
     const provider = new GoogleAuthProvider();
@@ -287,9 +287,13 @@ async function beginGoogleSignIn(role, next, company = "") {
       if (result?.user) return await finalizeGoogleAuthUser(result.user, chosenRole, company);
       return null;
     } catch (popupErr) {
-      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(popupErr?.code)) {
+      if (popupErr?.code === "auth/operation-not-supported-in-this-environment") {
+        sessionStorage.setItem("ldsteeljobs_firebase_google_pending", "1");
         await signInWithRedirect(auth, provider);
         return null;
+      }
+      if (popupErr?.code === "auth/popup-blocked") {
+        throw new Error("Popup was blocked by your browser. Please allow popups for this site and click Continue with Google again.");
       }
       throw popupErr;
     }
@@ -303,32 +307,28 @@ async function beginGoogleSignIn(role, next, company = "") {
 
 async function finishGoogleSignIn() {
   if (!hasPendingGoogleSignIn()) return null;
-  const { auth, getRedirectResult } = await getFirebaseAuth();
-  let authUser = null;
+  const role = sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker";
+  const company = sessionStorage.getItem("ldsteeljobs_firebase_google_company") || "";
+  sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
   try {
+    const { auth, getRedirectResult } = await getFirebaseAuth();
     const result = await getRedirectResult(auth);
-    authUser = result?.user || null;
+    let authUser = result?.user || null;
+    if (!authUser) {
+      await auth.authStateReady();
+      authUser = auth.currentUser || null;
+    }
+    if (!authUser) {
+      sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+      sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
+      return null;
+    }
+    return await finalizeGoogleAuthUser(authUser, role, company);
   } catch (err) {
     sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
     sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
-    sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
     throw err;
   }
-  if (!authUser) {
-    await auth.authStateReady();
-    authUser = auth.currentUser || null;
-  }
-  if (!authUser) {
-    sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
-    sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
-    sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
-    throw new Error("Browser blocked the Google redirect session. Please allow popups or third-party cookies and try again.");
-  }
-  return await finalizeGoogleAuthUser(
-    authUser,
-    sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
-    sessionStorage.getItem("ldsteeljobs_firebase_google_company") || ""
-  );
 }
 
 const CATS = [
