@@ -29,6 +29,7 @@
       const next = getQuery().get("next");
       const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
 
+      let pendingGoogleErr = "";
       if (hasPendingGoogleSignIn()) {
         try {
           const googleUser = await finishGoogleSignIn();
@@ -38,6 +39,7 @@
             return;
           }
         } catch (error) {
+          pendingGoogleErr = error?.message || "Google sign-in could not be completed.";
           console.warn("Pending Google sign-in error:", error);
         }
       }
@@ -81,7 +83,7 @@
                 <a href="#" id="forgot-link" style="font-weight:600;text-decoration:none">Forgot Password?</a>
               </div>
 
-              <p class="err" id="fe" role="alert"></p>
+              <p class="err" id="fe" role="alert">${esc(pendingGoogleErr)}</p>
               <button type="submit" class="btn" style="width:100%">Login</button>
             </form>
 

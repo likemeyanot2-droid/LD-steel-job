@@ -248,8 +248,8 @@
         try {
           const googleUser = await finishGoogleSignIn();
           if (googleUser) {
-            toast("Signed in with Google!");
-            location.replace(next || (googleUser.phone ? "dashboard.html" : "profile.html"));
+            toast("Account created & signed in with Google!");
+            location.replace(next || "profile.html");
           }
         } catch (error) {
           const err = $("#fe");

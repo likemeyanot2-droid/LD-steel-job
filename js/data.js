@@ -30,9 +30,13 @@ async function getFirebaseServices() {
       import("https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js")
     ]).then(([appSdk, authSdk, firestoreSdk, storageSdk]) => {
       const app = appSdk.initializeApp(FIREBASE_CONFIG);
+      const auth = authSdk.getAuth(app);
+      if (typeof authSdk.setPersistence === "function" && authSdk.browserLocalPersistence) {
+        authSdk.setPersistence(auth, authSdk.browserLocalPersistence).catch(() => {});
+      }
       initializeFirebaseAnalytics(app);
       return {
-        auth: authSdk.getAuth(app),
+        auth,
         db: firestoreSdk.getFirestore(app),
         storage: storageSdk.getStorage(app),
         ...authSdk,
@@ -300,10 +304,28 @@ async function beginGoogleSignIn(role, next, company = "") {
 async function finishGoogleSignIn() {
   if (!hasPendingGoogleSignIn()) return null;
   const { auth, getRedirectResult } = await getFirebaseAuth();
-  const result = await getRedirectResult(auth);
-  if (!result?.user) return null;
+  let authUser = null;
+  try {
+    const result = await getRedirectResult(auth);
+    authUser = result?.user || null;
+  } catch (err) {
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
+    throw err;
+  }
+  if (!authUser) {
+    await auth.authStateReady();
+    authUser = auth.currentUser || null;
+  }
+  if (!authUser) {
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_role");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_company");
+    sessionStorage.removeItem("ldsteeljobs_firebase_google_pending");
+    throw new Error("Browser blocked the Google redirect session. Please allow popups or third-party cookies and try again.");
+  }
   return await finalizeGoogleAuthUser(
-    result.user,
+    authUser,
     sessionStorage.getItem("ldsteeljobs_firebase_google_role") || "seeker",
     sessionStorage.getItem("ldsteeljobs_firebase_google_company") || ""
   );
