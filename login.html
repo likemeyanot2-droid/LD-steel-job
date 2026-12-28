@@ -244,18 +244,24 @@
             submitBtn.disabled = false;
             return;
           }
-          D.users = D.users.filter(x => x.id !== u.id && x.email !== u.email);
+          D.users = D.users.filter(x => x.id !== u.id && String(x.email || "").toLowerCase() !== idVal);
           D.users.push(u);
           D.me = u.id;
-          if (localLegacy) await persistCurrentFirestoreData();
-          await loadFirestoreState();
+          saveLocalDB();
           const rl = loadRL();
           delete rl[idVal];
           saveRL(rl);
           if (u.role === "seeker") syncSmartJobAlerts(currentUser());
-          saveDB();
-          await firestoreSaveQueue;
-          location.href = next || "dashboard.html";
+          try {
+            if (localLegacy) await Promise.race([persistCurrentFirestoreData(), new Promise(r => setTimeout(r, 2500))]);
+            await Promise.race([loadFirestoreState(), new Promise(r => setTimeout(r, 2500))]);
+            saveDB();
+            await Promise.race([firestoreSaveQueue, new Promise(r => setTimeout(r, 2500))]);
+          } catch (syncErr) {
+            console.warn("Post-login cloud sync deferred:", syncErr);
+          }
+          saveLocalDB();
+          location.href = next || "index.html";
         } catch (error) {
           const rl = loadRL();
           for (const key of [idVal, "*"]) (rl[key] = rl[key] || []).push(Date.now());

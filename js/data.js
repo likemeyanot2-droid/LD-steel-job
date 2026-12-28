@@ -160,6 +160,10 @@ const hasPendingGoogleSignIn = () => sessionStorage.getItem("ldsteeljobs_firebas
 
 function saveLocalDB() {
   try {
+    if (D?.me) sessionStorage.setItem("ld_session_uid", String(D.me));
+    else sessionStorage.removeItem("ld_session_uid");
+  } catch (e) {}
+  try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(D));
     return true;
   } catch (e) {
@@ -185,11 +189,18 @@ function saveLocalDB() {
 async function ensureSessionUser() {
   const existing = currentUser();
   if (existing) return existing;
+  try {
+    const sid = sessionStorage.getItem("ld_session_uid");
+    if (sid) {
+      const bySid = D.users.find(u => u.id === sid || u.authId === sid);
+      if (bySid) { D.me = bySid.id; return bySid; }
+    }
+  } catch (e) {}
   if (location.protocol === "file:") return null;
   try {
     const { auth } = await Promise.race([
       getFirebaseServices(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
     ]);
     await auth.authStateReady();
     if (auth.currentUser) {
@@ -743,7 +754,7 @@ async function initDB() {
   return D;
 }
 
-const currentUser = () => D.users.find(u => u.id === D.me) || null;
+const currentUser = () => D.users.find(u => u.id === D.me || (D.me && u.authId === D.me)) || null;
 const findJob = id => D.jobs.find(j => j.id === id) || null;
 const liveJobs = () => D.jobs.filter(j => j.open);
 const jobCat = j => typeof j.cat === "number" ? j.cat : jobCatIdx(j.title);

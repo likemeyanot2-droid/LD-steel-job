@@ -209,13 +209,16 @@
             err.textContent = firebaseAuthErrorText(error);
             return;
           }
+          D.users = D.users.filter(x => x.id !== user.id && String(x.email || "").toLowerCase() !== em);
           D.users.push(user);
           D.me = user.id;
+          saveLocalDB();
           if (user.role === "seeker") syncSmartJobAlerts(user);
           saveDB();
-          await firestoreSaveQueue;
+          await Promise.race([firestoreSaveQueue, new Promise(r => setTimeout(r, 2500))]);
+          saveLocalDB();
           toast("Account created!");
-          location.href = next || "profile.html";
+          location.href = next || "index.html";
         });
       }
 
