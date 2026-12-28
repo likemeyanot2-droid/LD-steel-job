@@ -234,8 +234,8 @@
         try {
           const googleUser = await beginGoogleSignIn(mode, next, company);
           if (googleUser) {
-            toast("Signed in with Google!");
-            location.href = next || (googleUser.phone ? "index.html" : "profile.html");
+            toast("Account created & signed in with Google!");
+            location.href = next || "profile.html";
           }
         } catch (error) {
           const err = $("#fe");

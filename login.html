@@ -34,7 +34,7 @@
           const googleUser = await finishGoogleSignIn();
           if (googleUser) {
             toast("Signed in with Google!");
-            location.replace(next || (googleUser.phone ? "index.html" : "profile.html"));
+            location.replace(next || "profile.html");
             return;
           }
         } catch (error) {
@@ -44,7 +44,7 @@
 
       const alreadySignedIn = await ensureSessionUser();
       if (alreadySignedIn) {
-        location.replace(next || (alreadySignedIn.phone ? "index.html" : "profile.html"));
+        location.replace(next || "profile.html");
         return;
       }
 
@@ -155,7 +155,7 @@
             if (googleUser) {
               closeModal();
               toast("Signed in with Google!");
-              location.href = next || (googleUser.phone ? "index.html" : "profile.html");
+              location.href = next || "profile.html";
             }
           } catch (error) {
             gErr.textContent = firebaseAuthErrorText(error);

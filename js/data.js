@@ -122,6 +122,7 @@ async function signInFirebaseEmailAccount(email, password, draft = {}) {
 }
 
 async function signOutFirebaseAccount() {
+  try { sessionStorage.removeItem("ld_session_uid"); } catch (e) {}
   const { auth, signOut } = await getFirebaseServices();
   await signOut(auth);
 }
