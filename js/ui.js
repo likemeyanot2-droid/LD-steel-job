@@ -487,6 +487,14 @@ function renderChrome(active) {
           </div>
         </div>
 
+        <div style="border-top:1px solid rgba(255,255,255,.08);padding:1rem 0 .2rem;margin-top:1.1rem;font-size:.76rem;color:rgba(203,213,225,.78);line-height:1.8">
+          <strong style="color:#fff;margin-right:.45rem">Popular Hubs:</strong>
+          ${getDynamicLocations().slice(0, 14).map(h => `<a href="jobs.html?loc=${encodeURIComponent(h.city)}" style="color:inherit;text-decoration:none;margin-right:.65rem;white-space:nowrap">${esc(h.city)} Jobs</a>`).join("")}
+          <br>
+          <strong style="color:#fff;margin-right:.45rem">Categories:</strong>
+          ${CATS.map((c, i) => `<a href="jobs.html?cat=${i}" style="color:inherit;text-decoration:none;margin-right:.65rem;white-space:nowrap">${esc(c.n)}</a>`).join("")}
+        </div>
+
         <div class="ft-bot">
           <p class="ft-copy">&copy; ${new Date().getFullYear()} LD Steel Jobs. All rights reserved.</p>
           <div class="ft-trust">

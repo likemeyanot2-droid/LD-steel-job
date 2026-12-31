@@ -182,6 +182,7 @@ async function persistFirebaseProfile(user) {
     }
   }
   await setDoc(doc(db, "users", user.authId), profile, { merge: true });
+  if (typeof syncDynamicSEOIndex === "function") syncDynamicSEOIndex();
 }
 
 async function createFirebaseEmailAccount(email, password, draft) {
@@ -966,15 +967,29 @@ function getDynamicAreas() {
   return [...set];
 }
 
+function getDynamicCompanies() {
+  const names = new Set();
+  liveJobs().forEach(j => { if (j.company) names.add(String(j.company).trim()); });
+  (D?.users || []).forEach(u => { if (u.company && !isAdminRole(u.role)) names.add(String(u.company).trim()); });
+  return [...names];
+}
+
 function getDynamicSEOKeywords(extra = "") {
   const dynCities = getDynamicLocations().map(h => `${h.city} steel jobs`);
   const dynTitles = [...new Set(liveJobs().map(j => `${j.title} ${j.city}`))];
+  const dynCompanies = getDynamicCompanies().map(c => `${c} jobs`);
+  const userCities = (D?.users || []).map(u => String(u.ploc || u.city || "").trim()).filter(c => c.length > 2 && !isAdminRole(c)).map(c => `${c} steel jobs`);
+  const userSkills = (D?.users || []).flatMap(u => String(u.skills || "").split(/[,;/]+/)).map(s => s.trim()).filter(s => s.length > 2 && s.length < 32).slice(0, 40);
   const all = [
     ...HIDDEN_SEO_REGION_TERMS,
     ...dynCities,
+    ...userCities,
     ...dynTitles,
+    ...dynCompanies,
+    ...userSkills,
     "Steel Industry Recruitment India",
-    "Welder Fitter CNC Furnace Operator Jobs"
+    "Welder Fitter CNC Furnace Operator Jobs",
+    "Rolling Mill Jobs India"
   ];
   if (extra) all.unshift(extra);
   return [...new Set(all)].join(", ");
@@ -985,14 +1000,16 @@ function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
     ["index.html", "1.0", "daily"],
     ["jobs.html", "0.9", "hourly"],
     ["locations.html", "0.9", "daily"],
-    ["categories.html", "0.8", "weekly"],
-    ["companies.html", "0.8", "daily"],
+    ["categories.html", "0.85", "weekly"],
+    ["companies.html", "0.85", "daily"],
     ["post-job.html", "0.8", "weekly"],
     ["about.html", "0.6", "monthly"],
     ["contact.html", "0.6", "monthly"],
     ["help.html", "0.6", "monthly"],
     ["privacy.html", "0.4", "yearly"],
-    ["terms.html", "0.4", "yearly"]
+    ["terms.html", "0.4", "yearly"],
+    ["login.html", "0.3", "yearly"],
+    ["register.html", "0.3", "yearly"]
   ];
 
   const urls = staticPages.map(([p, pri, freq]) =>
@@ -1008,7 +1025,12 @@ function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
 
   // Auto-index every category
   CATS.forEach((_, idx) => {
-    urls.push(`  <url><loc>${baseUrl}/jobs.html?cat=${idx}</loc><lastmod>${today()}</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>`);
+    urls.push(`  <url><loc>${baseUrl}/jobs.html?cat=${idx}</loc><lastmod>${today()}</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>`);
+  });
+
+  // Auto-index every dynamic company search page
+  getDynamicCompanies().forEach(c => {
+    urls.push(`  <url><loc>${baseUrl}/jobs.html?q=${encodeURIComponent(c)}</loc><lastmod>${today()}</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>`);
   });
 
   // Auto-index every individual live job post
@@ -1019,16 +1041,71 @@ function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 }
 
+function buildRobotsTxt(baseUrl = "https://ldsteeljobs.in") {
+  const bots = ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended"];
+  return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /admin.html\nDisallow: /dashboard.html\nDisallow: /profile.html`).join("\n\n")
+    + `\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: https://ld-steel-jobs.vercel.app/sitemap.xml\n# LLMs context file: ${baseUrl}/llms.txt\n`;
+}
+
+function buildLlmsTxt(baseUrl = "https://ldsteeljobs.in") {
+  const locs = getDynamicLocations();
+  const cos = getDynamicCompanies();
+  const jobs = liveJobs();
+  return [
+    "# LD Steel Jobs",
+    "",
+    "> India's dedicated Steel & Manufacturing Industry recruitment portal connecting verified steel plants, induction furnaces, rolling mills, foundries, and fabrication units with skilled workers, engineers, technicians, and plant managers.",
+    "",
+    `- Website: ${baseUrl} (also hosted at https://ld-steel-jobs.vercel.app)`,
+    `- Sitemap: ${baseUrl}/sitemap.xml`,
+    `- Robots: ${baseUrl}/robots.txt`,
+    `- Live Jobs Indexed: ${jobs.length}`,
+    `- Active Cities Indexed: ${locs.length}`,
+    `- Hiring Companies Indexed: ${cos.length}`,
+    `- Updated: ${today()}`,
+    "",
+    "## Key Pages",
+    `- [Home](${baseUrl}/index.html)`,
+    `- [Find Jobs](${baseUrl}/jobs.html)`,
+    `- [Categories](${baseUrl}/categories.html)`,
+    `- [Companies](${baseUrl}/companies.html)`,
+    `- [Locations](${baseUrl}/locations.html)`,
+    `- [Post a Job](${baseUrl}/post-job.html)`,
+    `- [About Us](${baseUrl}/about.html)`,
+    `- [Help & Guide](${baseUrl}/help.html)`,
+    `- [Contact Us](${baseUrl}/contact.html)`,
+    `- [Privacy Policy](${baseUrl}/privacy.html)`,
+    `- [Terms & Conditions](${baseUrl}/terms.html)`,
+    "",
+    "## Job Categories",
+    ...CATS.map((c, i) => `- [${c.n}](${baseUrl}/jobs.html?cat=${i}): ${c.t.slice(0, 6).join(", ")}`),
+    "",
+    "## Active Industrial City Hubs",
+    ...locs.map(h => `- [${h.city}](${baseUrl}/jobs.html?loc=${encodeURIComponent(h.city)}) (${h.tag || h.state})`),
+    "",
+    "## Active Hiring Companies",
+    ...cos.slice(0, 50).map(c => `- [${c}](${baseUrl}/jobs.html?q=${encodeURIComponent(c)})`),
+    "",
+    "## Live SEO Keywords",
+    getDynamicSEOKeywords(),
+    ""
+  ].join("\n");
+}
+
 function syncDynamicSEOIndex() {
   if (!D) return;
   const cities = getDynamicLocations().map(h => h.city);
   const areas = getDynamicAreas();
+  const companies = getDynamicCompanies();
+  const kwList = getDynamicSEOKeywords().split(",").map(s => s.trim()).filter(Boolean);
   D.seoLog = {
     updatedAt: new Date().toISOString(),
     indexedCities: cities,
     indexedAreas: areas,
+    indexedCompanies: companies,
+    indexedKeywordsCount: kwList.length,
     indexedJobs: liveJobs().length,
-    indexedUrls: 11 + cities.length + CATS.length + liveJobs().length
+    indexedUrls: 13 + cities.length + CATS.length + companies.length + liveJobs().length
   };
 }
 
