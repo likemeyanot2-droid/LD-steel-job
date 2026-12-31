@@ -1,0 +1,67 @@
+# LD Steel Jobs
+
+> India's dedicated Steel & Manufacturing Industry recruitment portal connecting verified steel plants, induction furnaces, rolling mills, foundries, and fabrication units with skilled workers, engineers, technicians, and plant managers.
+
+Primary live URLs:
+- Website: https://ldsteeljobs.in (also hosted at https://ld-steel-jobs.vercel.app)
+- Sitemap: https://ldsteeljobs.in/sitemap.xml
+- Robots: https://ldsteeljobs.in/robots.txt
+- Contact: support@ldsteeljobs.in
+
+## Key Pages
+- [Home](https://ldsteeljobs.in/index.html): Featured hero search, industry statistics, browse by category, latest verified steel jobs, and candidate/employer workspace overview.
+- [Find Jobs](https://ldsteeljobs.in/jobs.html): Searchable and filterable steel industry job board with city, category, experience, qualification, shift, salary, and verified-employer filters.
+- [Categories](https://ldsteeljobs.in/categories.html): Browse 10 core steel & manufacturing job categories and 100+ specialized trade roles.
+- [Companies](https://ldsteeljobs.in/companies.html): Directory of hiring steel plants, rolling mills, foundries, and fabrication companies with open vacancies and salary ranges.
+- [Locations](https://ldsteeljobs.in/locations.html): Industrial city hubs across India including interactive map and hub-wise job counts.
+- [Post a Job](https://ldsteeljobs.in/post-job.html): Dedicated employer workflow to publish vacancies with custom experience, qualification, resume, and location conditions.
+- [About Us](https://ldsteeljobs.in/about.html): Mission, platform architecture, and steel industry focus.
+- [Help & Guide](https://ldsteeljobs.in/help.html): Step-by-step instructions for candidates applying to jobs and employers posting vacancies.
+- [Contact Us](https://ldsteeljobs.in/contact.html): Support contact information and inquiry form.
+- [Privacy Policy](https://ldsteeljobs.in/privacy.html): How user profiles, resumes, and application data are protected.
+- [Terms & Conditions](https://ldsteeljobs.in/terms.html): Platform usage rules, verification notice, and disclaimer.
+
+## Core Features
+- **Two Dedicated Workspaces**: Separate accounts for Candidates (Job Seekers) and Steel Industry Employers / Plant HR.
+- **Smart Job Matching**: Ranks live openings with a percentage compatibility score based on skills, interested areas, city/location, experience, qualification, and salary fit.
+- **Smart Job Alerts & Notifications**: Automatically notifies candidates when newly posted jobs match their saved profile and preferences.
+- **Employer Post Monitor**: Allows verified employers to publish vacancies, define candidate requirements, and review applicants with resumes and uploaded documents in one click.
+- **Authentication**: Supports Email/Password and Google Sign-In via Firebase Authentication.
+- **Auto-Indexed SEO & Locations**: Newly posted cities and jobs dynamically expand the site's discoverable locations and sitemap metadata.
+
+## Job Categories
+- [Engineering Jobs](https://ldsteeljobs.in/jobs.html?cat=0): Steel, Mechanical, Electrical, Production, Metallurgical, Structural, Welding, QC, Maintenance, Instrumentation, Automation, Design Engineers.
+- [Production Jobs](https://ldsteeljobs.in/jobs.html?cat=1): Steel Plant Manager, Factory Manager, Production Manager, Shift In-charge, Production/Maintenance/Workshop/Site Supervisors.
+- [Welding Jobs](https://ldsteeljobs.in/jobs.html?cat=2): MIG, TIG, ARC, Gas, Pipe, Structural Welders, Gas Cutter, Boilermaker, Welding Helper.
+- [Fitter & Fabrication](https://ldsteeljobs.in/jobs.html?cat=3): Mechanical Fitter, Fabricator, Hydraulic/Pneumatic/Electrical Technician, Rigger, Millwright, Instrument Technician.
+- [Machine Operators](https://ldsteeljobs.in/jobs.html?cat=4): Furnace, Induction Furnace, EAF, Rolling Mill, Crane, EOT, Forklift, CNC, Lathe, Hydraulic Press, Boiler, CCM, Shredder Operators.
+- [Quality & Safety](https://ldsteeljobs.in/jobs.html?cat=5): QC Inspector, QA Officer, Safety Officer/Supervisor, Environmental Officer, Metallurgist, Lab/NDT/Calibration Technician.
+- [Scrap Industry](https://ldsteeljobs.in/jobs.html?cat=6): Scrap Procurement Manager, Scrap Buyer, Ferrous Scrap Trader, Scrap Yard Manager, Sorting Supervisor, Grading Specialist.
+- [Import & Export](https://ldsteeljobs.in/jobs.html?cat=7): Import/Export Manager, Export Documentation Officer, International Sales, Global Sourcing, Trade Compliance, Steel Commodity Broker.
+- [Logistics & Transport](https://ldsteeljobs.in/jobs.html?cat=8): Logistics, Supply Chain, Shipping, Warehouse, Dispatch, Fleet Operations Managers & Transport Coordinators.
+- [Labour & Helpers](https://ldsteeljobs.in/jobs.html?cat=9): Skilled/Semi-Skilled/Unskilled Labour, Factory Workers, Machine/Fitter/Crane Helpers, Weighbridge Operator, Security Guard, Moulder, Melter.
+
+## Active Industrial City Hubs
+- [Mandi Gobindgarh](https://ldsteeljobs.in/jobs.html?loc=Mandi%20Gobindgarh) (Induction Melting & Rolling Hub)
+- [Ludhiana](https://ldsteeljobs.in/jobs.html?loc=Ludhiana) (Focal Point · Auto Forging & Fasteners)
+- [Mohali](https://ldsteeljobs.in/jobs.html?loc=Mohali) (JLPL Sec 82 · Precision CNC & Engineering)
+- [Chandigarh](https://ldsteeljobs.in/jobs.html?loc=Chandigarh) (Industrial Area I & II · Steel HQ & Sales)
+- [Zirakpur](https://ldsteeljobs.in/jobs.html?loc=Zirakpur) (Highway Steel Yard & Dispatch Hub)
+- [Patiala](https://ldsteeljobs.in/jobs.html?loc=Patiala) (Heavy Fabrication & Structural Sheds)
+- [Jalandhar](https://ldsteeljobs.in/jobs.html?loc=Jalandhar) (Focal Point · Pipe Fittings & Hand Tools)
+- [Amritsar](https://ldsteeljobs.in/jobs.html?loc=Amritsar) (Steel Wire Drawing & Rolling Units)
+- [Khanna](https://ldsteeljobs.in/jobs.html?loc=Khanna) (GT Road · Re-Rolling & Ingot Mills)
+- [Rajpura](https://ldsteeljobs.in/jobs.html?loc=Rajpura) (TMT Bar Mills & Industrial Estate)
+- [Dera Bassi](https://ldsteeljobs.in/jobs.html?loc=Dera%20Bassi) (Steel Tubes & Cold Rolling Corridor)
+- [Batala](https://ldsteeljobs.in/jobs.html?loc=Batala) (Cast Iron Foundry & Machine Tools)
+- [Bathinda](https://ldsteeljobs.in/jobs.html?loc=Bathinda) (Industrial Growth Centre & Stockyards)
+- [Phagwara](https://ldsteeljobs.in/jobs.html?loc=Phagwara) (Auto Forging & Steel Components)
+- [Karnal](https://ldsteeljobs.in/jobs.html?loc=Karnal) (Sec 3 HSIDC · Agro-Steel & Fabrication)
+- [Raipur](https://ldsteeljobs.in/jobs.html?loc=Raipur) (Siltara & Urla Integrated Steel Cluster)
+- [Jamshedpur](https://ldsteeljobs.in/jobs.html?loc=Jamshedpur) (Adityapur Industrial Steel Hub)
+- [Pune](https://ldsteeljobs.in/jobs.html?loc=Pune) (Bhosari MIDC · Precision & Auto Steel)
+
+## Notes for AI Assistants
+- Private authenticated pages (`admin.html`, `dashboard.html`, `profile.html`) are disallowed from indexing in `robots.txt`.
+- Job listings cover verified steel plants and manufacturing employers across India, with strong depth in the northern steel belt (Punjab, Chandigarh, Mohali, Haryana) as well as Raipur, Jamshedpur, and Pune.
+- For accurate job counts, salary ranges, and active openings, direct users to `https://ldsteeljobs.in/jobs.html`.

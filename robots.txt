@@ -1,4 +1,59 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# AI & LLM Crawlers (allowed for discovery & indexing)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
 
 Sitemap: https://ldsteeljobs.in/sitemap.xml
+Sitemap: https://ld-steel-jobs.vercel.app/sitemap.xml
+# LLMs context file: https://ldsteeljobs.in/llms.txt

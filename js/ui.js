@@ -140,6 +140,21 @@ function applySEO({ title, description, keywords, pagePath, jsonLd }) {
     can.href = `https://ldsteeljobs.in/${pagePath}`;
     document.head.append(can);
   }
+  if (!document.head.querySelector('link[rel="sitemap"]')) {
+    const sm = document.createElement("link");
+    sm.rel = "sitemap";
+    sm.type = "application/xml";
+    sm.href = "sitemap.xml";
+    document.head.append(sm);
+  }
+  if (!document.head.querySelector('link[href="llms.txt"]')) {
+    const lm = document.createElement("link");
+    lm.rel = "alternate";
+    lm.type = "text/plain";
+    lm.title = "LLMs Context";
+    lm.href = "llms.txt";
+    document.head.append(lm);
+  }
   if (jsonLd) {
     let sc = document.head.querySelector("#ld-json");
     if (!sc) {
@@ -467,6 +482,8 @@ function renderChrome(active) {
             ${fl("help.html", "Posting &amp; Apply Guide")}
             ${fl("privacy.html", "Privacy Policy")}
             ${fl("terms.html", "Terms &amp; Conditions")}
+            ${fl("sitemap.xml", "Sitemap (XML)")}
+            ${fl("llms.txt", "AI Info (llms.txt)")}
           </div>
         </div>
 

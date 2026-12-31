@@ -1,32 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ldsteeljobs.in/index.html</loc><priority>1.0</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html</loc><priority>0.9</priority></url>
-  <url><loc>https://ldsteeljobs.in/locations.html</loc><priority>0.9</priority></url>
-  <url><loc>https://ldsteeljobs.in/categories.html</loc><priority>0.8</priority></url>
-  <url><loc>https://ldsteeljobs.in/companies.html</loc><priority>0.8</priority></url>
-  <url><loc>https://ldsteeljobs.in/post-job.html</loc><priority>0.8</priority></url>
-  <url><loc>https://ldsteeljobs.in/about.html</loc><priority>0.6</priority></url>
-  <url><loc>https://ldsteeljobs.in/contact.html</loc><priority>0.6</priority></url>
-  <url><loc>https://ldsteeljobs.in/help.html</loc><priority>0.6</priority></url>
-  <url><loc>https://ldsteeljobs.in/privacy.html</loc><priority>0.4</priority></url>
-  <url><loc>https://ldsteeljobs.in/terms.html</loc><priority>0.4</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Mandi%20Gobindgarh</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Ludhiana</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Mohali</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Chandigarh</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Patiala</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Zirakpur</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Jalandhar</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Amritsar</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Khanna</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Rajpura</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Dera%20Bassi</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Batala</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Bathinda</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Phagwara</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Karnal</loc><priority>0.85</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Raipur</loc><priority>0.8</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Jamshedpur</loc><priority>0.8</priority></url>
-  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Pune</loc><priority>0.8</priority></url>
+  <!-- Core Pages -->
+  <url><loc>https://ldsteeljobs.in/index.html</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html</loc><lastmod>2026-12-31</lastmod><changefreq>hourly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ldsteeljobs.in/categories.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/companies.html</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/locations.html</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ldsteeljobs.in/post-job.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/about.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ldsteeljobs.in/contact.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ldsteeljobs.in/help.html</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ldsteeljobs.in/privacy.html</loc><lastmod>2026-12-31</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ldsteeljobs.in/terms.html</loc><lastmod>2026-12-31</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ldsteeljobs.in/login.html</loc><lastmod>2026-12-31</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://ldsteeljobs.in/register.html</loc><lastmod>2026-12-31</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+
+  <!-- Steel Industry Categories -->
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=0</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=1</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=2</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=3</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=4</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=5</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=6</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=7</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=8</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?cat=9</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+
+  <!-- Industrial City Hubs -->
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Mandi%20Gobindgarh</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Ludhiana</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Mohali</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Chandigarh</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Zirakpur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Patiala</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Jalandhar</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Amritsar</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Khanna</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Rajpura</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Dera%20Bassi</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Batala</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Bathinda</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Phagwara</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Karnal</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Raipur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Jamshedpur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/jobs.html?loc=Pune</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+
+  <!-- Featured Seed Job Listings -->
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_induction_furnace_operator_gobindgarh_ispat_udyog_mandi_gobindgarh</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_mig_welder_doaba_heavy_fab_works_ludhiana</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_cnc_operator_sahibzada_precision_alloys_mohali</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_mechanical_engineer_tricity_steel_rolling_ltd_chandigarh</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_logistics_manager_zirakpur_steel_terminal_zirakpur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_mechanical_fitter_patiala_forge_rolling_patiala</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_quality_control_inspector_jalandhar_bright_bars_jalandhar</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_rolling_mill_operator_amritsar_steel_strip_mills_amritsar</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_scrap_buyer_khanna_ferrous_recyclers_khanna</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_production_supervisor_rajpura_tmt_rolling_co_rajpura</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_crane_operator_dera_bassi_cold_tubes_dera_bassi</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_electrical_technician_batala_foundry_castings_batala</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_safety_officer_malwa_infra_alloys_bathinda</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_cnc_operator_phagwara_auto_forgings_phagwara</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_skilled_labour_karnal_steel_agro_fab_karnal</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_mechanical_engineer_bharat_steel_rolling_raipur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_safety_officer_eastern_alloys_jamshedpur</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ldsteeljobs.in/job.html?id=seed_cnc_operator_precision_metals_pune</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 </urlset>
