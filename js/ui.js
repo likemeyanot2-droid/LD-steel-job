@@ -340,7 +340,9 @@ function renderChrome(active) {
   if (u && u.role === "seeker") syncSmartJobAlerts(u);
 
   const on = p => active === p ? " on" : "";
-  const isEmployer = u && !["seeker", "admin"].includes(u.role);
+  const admTier = u ? getAdminTier(u) : null;
+  const isAdm = !!admTier;
+  const isEmployer = u && !["seeker", ...ADMIN_ROLES].includes(u.role) && !isAdm;
   const notifs = u ? userNotifications(u.id) : [];
   const unread = u ? unreadNotifCount(u.id) : 0;
 
@@ -385,8 +387,8 @@ function renderChrome(active) {
                 <a href="dashboard.html?tab=Smart+Alerts" style="display:block;text-align:center;padding:.55rem;font-size:.82rem;font-weight:700;text-decoration:none;border-top:1px solid var(--bd)">Open Alert Center &rarr;</a>
               </div>
             </div>
-            <a class="pill-btn ${isEmployer ? "solid" : "outline"}" href="dashboard.html" style="padding:.42rem .95rem">
-              ${ic("grid", 15)}${isEmployer ? "Employer Monitor" : "Dashboard"}
+            <a class="pill-btn ${isEmployer || isAdm ? "solid" : "outline"}" href="${isAdm ? "admin.html" : "dashboard.html"}" style="padding:.42rem .95rem">
+              ${ic(isAdm ? "shield" : "grid", 15)}${isAdm ? "Admin Panel" : isEmployer ? "Employer Monitor" : "Dashboard"}
             </a>
             <a class="pill-btn outline" href="profile.html" style="padding:.25rem .8rem .25rem .32rem">${av(u, 28)}<span>Profile</span></a>
             <button type="button" class="pill-btn outline" data-a="out" style="padding:.42rem .85rem;border-color:var(--bd)">${ic("out", 15)}</button>

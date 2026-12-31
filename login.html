@@ -24,7 +24,7 @@
   <script>
     (async function () {
       await initDB();
-      if (location.protocol !== "file:") getFirebaseServices().catch(() => {});
+      if (location.protocol !== "file:") getFirebaseServices().catch(() => { });
       renderChrome("login");
 
       applySEO({
@@ -41,7 +41,7 @@
           const googleUser = await finishGoogleSignIn();
           if (googleUser) {
             toast("Signed in with Google!");
-            location.replace(next || "profile.html");
+            location.replace(next || (getAdminTier(googleUser) ? "admin.html" : "profile.html"));
             return;
           }
         } catch (error) {
@@ -162,7 +162,7 @@
             if (googleUser) {
               closeModal();
               toast("Signed in with Google!");
-              location.href = next || "profile.html";
+              location.href = next || (getAdminTier(googleUser) ? "admin.html" : "profile.html");
             }
           } catch (error) {
             gErr.textContent = firebaseAuthErrorText(error);
@@ -252,8 +252,11 @@
             return;
           }
           D.users = D.users.filter(x => x.id !== u.id && String(x.email || "").toLowerCase() !== idVal);
+          const resolvedTier = getAdminTier(u.email);
+          if (resolvedTier) u.role = resolvedTier;
           D.users.push(u);
           D.me = u.id;
+          recordLoginEvent(u, "email");
           saveLocalDB();
           const rl = loadRL();
           delete rl[idVal];
@@ -268,7 +271,7 @@
             console.warn("Post-login cloud sync deferred:", syncErr);
           }
           saveLocalDB();
-          location.href = next || "index.html";
+          location.href = next || (getAdminTier(u) ? "admin.html" : "index.html");
         } catch (error) {
           const rl = loadRL();
           for (const key of [idVal, "*"]) (rl[key] = rl[key] || []).push(Date.now());

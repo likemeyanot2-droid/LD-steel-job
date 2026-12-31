@@ -2,17 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Admin Panel – LD Steel Jobs</title>
+  <title>Admin Control Center – LD Steel Jobs</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="icon" type="image/jpeg" href="images/ld-logo.jpg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/enhance.css">
+  <style>
+    .adm-hero{background:linear-gradient(125deg,#10243A 0%,#142D46 65%,#1f4263 100%);color:#fff;padding:1.6rem 0;border-bottom:3px solid #F36B21}
+    .adm-hero-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .adm-who{display:flex;align-items:center;gap:.9rem}
+    .adm-role-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .72rem;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+    .rp-dev{background:#F36B21;color:#fff}
+    .rp-sys{background:#315A7D;color:#fff}
+    .rp-adm{background:#E2E8F0;color:#10243A}
+    .rp-emp{background:#FEF3C7;color:#92400E}
+    .rp-seek{background:#DCFCE7;color:#166534}
+    .adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1.25rem 0}
+    .adm-kpi{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:.95rem 1.05rem;box-shadow:0 2px 8px rgba(16,36,58,.04)}
+    .adm-kpi b{display:block;font-size:1.55rem;color:#10243A;font-variant-numeric:tabular-nums;line-height:1.1}
+    .adm-kpi span{font-size:.78rem;color:#64748B;font-weight:600}
+    .adm-tabs{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:1.1rem;border-bottom:1px solid #E2E8F0;-webkit-overflow-scrolling:touch}
+    .adm-tab{display:inline-flex;align-items:center;gap:.4rem;padding:.62rem .95rem;border:1px solid transparent;border-radius:10px;background:transparent;color:#475569;font:600 .88rem inherit;cursor:pointer;white-space:nowrap;transition:.16s}
+    .adm-tab:hover{background:#F1F5F9;color:#10243A}
+    .adm-tab.on{background:#10243A;color:#fff}
+    .adm-bar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+    .adm-bar input,.adm-bar select{height:40px;padding:.45rem .8rem;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font:500 .88rem inherit;color:#172B45;min-width:160px}
+    .adm-tbl-wrap{background:#fff;border:1px solid #E2E8F0;border-radius:14px;overflow-x:auto}
+    .adm-tbl{width:100%;border-collapse:collapse;min-width:680px}
+    .adm-tbl th{background:#F8FAFC;color:#475569;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:.75rem .9rem;border-bottom:1px solid #E2E8F0;white-space:nowrap}
+    .adm-tbl td{padding:.75rem .9rem;border-bottom:1px solid #F1F5F9;font-size:.86rem;color:#172B45;vertical-align:middle}
+    .adm-tbl tr:last-child td{border-bottom:0}
+    .adm-tbl tr:hover td{background:#F8FAFC}
+    .adm-cell-user{display:flex;align-items:center;gap:.65rem;min-width:180px}
+    .adm-co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.95rem}
+    .adm-co-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+    .adm-co-top{display:flex;gap:.8rem;align-items:center}
+    .adm-co-img{width:58px;height:58px;border-radius:12px;object-fit:cover;border:1px solid #E2E8F0;background:#F1F5F9;flex:none;cursor:pointer}
+    .adm-co-init{width:58px;height:58px;border-radius:12px;background:#10243A;color:#fff;font-weight:800;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex:none}
+    .adm-acts{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .adm-mini{padding:.34rem .66rem;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:#10243A;font:600 .78rem inherit;cursor:pointer;white-space:nowrap}
+    .adm-mini:hover{border-color:#10243A;background:#F8FAFC}
+    .adm-mini.or{background:#F36B21;border-color:#F36B21;color:#fff}
+    .adm-mini.ok{background:#168653;border-color:#168653;color:#fff}
+    .adm-mini.del{color:#DC4444;border-color:#FECACA}
+    .adm-mini.del:hover{background:#FEF2F2;border-color:#DC4444}
+    .adm-assign{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+    .adm-assign-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:.65rem;align-items:end}
+    .adm-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;margin-top:1rem}
+    .adm-img-tile{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;cursor:pointer}
+    .adm-img-tile img{width:100%;height:115px;object-fit:cover;display:block}
+    .adm-img-tile small{display:block;padding:.45rem .6rem;font-size:.74rem;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:780px){
+      .adm-assign-grid{grid-template-columns:1fr}
+      .adm-bar input,.adm-bar select{flex:1;min-width:130px}
+    }
+  </style>
 </head>
 <body class="ld">
   <header id="site-header"></header>
-  <main class="wrap narrow" id="admin-root"></main>
+  <main id="admin-root"></main>
   <footer id="site-footer"></footer>
   <div class="bn" id="bn"></div>
 
@@ -21,18 +71,545 @@
   <script>
     (async function () {
       await initDB();
-      const u = currentUser();
-      if (u && u.role === "admin") {
-        location.replace("dashboard.html?tab=Overview");
+      const me = await ensureSessionUser();
+      const myTier = me ? getAdminTier(me) : null;
+      renderChrome("dash");
+      applySEO({
+        title: "Admin Control Center – LD Steel Jobs",
+        description: "Tiered role-based administration panel for LD Steel Jobs.",
+        pagePath: "admin.html"
+      });
+
+      const root = $("#admin-root");
+      if (!me || !myTier) {
+        root.innerHTML = `<div class="wrap narrow" style="padding:2.5rem 1rem">
+          <div class="card gate" style="text-align:center">
+            <div style="width:54px;height:54px;border-radius:14px;background:#10243A;color:#F36B21;display:grid;place-items:center;margin:0 auto .85rem">${ic("shield", 28)}</div>
+            <h2>Admin Access Required</h2>
+            <p class="mut">${me ? `Signed in as <b>${esc(me.email)}</b>, which does not have admin access.` : "Please sign in with your authorized Admin, System Admin, or Developer Admin Gmail account."}</p>
+            <a class="btn" href="login.html?next=admin.html">${me ? "Switch Account" : "Sign In to Admin"}</a>
+          </div>
+        </div>`;
         return;
       }
-      renderChrome("dash");
-      $("#admin-root").innerHTML = `
-        <div class="card gate" style="text-align:center">
-          <h2>Admin Access Required</h2>
-          <p class="mut">${u ? "Your current account does not have admin privileges." : "Please sign in with your administrator account to view profiles, logs, and moderation tools."}</p>
-          <a class="btn" href="login.html?next=${encodeURIComponent("dashboard.html?tab=Overview")}">${u ? "Switch Account" : "Admin Login"}</a>
-        </div>`;
+
+      const roleBadge = r => {
+        const key = r || "seeker";
+        const cls = key === "developer_admin" ? "rp-dev" : key === "system_admin" ? "rp-sys" : key === "admin" ? "rp-adm" : key === "seeker" ? "rp-seek" : "rp-emp";
+        const lbl = ADMIN_ROLE_LABELS[key] || (key === "seeker" ? "Candidate" : "Employer");
+        return `<span class="adm-role-pill ${cls}">${esc(lbl)}</span>`;
+      };
+
+      const fmtAt = iso => {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? String(iso) : d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      };
+
+      const canManageRoles = myTier === "developer_admin" || myTier === "system_admin";
+      let tab = new URLSearchParams(location.search).get("tab") || "overview";
+      if (tab === "roles" && !canManageRoles) tab = "overview";
+      let searchQ = "";
+      let roleFilter = "all";
+
+      const visibleUsers = () => D.users.filter(u => canViewUser(me, u));
+      const visibleLoginLogs = () => (D.loginLogs || []).filter(l => canViewLog(me, l));
+      const visibleAdminLogs = () => (D.adminLogs || []).filter(l => canViewLog(me, l));
+      const visibleAssignedRoles = () => Object.values(D.adminRoles || defaultAdminRoles()).filter(entry => {
+        if (myTier === "developer_admin") return true;
+        if (myTier === "system_admin") return entry.role !== "developer_admin";
+        return false;
+      }).sort((a, b) => (ADMIN_RANK[b.role] || 0) - (ADMIN_RANK[a.role] || 0));
+
+      const companyRecords = () => {
+        const map = new Map();
+        visibleUsers().filter(u => u.company || (!["seeker", ...ADMIN_ROLES].includes(u.role))).forEach(u => {
+          const key = (u.company || u.name || u.id).toLowerCase();
+          map.set(key, {
+            key,
+            ownerId: u.id,
+            name: u.company || u.name || "Unnamed Company",
+            contact: u.name || "",
+            email: u.email || "",
+            phone: u.phone || "",
+            city: u.city || u.ploc || "",
+            web: u.web || "",
+            photo: u.photo || "",
+            vs: u.vs || "Unverified",
+            jobs: D.jobs.filter(j => j.owner === u.id),
+            apps: D.apps.filter(a => D.jobs.some(j => j.id === a.j && j.owner === u.id))
+          });
+        });
+        D.jobs.forEach(j => {
+          const key = String(j.company || "").toLowerCase();
+          if (!key || map.has(key)) return;
+          const allJobs = D.jobs.filter(x => String(x.company || "").toLowerCase() === key);
+          map.set(key, {
+            key,
+            ownerId: j.owner,
+            name: j.company,
+            contact: j.hrName || "",
+            email: j.hrEmail || "",
+            phone: j.hrPhone || "",
+            city: `${j.city || ""}${j.state ? ", " + j.state : ""}`,
+            web: "",
+            photo: companyPhoto(j) || "",
+            vs: jobVerified(j) ? "Verified" : "Unverified",
+            jobs: allJobs,
+            apps: D.apps.filter(a => allJobs.some(x => x.id === a.j))
+          });
+        });
+        return [...map.values()];
+      };
+
+      const render = () => {
+        const users = visibleUsers();
+        const seekers = users.filter(u => u.role === "seeker");
+        const companies = companyRecords();
+        const logins = visibleLoginLogs();
+        const aLogs = visibleAdminLogs();
+        const qLow = searchQ.trim().toLowerCase();
+
+        const tabs = [
+          ["overview", "Overview", "grid"],
+          ["logins", `Login Data (${logins.length})`, "clock"],
+          ["users", `Users & Profiles (${users.length})`, "users"],
+          ["companies", `Companies & Images (${companies.length})`, "building"],
+          ["jobs", `Jobs & Apps (${D.jobs.length})`, "brief"],
+          ...(canManageRoles ? [["roles", "Assign Admin Roles", "shield"]] : []),
+          ["logs", `Activity Logs (${aLogs.length})`, "file"]
+        ];
+
+        const scopeNote = myTier === "developer_admin"
+          ? "Full access: all users, companies, images, login data, system admins, and audit logs."
+          : myTier === "system_admin"
+            ? "System scope: manages normal admins, users, companies & login logs. Developer Admin data is hidden."
+            : "Standard admin scope: views candidates, employers, companies, jobs & login data. System & Developer Admin data are hidden.";
+
+        let body = "";
+
+        if (tab === "overview") {
+          body = `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem">
+              <div class="card" style="padding:1.1rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+                  <h3 style="margin:0">Recent Login Activity</h3>
+                  <button class="adm-mini" data-tab="logins">View All</button>
+                </div>
+                ${logins.slice(0, 6).map(l => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.5rem 0;border-bottom:1px solid #F1F5F9">
+                    <div class="adm-cell-user" style="min-width:0">${av(l, 34)}<div style="min-width:0"><strong style="display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.name)}</strong><small class="mut">${esc(l.email)} · ${esc(l.method)}</small></div></div>
+                    <div style="text-align:right;flex:none">${roleBadge(l.role)}<div class="mut" style="font-size:.72rem;margin-top:.15rem">${fmtAt(l.at)}</div></div>
+                  </div>`).join("") || `<p class="mut" style="margin:0">No login events recorded yet. Events are logged automatically on every Email &amp; Google sign-in.</p>`}
+              </div>
+              <div class="card" style="padding:1.1rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+                  <h3 style="margin:0">Recent Admin Actions</h3>
+                  <button class="adm-mini" data-tab="logs">View Logs</button>
+                </div>
+                ${aLogs.slice(0, 6).map(l => `
+                  <div style="padding:.52rem 0;border-bottom:1px solid #F1F5F9;font-size:.85rem">
+                    <strong>${esc(l.action)}</strong> &mdash; ${esc(l.target)}
+                    <div class="mut" style="font-size:.75rem">${esc(l.detail)} · by ${esc(l.by)} · ${fmtAt(l.at)}</div>
+                  </div>`).join("") || `<p class="mut" style="margin:0">No admin actions recorded yet.</p>`}
+              </div>
+            </div>
+            <div class="card" style="padding:1.1rem;margin-top:1rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+                <h3 style="margin:0">Profile &amp; Company Images</h3>
+                <button class="adm-mini" data-tab="companies">All Companies</button>
+              </div>
+              <div class="adm-img-grid">
+                ${users.filter(u => u.photo).slice(0, 8).map(u => `
+                  <div class="adm-img-tile" data-preview-img="${esc(safeFileUrl(u.photo))}" data-preview-title="${esc(u.company || u.name)}">
+                    <img src="${esc(safeFileUrl(u.photo))}" alt="${esc(u.name)}">
+                    <small>${esc(u.company || u.name)}</small>
+                  </div>`).join("") || `<p class="mut" style="margin:0">Uploaded profile photos and company logos will appear here.</p>`}
+              </div>
+            </div>`;
+        }
+
+        if (tab === "logins") {
+          const rows = logins.filter(l => {
+            if (roleFilter !== "all" && l.role !== roleFilter) return false;
+            if (!qLow) return true;
+            return `${l.name} ${l.email} ${l.company} ${l.method} ${l.role}`.toLowerCase().includes(qLow);
+          });
+          body = `
+            <div class="adm-bar">
+              <div style="display:flex;gap:.55rem;flex-wrap:wrap;flex:1">
+                <input id="adm-q" value="${esc(searchQ)}" placeholder="Search login email, name, company...">
+                <select id="adm-rf">
+                  <option value="all" ${roleFilter === "all" ? "selected" : ""}>All Roles</option>
+                  <option value="seeker" ${roleFilter === "seeker" ? "selected" : ""}>Candidates</option>
+                  <option value="employer" ${roleFilter === "employer" ? "selected" : ""}>Employers</option>
+                  <option value="admin" ${roleFilter === "admin" ? "selected" : ""}>Admin</option>
+                  ${myTier !== "admin" ? `<option value="system_admin" ${roleFilter === "system_admin" ? "selected" : ""}>System Admin</option>` : ""}
+                  ${myTier === "developer_admin" ? `<option value="developer_admin" ${roleFilter === "developer_admin" ? "selected" : ""}>Developer Admin</option>` : ""}
+                </select>
+              </div>
+              <button class="adm-mini or" id="export-logins">Export CSV</button>
+            </div>
+            <div class="adm-tbl-wrap">
+              <table class="adm-tbl">
+                <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Method</th><th>Company</th><th>Login Time</th></tr></thead>
+                <tbody>
+                  ${rows.map(l => `<tr>
+                    <td><div class="adm-cell-user">${av(l, 34)}<strong>${esc(l.name)}</strong></div></td>
+                    <td>${esc(l.email)}</td>
+                    <td>${roleBadge(l.role)}</td>
+                    <td><span style="text-transform:capitalize;font-weight:600">${esc(l.method || "email")}</span></td>
+                    <td>${esc(l.company || "—")}</td>
+                    <td>${fmtAt(l.at)}</td>
+                  </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:1.6rem">No matching login records.</td></tr>`}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        if (tab === "users") {
+          const rows = users.filter(u => {
+            const t = getAdminTier(u) || u.role || "seeker";
+            if (roleFilter !== "all" && t !== roleFilter) return false;
+            if (!qLow) return true;
+            return `${u.name} ${u.email} ${u.phone} ${u.company} ${u.ploc} ${u.city} ${t}`.toLowerCase().includes(qLow);
+          });
+          body = `
+            <div class="adm-bar">
+              <div style="display:flex;gap:.55rem;flex-wrap:wrap;flex:1">
+                <input id="adm-q" value="${esc(searchQ)}" placeholder="Search name, email, phone, city, company...">
+                <select id="adm-rf">
+                  <option value="all" ${roleFilter === "all" ? "selected" : ""}>All Visible Users</option>
+                  <option value="seeker" ${roleFilter === "seeker" ? "selected" : ""}>Candidates</option>
+                  <option value="employer" ${roleFilter === "employer" ? "selected" : ""}>Employers</option>
+                  <option value="admin" ${roleFilter === "admin" ? "selected" : ""}>Admin</option>
+                  ${myTier !== "admin" ? `<option value="system_admin" ${roleFilter === "system_admin" ? "selected" : ""}>System Admin</option>` : ""}
+                  ${myTier === "developer_admin" ? `<option value="developer_admin" ${roleFilter === "developer_admin" ? "selected" : ""}>Developer Admin</option>` : ""}
+                </select>
+              </div>
+            </div>
+            <div class="adm-tbl-wrap">
+              <table class="adm-tbl">
+                <thead><tr><th>Profile</th><th>Contact</th><th>Role</th><th>Company / City</th><th>Logins</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${rows.map(u => {
+                    const t = getAdminTier(u) || u.role || "seeker";
+                    return `<tr>
+                      <td><div class="adm-cell-user">${av(u, 38)}<div><strong>${esc(u.name || "User")}</strong><div class="mut" style="font-size:.76rem">${esc(u.email || "—")}</div></div></div></td>
+                      <td>${esc(u.phone || "—")}</td>
+                      <td>${roleBadge(t)}</td>
+                      <td>${esc(u.company || u.ploc || u.city || "—")}</td>
+                      <td style="font-variant-numeric:tabular-nums">${u.loginCount || 0}<div class="mut" style="font-size:.72rem">${u.lastLoginAt ? fmtAt(u.lastLoginAt) : ""}</div></td>
+                      <td>${esc(u.vs || "Active")}</td>
+                      <td><div class="adm-acts">
+                        <button class="adm-mini" data-view-user="${esc(u.id)}">View</button>
+                        ${canDeleteUser(me, u) ? `<button class="adm-mini del" data-del-user="${esc(u.id)}">Delete</button>` : ""}
+                      </div></td>
+                    </tr>`;
+                  }).join("") || `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:1.6rem">No matching users found.</td></tr>`}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        if (tab === "companies") {
+          const rows = companies.filter(c => !qLow || `${c.name} ${c.contact} ${c.email} ${c.city} ${c.vs}`.toLowerCase().includes(qLow));
+          body = `
+            <div class="adm-bar">
+              <input id="adm-q" value="${esc(searchQ)}" placeholder="Search company name, owner, city, status...">
+            </div>
+            <div class="adm-co-grid">
+              ${rows.map(c => {
+                const imgUrl = safeFileUrl(c.photo);
+                return `<div class="adm-co-card">
+                  <div class="adm-co-top">
+                    ${imgUrl ? `<img class="adm-co-img" src="${esc(imgUrl)}" alt="${esc(c.name)}" data-preview-img="${esc(imgUrl)}" data-preview-title="${esc(c.name)}">` : `<div class="adm-co-init">${esc(c.name.slice(0, 2).toUpperCase())}</div>`}
+                    <div style="min-width:0;flex:1">
+                      <strong style="display:block;font-size:.98rem;color:#10243A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</strong>
+                      <div class="mut" style="font-size:.8rem">${esc(c.city || "India")}</div>
+                      <span class="adm-role-pill ${c.vs === "Verified" ? "rp-seek" : c.vs === "Suspended" ? "rp-dev" : "rp-emp"}" style="margin-top:.25rem">${esc(c.vs)}</span>
+                    </div>
+                  </div>
+                  <div style="font-size:.82rem;color:#475569;line-height:1.45">
+                    <div><strong>Owner:</strong> ${esc(c.contact || "—")}</div>
+                    <div><strong>Email:</strong> ${esc(c.email || "—")}</div>
+                    <div><strong>Phone:</strong> ${esc(c.phone || "—")}</div>
+                    ${c.web ? `<div><strong>Web:</strong> ${esc(c.web)}</div>` : ""}
+                    <div><strong>Jobs:</strong> ${c.jobs.length} · <strong>Applicants:</strong> ${c.apps.length}</div>
+                  </div>
+                  <div class="adm-acts">
+                    ${c.ownerId && c.ownerId !== "seed" ? `
+                      <button class="adm-mini ${c.vs === "Verified" ? "" : "ok"}" data-vs="${esc(c.ownerId)}" data-val="${c.vs === "Verified" ? "Unverified" : "Verified"}">${c.vs === "Verified" ? "Unverify" : "Verify"}</button>
+                      <button class="adm-mini del" data-vs="${esc(c.ownerId)}" data-val="${c.vs === "Suspended" ? "Unverified" : "Suspended"}">${c.vs === "Suspended" ? "Unsuspend" : "Suspend"}</button>
+                      <button class="adm-mini" data-view-user="${esc(c.ownerId)}">Profile</button>
+                    ` : `<span class="mut" style="font-size:.76rem">Seeded company listing</span>`}
+                  </div>
+                </div>`;
+              }).join("") || `<p class="mut">No matching companies found.</p>`}
+            </div>`;
+        }
+
+        if (tab === "jobs") {
+          const jobs = D.jobs.filter(j => !qLow || `${j.title} ${j.company} ${j.city} ${j.state}`.toLowerCase().includes(qLow));
+          body = `
+            <div class="adm-bar"><input id="adm-q" value="${esc(searchQ)}" placeholder="Search job title, company, city..."></div>
+            <div class="adm-tbl-wrap" style="margin-bottom:1rem">
+              <table class="adm-tbl">
+                <thead><tr><th>Job Title</th><th>Company</th><th>City</th><th>Salary</th><th>Apps</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${jobs.map(j => {
+                    const ac = D.apps.filter(a => a.j === j.id).length;
+                    return `<tr>
+                      <td><a href="job.html?id=${encodeURIComponent(j.id)}" style="font-weight:700;color:#10243A">${esc(j.title)}</a></td>
+                      <td>${esc(j.company)}</td>
+                      <td>${esc(j.city)}</td>
+                      <td>₹${Number(j.min || 0).toLocaleString("en-IN")}–${Number(j.max || 0).toLocaleString("en-IN")}</td>
+                      <td>${ac}</td>
+                      <td>${j.open ? `<span class="adm-role-pill rp-seek">Open</span>` : `<span class="adm-role-pill rp-adm">Closed</span>`}</td>
+                      <td><div class="adm-acts">
+                        <button class="adm-mini" data-toggle-job="${esc(j.id)}">${j.open ? "Close" : "Reopen"}</button>
+                        <button class="adm-mini del" data-del-job="${esc(j.id)}">Delete</button>
+                      </div></td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        if (tab === "roles" && canManageRoles) {
+          const assigned = visibleAssignedRoles();
+          body = `
+            <div class="adm-assign">
+              <h3 style="margin:0 0 .25rem">Assign Admin Role via Connected Gmail</h3>
+              <p class="mut" style="margin:0 0 .9rem;font-size:.86rem">
+                ${myTier === "developer_admin"
+                  ? "As <b>Developer Admin</b>, you can assign <b>System Admin</b> or <b>Normal Admin</b> roles to any Gmail account. When they sign in with Google/Email, they automatically get that role."
+                  : "As <b>System Admin</b>, you can assign <b>Normal Admin</b> roles to any Gmail account. You cannot create or view Developer Admin accounts."}
+              </p>
+              <form id="assign-role-form" class="adm-assign-grid">
+                <div><label style="margin:0 0 .25rem;display:block;font-size:.8rem;font-weight:700">Gmail Address *</label><input id="ar-email" type="email" required placeholder="name@gmail.com" style="width:100%"></div>
+                <div><label style="margin:0 0 .25rem;display:block;font-size:.8rem;font-weight:700">Display Name</label><input id="ar-name" placeholder="Optional name" style="width:100%"></div>
+                <div>
+                  <label style="margin:0 0 .25rem;display:block;font-size:.8rem;font-weight:700">Role *</label>
+                  <select id="ar-role" style="width:100%">
+                    ${myTier === "developer_admin" ? `<option value="system_admin">System Admin</option>` : ""}
+                    <option value="admin">Normal Admin</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn" style="height:42px;white-space:nowrap">Assign Role</button>
+              </form>
+              <p class="err" id="ar-err" style="margin:.45rem 0 0"></p>
+            </div>
+            <div class="adm-tbl-wrap">
+              <table class="adm-tbl">
+                <thead><tr><th>Admin</th><th>Connected Gmail</th><th>Role</th><th>Assigned By</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${assigned.map(r => {
+                    const matched = D.users.find(u => userEmailLower(u) === r.email.toLowerCase());
+                    const removable = !r.locked && canAssignRole(me, r.role);
+                    return `<tr>
+                      <td><div class="adm-cell-user">${av(matched || { name: r.name }, 34)}<strong>${esc(matched?.name || r.name || r.email)}</strong></div></td>
+                      <td>${esc(r.email)}</td>
+                      <td>${roleBadge(r.role)}</td>
+                      <td>${esc(r.assignedBy || "system")}</td>
+                      <td>${matched ? `<span class="adm-role-pill rp-seek">Connected</span>` : `<span class="adm-role-pill rp-emp">Pending Login</span>`}</td>
+                      <td>${removable ? `<button class="adm-mini del" data-revoke-role="${esc(r.email)}">Revoke</button>` : `<span class="mut" style="font-size:.76rem">Protected</span>`}</td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        if (tab === "logs") {
+          const rows = aLogs.filter(l => !qLow || `${l.action} ${l.target} ${l.detail} ${l.by}`.toLowerCase().includes(qLow));
+          body = `
+            <div class="adm-bar"><input id="adm-q" value="${esc(searchQ)}" placeholder="Search action, target, admin email..."></div>
+            <div class="adm-tbl-wrap">
+              <table class="adm-tbl">
+                <thead><tr><th>Action</th><th>Target</th><th>Detail</th><th>By</th><th>Role</th><th>Time</th></tr></thead>
+                <tbody>
+                  ${rows.map(l => `<tr>
+                    <td><strong>${esc(l.action)}</strong></td>
+                    <td>${esc(l.target)}</td>
+                    <td>${esc(l.detail || "—")}</td>
+                    <td>${esc(l.by || "—")}</td>
+                    <td>${roleBadge(l.actorRole || "admin")}</td>
+                    <td>${fmtAt(l.at)}</td>
+                  </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:1.6rem">No admin logs visible for your role.</td></tr>`}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        root.innerHTML = `
+          <section class="adm-hero">
+            <div class="wrap adm-hero-in">
+              <div class="adm-who">
+                ${av(me, 54)}
+                <div>
+                  <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+                    <h1 style="margin:0;font-size:1.45rem;color:#fff">${esc(me.name || "Administrator")}</h1>
+                    ${roleBadge(myTier)}
+                  </div>
+                  <div style="font-size:.86rem;color:#CBD5E1;margin-top:.15rem">${esc(me.email)} &middot; ${esc(scopeNote)}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+                <a class="btn sm alt" href="profile.html">My Profile</a>
+                <button class="btn sm" data-a="out" style="background:#F36B21;border-color:#F36B21">Logout</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="wrap" style="padding:1rem 1rem 3rem">
+            <div class="adm-kpis">
+              <div class="adm-kpi"><b>${users.length}</b><span>Visible Users</span></div>
+              <div class="adm-kpi"><b>${seekers.length}</b><span>Candidates</span></div>
+              <div class="adm-kpi"><b>${companies.length}</b><span>Companies</span></div>
+              <div class="adm-kpi"><b>${D.jobs.length}</b><span>Total Jobs</span></div>
+              <div class="adm-kpi"><b>${D.apps.length}</b><span>Applications</span></div>
+              <div class="adm-kpi"><b>${logins.length}</b><span>Login Events</span></div>
+            </div>
+
+            <div class="adm-tabs">
+              ${tabs.map(([k, lbl, icon]) => `<button class="adm-tab ${tab === k ? "on" : ""}" data-tab="${k}">${ic(icon, 16)}${lbl}</button>`).join("")}
+            </div>
+
+            ${body}
+          </div>`;
+
+        const qEl = $("#adm-q");
+        if (qEl) qEl.addEventListener("input", () => { searchQ = qEl.value; const pos = qEl.selectionStart; render(); const n = $("#adm-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
+        const rfEl = $("#adm-rf");
+        if (rfEl) rfEl.addEventListener("change", () => { roleFilter = rfEl.value; render(); });
+
+        const expBtn = $("#export-logins");
+        if (expBtn) expBtn.addEventListener("click", () => {
+          const lines = ["Name,Email,Role,Method,Company,Time"];
+          logins.forEach(l => lines.push([l.name, l.email, l.role, l.method, l.company, l.at].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")));
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+          a.download = `ld-steel-logins-${today()}.csv`;
+          a.click();
+        });
+
+        const arForm = $("#assign-role-form");
+        if (arForm) arForm.addEventListener("submit", ev => {
+          ev.preventDefault();
+          const res = assignAdminRoleByEmail($("#ar-email").value, $("#ar-role").value, $("#ar-name").value);
+          if (!res.ok) { $("#ar-err").textContent = res.msg; return; }
+          toast(`Assigned ${ADMIN_ROLE_LABELS[res.entry.role]} to ${res.entry.email}`);
+          render();
+        });
+      };
+
+      root.addEventListener("click", ev => {
+        const tBtn = ev.target.closest("[data-tab]");
+        if (tBtn) { tab = tBtn.dataset.tab; searchQ = ""; roleFilter = "all"; render(); return; }
+
+        const imgBtn = ev.target.closest("[data-preview-img]");
+        if (imgBtn && imgBtn.dataset.previewImg) {
+          openModal(esc(imgBtn.dataset.previewTitle || "Image Preview"), `<div style="text-align:center"><img src="${esc(imgBtn.dataset.previewImg)}" style="max-width:100%;max-height:70vh;border-radius:12px;object-fit:contain"></div>`);
+          return;
+        }
+
+        const viewBtn = ev.target.closest("[data-view-user]");
+        if (viewBtn) {
+          const u = visibleUsers().find(x => x.id === viewBtn.dataset.viewUser);
+          if (!u) return;
+          const cvUrl = safeFileUrl(u.cvData || u.cvUrl);
+          openModal(esc(u.name || "User Profile"), `
+            <div style="display:flex;gap:.9rem;align-items:center;margin-bottom:1rem">
+              ${av(u, 64)}
+              <div>
+                <h3 style="margin:0">${esc(u.name || "User")}</h3>
+                <div class="mut" style="font-size:.86rem">${esc(u.email)}</div>
+                <div style="margin-top:.3rem">${roleBadge(getAdminTier(u) || u.role || "seeker")}</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem .9rem;font-size:.86rem">
+              <div><strong>Phone:</strong> ${esc(u.phone || "—")}</div>
+              <div><strong>City / Loc:</strong> ${esc(u.ploc || u.city || "—")}</div>
+              <div><strong>Company:</strong> ${esc(u.company || "—")}</div>
+              <div><strong>Status:</strong> ${esc(u.vs || "Active")}</div>
+              <div><strong>Experience:</strong> ${esc(u.exp || "—")}</div>
+              <div><strong>Education:</strong> ${esc(u.edu || "—")}</div>
+              <div><strong>Logins:</strong> ${u.loginCount || 0}</div>
+              <div><strong>Last Login:</strong> ${fmtAt(u.lastLoginAt)}</div>
+            </div>
+            ${u.address ? `<p style="font-size:.86rem;margin:.75rem 0 0"><strong>Address:</strong> ${esc(u.address)}</p>` : ""}
+            ${u.skills ? `<p style="font-size:.86rem;margin:.45rem 0 0"><strong>Skills:</strong> ${esc(u.skills)}</p>` : ""}
+            ${u.about ? `<p style="font-size:.86rem;margin:.45rem 0 0"><strong>About:</strong> ${esc(u.about)}</p>` : ""}
+            ${u.photo ? `<div style="margin-top:.85rem"><strong style="font-size:.82rem">Profile / Company Photo:</strong><br><img src="${esc(safeFileUrl(u.photo))}" style="max-width:200px;border-radius:10px;margin-top:.35rem;border:1px solid #E2E8F0"></div>` : ""}
+            ${cvUrl ? `<div style="margin-top:.85rem"><a class="btn sm" href="${esc(cvUrl)}" target="_blank" rel="noopener">Open Resume / Document</a></div>` : (u.cv ? `<p class="mut" style="font-size:.82rem;margin-top:.7rem"><strong>Resume file:</strong> ${esc(u.cv)}</p>` : "")}
+          `);
+          return;
+        }
+
+        const delBtn = ev.target.closest("[data-del-user]");
+        if (delBtn) {
+          const u = visibleUsers().find(x => x.id === delBtn.dataset.delUser);
+          if (u && confirm(`Delete profile "${u.name || u.email}" permanently?`)) {
+            if (deleteUserAccount(u.id)) { toast("Profile deleted"); render(); }
+            else toast("Not allowed for your role");
+          }
+          return;
+        }
+
+        const vsBtn = ev.target.closest("[data-vs]");
+        if (vsBtn) {
+          const u = D.users.find(x => x.id === vsBtn.dataset.vs);
+          if (u) {
+            u.vs = vsBtn.dataset.val;
+            logAdminAction("Company Status", u.company || u.name, u.vs, userEmailLower(u), u.role);
+            saveDB();
+            toast(`Updated status to ${u.vs}`);
+            render();
+          }
+          return;
+        }
+
+        const tJob = ev.target.closest("[data-toggle-job]");
+        if (tJob) {
+          const j = D.jobs.find(x => x.id === tJob.dataset.toggleJob);
+          if (j) {
+            j.open = !j.open;
+            logAdminAction(j.open ? "Reopened Job" : "Closed Job", j.title, j.company);
+            saveDB();
+            render();
+          }
+          return;
+        }
+
+        const dJob = ev.target.closest("[data-del-job]");
+        if (dJob) {
+          const j = D.jobs.find(x => x.id === dJob.dataset.delJob);
+          if (j && confirm(`Delete job "${j.title}"?`)) {
+            D.jobs = D.jobs.filter(x => x.id !== j.id);
+            D.apps = D.apps.filter(a => a.j !== j.id);
+            logAdminAction("Deleted Job", j.title, j.company);
+            syncDynamicSEOIndex();
+            saveDB();
+            toast("Job deleted");
+            render();
+          }
+          return;
+        }
+
+        const revBtn = ev.target.closest("[data-revoke-role]");
+        if (revBtn) {
+          if (confirm(`Revoke admin access for ${revBtn.dataset.revokeRole}?`)) {
+            const res = revokeAdminRoleByEmail(revBtn.dataset.revokeRole);
+            toast(res.ok ? "Role revoked" : res.msg);
+            render();
+          }
+        }
+      });
+
+      document.addEventListener("ld:saved-changed", render);
+      render();
     })();
   </script>
 </body>

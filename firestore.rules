@@ -5,36 +5,85 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function authEmail() {
+      return signedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isDevAdmin() {
+      return signedIn() && authEmail() == 'luxmankumar628@gmail.com';
+    }
+
+    function assignedRole() {
+      return exists(/databases/$(database)/documents/adminRoles/$(authEmail()))
+        ? get(/databases/$(database)/documents/adminRoles/$(authEmail())).data.role
+        : '';
+    }
+
+    function isSystemAdmin() {
+      return signedIn() && !isDevAdmin() && (
+        authEmail() == 'sureshbansal342@gmail.com' || assignedRole() == 'system_admin'
+      );
+    }
+
+    function isNormalAdmin() {
+      return signedIn() && !isDevAdmin() && !isSystemAdmin() && assignedRole() == 'admin';
+    }
+
+    function isAnyAdmin() {
+      return isDevAdmin() || isSystemAdmin() || isNormalAdmin();
+    }
+
     match /users/{uid} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid)
+        || isDevAdmin()
+        || (isSystemAdmin() && !(resource.data.role in ['developer_admin']) && resource.data.email.lower() != 'luxmankumar628@gmail.com')
+        || (isNormalAdmin() && !(resource.data.role in ['developer_admin', 'system_admin']) && resource.data.email.lower() != 'luxmankumar628@gmail.com');
       allow create: if isOwner(uid)
         && request.resource.data.authId == uid
         && request.resource.data.id == uid
-        && request.resource.data.email.lower() == request.auth.token.email.lower()
-        && request.resource.data.role in ['seeker', 'employer', 'hr', 'agency', 'contractor', 'supplier']
+        && request.resource.data.email.lower() == authEmail()
+        && (request.resource.data.role in ['seeker', 'employer', 'hr', 'agency', 'contractor', 'supplier']
+          || (isDevAdmin() && request.resource.data.role == 'developer_admin')
+          || (isSystemAdmin() && request.resource.data.role == 'system_admin')
+          || (isNormalAdmin() && request.resource.data.role == 'admin'))
         && request.resource.data.keys().hasOnly([
           'id', 'authId', 'authProvider', 'email', 'name', 'photo', 'role', 'phone',
           'address', 'ploc', 'interests', 'company', 'vs', 'alerts', 'headline', 'about',
           'skills', 'edu', 'exp', 'workTenure', 'sal', 'curSal', 'expSal', 'notice',
-          'cv', 'cvUrl', 'docsReady', 'vdoc', 'web', 'city', 'createdAt', 'updatedAt'
+          'cv', 'cvUrl', 'docsReady', 'vdoc', 'web', 'city', 'lastLoginAt', 'loginCount',
+          'createdAt', 'updatedAt'
         ]);
-      allow update: if isOwner(uid)
-        && request.resource.data.authId == uid
-        && request.resource.data.id == uid
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.email == resource.data.email
-        && (request.resource.data.vs == resource.data.vs
-          || (resource.data.vs == 'Unverified' && request.resource.data.vs == 'Pending'))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'name', 'photo', 'phone', 'address', 'ploc', 'interests', 'company', 'alerts',
-          'headline', 'about', 'skills', 'edu', 'exp', 'workTenure', 'sal', 'curSal',
-          'expSal', 'notice', 'cv', 'cvUrl', 'docsReady', 'vdoc', 'vs', 'web', 'city', 'updatedAt'
-        ]);
-      allow delete: if false;
+      allow update: if isDevAdmin()
+        || (isOwner(uid)
+          && request.resource.data.authId == uid
+          && request.resource.data.id == uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.email == resource.data.email
+          && (request.resource.data.vs == resource.data.vs
+            || (resource.data.vs == 'Unverified' && request.resource.data.vs == 'Pending'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'photo', 'phone', 'address', 'ploc', 'interests', 'company', 'alerts',
+            'headline', 'about', 'skills', 'edu', 'exp', 'workTenure', 'sal', 'curSal',
+            'expSal', 'notice', 'cv', 'cvUrl', 'docsReady', 'vdoc', 'vs', 'web', 'city',
+            'lastLoginAt', 'loginCount', 'updatedAt'
+          ]))
+        || (isSystemAdmin()
+          && resource.data.role != 'developer_admin'
+          && resource.data.email.lower() != 'luxmankumar628@gmail.com'
+          && request.resource.data.role != 'developer_admin'
+          && request.resource.data.role != 'system_admin')
+        || (isNormalAdmin()
+          && !(resource.data.role in ['developer_admin', 'system_admin', 'admin'])
+          && request.resource.data.role == resource.data.role);
+      allow delete: if (isDevAdmin() && resource.data.email.lower() != 'luxmankumar628@gmail.com')
+        || (isSystemAdmin() && !(resource.data.role in ['developer_admin', 'system_admin']) && resource.data.email.lower() != 'luxmankumar628@gmail.com')
+        || (isNormalAdmin() && !(resource.data.role in ['developer_admin', 'system_admin', 'admin']));
 
       match /savedJobs/{jobId} {
         allow read, write: if isOwner(uid);
@@ -45,50 +94,79 @@ service cloud.firestore {
       }
     }
 
+    match /adminRoles/{email} {
+      allow read: if isDevAdmin()
+        || (signedIn() && authEmail() == email)
+        || (isSystemAdmin() && resource.data.role != 'developer_admin' && email != 'luxmankumar628@gmail.com');
+      allow create, update: if (isDevAdmin() && email != 'luxmankumar628@gmail.com' && request.resource.data.role in ['system_admin', 'admin'])
+        || (isSystemAdmin() && email != 'luxmankumar628@gmail.com' && request.resource.data.role == 'admin');
+      allow delete: if (isDevAdmin() && email != 'luxmankumar628@gmail.com')
+        || (isSystemAdmin() && resource.data.role == 'admin');
+    }
+
+    match /loginLogs/{logId} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isDevAdmin()
+        || (isSystemAdmin() && resource.data.role != 'developer_admin' && resource.data.actorEmail != 'luxmankumar628@gmail.com')
+        || (isNormalAdmin() && !(resource.data.role in ['developer_admin', 'system_admin']) && resource.data.actorEmail != 'luxmankumar628@gmail.com');
+      allow update, delete: if isDevAdmin();
+    }
+
+    match /adminLogs/{logId} {
+      allow create: if isAnyAdmin();
+      allow read: if isDevAdmin()
+        || (isSystemAdmin() && resource.data.actorRole != 'developer_admin' && resource.data.actorEmail != 'luxmankumar628@gmail.com' && resource.data.targetEmail != 'luxmankumar628@gmail.com')
+        || (isNormalAdmin() && !(resource.data.actorRole in ['developer_admin', 'system_admin']) && !(resource.data.targetRole in ['developer_admin', 'system_admin']) && resource.data.actorEmail != 'luxmankumar628@gmail.com');
+      allow update, delete: if isDevAdmin();
+    }
+
     match /companies/{uid} {
       allow read: if true;
       allow create: if isOwner(uid)
         && request.resource.data.ownerUid == uid
         && request.resource.data.keys().hasOnly([
-          'ownerUid', 'name', 'company', 'photo', 'headline', 'city', 'updatedAt'
+          'ownerUid', 'name', 'company', 'photo', 'headline', 'city', 'vs', 'updatedAt'
         ]);
-      allow update: if isOwner(uid)
-        && request.resource.data.ownerUid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'name', 'company', 'photo', 'headline', 'city', 'updatedAt'
-        ]);
-      allow delete: if false;
+      allow update: if isAnyAdmin()
+        || (isOwner(uid)
+          && request.resource.data.ownerUid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'company', 'photo', 'headline', 'city', 'updatedAt'
+          ]));
+      allow delete: if isDevAdmin() || isSystemAdmin();
     }
 
     match /jobs/{jobId} {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if signedIn()
-        && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow update: if isAnyAdmin()
+        || (signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if isAnyAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
     match /applications/{applicationId} {
-      allow read: if signedIn()
-        && (resource.data.applicantUid == request.auth.uid || resource.data.employerUid == request.auth.uid);
+      allow read: if isAnyAdmin()
+        || (signedIn() && (resource.data.applicantUid == request.auth.uid || resource.data.employerUid == request.auth.uid));
       allow create: if signedIn()
         && request.resource.data.applicantUid == request.auth.uid
         && request.resource.data.jobId is string
         && request.resource.data.employerUid is string
         && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
         && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid == request.resource.data.employerUid;
-      allow update: if signedIn()
-        && ((resource.data.employerUid == request.auth.uid
-              && request.resource.data.applicantUid == resource.data.applicantUid
-              && request.resource.data.employerUid == resource.data.employerUid
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist']))
-            || (resource.data.applicantUid == request.auth.uid
-              && request.resource.data.applicantUid == resource.data.applicantUid
-              && request.resource.data.employerUid == resource.data.employerUid
-              && request.resource.data.status == 'Withdrawn'
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist'])));
-      allow delete: if false;
+      allow update: if isAnyAdmin()
+        || (signedIn()
+          && ((resource.data.employerUid == request.auth.uid
+                && request.resource.data.applicantUid == resource.data.applicantUid
+                && request.resource.data.employerUid == resource.data.employerUid
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist']))
+              || (resource.data.applicantUid == request.auth.uid
+                && request.resource.data.applicantUid == resource.data.applicantUid
+                && request.resource.data.employerUid == resource.data.employerUid
+                && request.resource.data.status == 'Withdrawn'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hist']))));
+      allow delete: if isDevAdmin() || isSystemAdmin();
     }
 
     match /{document=**} {

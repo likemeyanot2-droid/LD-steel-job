@@ -32,7 +32,7 @@ async function getFirebaseServices() {
       const app = appSdk.initializeApp(FIREBASE_CONFIG);
       const auth = authSdk.getAuth(app);
       if (typeof authSdk.setPersistence === "function" && authSdk.browserLocalPersistence) {
-        authSdk.setPersistence(auth, authSdk.browserLocalPersistence).catch(() => {});
+        authSdk.setPersistence(auth, authSdk.browserLocalPersistence).catch(() => { });
       }
       initializeFirebaseAnalytics(app);
       return {
@@ -50,15 +50,92 @@ async function getFirebaseServices() {
 
 const getFirebaseAuth = getFirebaseServices;
 
+const DEVELOPER_ADMIN_EMAIL = "luxmankumar628@gmail.com";
+const DEFAULT_SYSTEM_ADMIN_EMAIL = "sureshbansal342@gmail.com";
+const ADMIN_ROLES = ["developer_admin", "system_admin", "admin"];
+const ADMIN_RANK = { developer_admin: 3, system_admin: 2, admin: 1 };
+const ADMIN_ROLE_LABELS = {
+  developer_admin: "Developer Admin",
+  system_admin: "System Admin",
+  admin: "Admin",
+  seeker: "Candidate",
+  employer: "Employer"
+};
+
+const isAdminRole = role => ADMIN_ROLES.includes(role);
+const userEmailLower = u => String(typeof u === "string" ? u : (u?.email || "")).trim().toLowerCase();
+
+function defaultAdminRoles() {
+  return {
+    [DEVELOPER_ADMIN_EMAIL]: { email: DEVELOPER_ADMIN_EMAIL, name: "Developer Admin", role: "developer_admin", assignedBy: "system", at: today(), locked: true },
+    [DEFAULT_SYSTEM_ADMIN_EMAIL]: { email: DEFAULT_SYSTEM_ADMIN_EMAIL, name: "Suresh Bansal", role: "system_admin", assignedBy: DEVELOPER_ADMIN_EMAIL, at: today() }
+  };
+}
+
+function getAdminTier(userOrEmail) {
+  const email = userEmailLower(userOrEmail);
+  if (email === DEVELOPER_ADMIN_EMAIL) return "developer_admin";
+  const roles = (D && D.adminRoles) || defaultAdminRoles();
+  if (email && roles[email]?.role && isAdminRole(roles[email].role)) return roles[email].role;
+  const r = typeof userOrEmail === "object" ? userOrEmail?.role : "";
+  if (isAdminRole(r)) return r;
+  return null;
+}
+
+function canViewUser(viewer, target) {
+  const vTier = getAdminTier(viewer);
+  if (!vTier) return false;
+  if (vTier === "developer_admin") return true;
+  const tTier = getAdminTier(target);
+  if (vTier === "system_admin") return tTier !== "developer_admin";
+  return tTier !== "developer_admin" && tTier !== "system_admin";
+}
+
+function canViewLog(viewer, log) {
+  const vTier = getAdminTier(viewer);
+  if (!vTier) return false;
+  if (vTier === "developer_admin") return true;
+  const emails = [log?.email, log?.by, log?.actorEmail, log?.targetEmail].map(e => String(e || "").trim().toLowerCase());
+  const roles = [log?.role, log?.actorRole, log?.targetRole].map(r => String(r || ""));
+  if (emails.includes(DEVELOPER_ADMIN_EMAIL) || roles.includes("developer_admin")) return false;
+  if (vTier === "admin") {
+    const sysEmails = Object.entries((D && D.adminRoles) || defaultAdminRoles())
+      .filter(([, v]) => v.role === "system_admin" || v.role === "developer_admin")
+      .map(([k]) => k.toLowerCase());
+    if (roles.includes("system_admin") || emails.some(e => e && sysEmails.includes(e))) return false;
+  }
+  return true;
+}
+
+function canAssignRole(viewer, roleToAssign) {
+  const vTier = getAdminTier(viewer);
+  if (vTier === "developer_admin") return roleToAssign === "system_admin" || roleToAssign === "admin";
+  if (vTier === "system_admin") return roleToAssign === "admin";
+  return false;
+}
+
+function canDeleteUser(viewer, target) {
+  const vTier = getAdminTier(viewer);
+  if (!vTier || !target) return false;
+  if (userEmailLower(target) === DEVELOPER_ADMIN_EMAIL) return false;
+  if (viewer.id === target.id) return false;
+  const tTier = getAdminTier(target);
+  if (!tTier) return true;
+  return (ADMIN_RANK[vTier] || 0) > (ADMIN_RANK[tTier] || 0);
+}
+
 function authProfileFromUser(authUser, draft = {}) {
+  const email = String(authUser.email || draft.email || "").trim();
+  const emailLow = email.toLowerCase();
+  const resolvedRole = getAdminTier(emailLow) || draft.role || "seeker";
   return {
     id: authUser.uid,
     authId: authUser.uid,
     authProvider: authUser.providerData?.[0]?.providerId === "google.com" ? "google" : "password",
-    email: String(authUser.email || draft.email || "").trim(),
-    name: draft.name || authUser.displayName || String(authUser.email || "").split("@")[0] || "User",
+    email,
+    name: draft.name || authUser.displayName || email.split("@")[0] || "User",
     photo: draft.photo || authUser.photoURL || "",
-    role: draft.role || "seeker",
+    role: resolvedRole,
     phone: draft.phone || authUser.phoneNumber || "",
     address: draft.address || "",
     ploc: draft.ploc || "",
@@ -243,10 +320,13 @@ async function finalizeGoogleAuthUser(authUser, role, company = "") {
   if (draft.company && !draft.vs) draft.vs = "Unverified";
   const user = authProfileFromUser(authUser, draft);
   if (previous) Object.assign(user, previous, { id: authUser.uid, authId: authUser.uid, email: authUser.email || previous.email });
+  const tier = getAdminTier(user.email);
+  if (tier) user.role = tier;
   delete user.pw;
   D.users = D.users.filter(u => u.id !== authUser.uid && (!emailLower || String(u.email || "").toLowerCase() !== emailLower));
   D.users.push(user);
   D.me = user.id;
+  recordLoginEvent(user, "google");
   saveLocalDB();
   if (user.role === "seeker") syncSmartJobAlerts(user);
   if (location.protocol !== "file:") {
@@ -719,6 +799,43 @@ async function loadFirestoreState() {
   }
   notificationsSnap.docs.forEach(snapshot => notifMap.set(snapshot.id, { ...snapshot.data(), id: snapshot.id, u: signedIn.uid }));
   D.notifications = [...notifMap.values()];
+  // Sync assigned admin role & hydrate admin collections if permitted by Firestore rules
+  try {
+    const emailLow = String(signedIn.email || "").trim().toLowerCase();
+    const roleDoc = await getDoc(doc(db, "adminRoles", emailLow)).catch(() => null);
+    if (roleDoc && roleDoc.exists()) {
+      D.adminRoles = D.adminRoles || defaultAdminRoles();
+      D.adminRoles[emailLow] = { email: emailLow, ...roleDoc.data() };
+      const resolved = getAdminTier(emailLow);
+      if (resolved) profile.role = resolved;
+    }
+    if (getAdminTier(profile)) {
+      const [rolesSnap, usersSnap, loginSnap, logsSnap] = await Promise.all([
+        getDocs(collection(db, "adminRoles")).catch(() => null),
+        getDocs(collection(db, "users")).catch(() => null),
+        getDocs(collection(db, "loginLogs")).catch(() => null),
+        getDocs(collection(db, "adminLogs")).catch(() => null)
+      ]);
+      if (rolesSnap) {
+        D.adminRoles = { ...(D.adminRoles || defaultAdminRoles()) };
+        rolesSnap.forEach(s => { D.adminRoles[s.id.toLowerCase()] = { email: s.id.toLowerCase(), ...s.data() }; });
+      }
+      if (usersSnap) {
+        const fetched = usersSnap.docs.map(s => ({ id: s.id, ...s.data() }));
+        D.users = mergeUsers(D.users, fetched);
+      }
+      if (loginSnap) {
+        const lm = new Map((D.loginLogs || []).map(x => [x.id, x]));
+        loginSnap.forEach(s => lm.set(s.id, { id: s.id, ...s.data() }));
+        D.loginLogs = [...lm.values()].sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 500);
+      }
+      if (logsSnap) {
+        const am = new Map((D.adminLogs || []).map(x => [x.id, x]));
+        logsSnap.forEach(s => am.set(s.id, { id: s.id, ...s.data() }));
+        D.adminLogs = [...am.values()].sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 300);
+      }
+    }
+  } catch (e) { }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (e) { }
   if (!userSnap.exists()) await persistCurrentFirestoreData();
 }
@@ -763,6 +880,14 @@ async function initDB() {
   }
   if (!Array.isArray(D.notifications)) { D.notifications = []; saveDB(); }
   if (!Array.isArray(D.adminLogs)) { D.adminLogs = []; saveDB(); }
+  if (!Array.isArray(D.loginLogs)) { D.loginLogs = []; saveLocalDB(); }
+  if (!D.adminRoles || typeof D.adminRoles !== "object") { D.adminRoles = defaultAdminRoles(); saveDB(); }
+  else {
+    D.adminRoles[DEVELOPER_ADMIN_EMAIL] = defaultAdminRoles()[DEVELOPER_ADMIN_EMAIL];
+    if (!D.adminRoles[DEFAULT_SYSTEM_ADMIN_EMAIL] && !D.adminRolesRevoked?.[DEFAULT_SYSTEM_ADMIN_EMAIL]) {
+      D.adminRoles[DEFAULT_SYSTEM_ADMIN_EMAIL] = defaultAdminRoles()[DEFAULT_SYSTEM_ADMIN_EMAIL];
+    }
+  }
   if (!D.seoLog) { syncDynamicSEOIndex(); saveDB(); }
   if (location.protocol !== "file:") {
     // Do not block initial render on remote Firestore fetch; hydrate in background and notify UI.
@@ -1109,35 +1234,134 @@ function safeFileUrl(url) {
   return "";
 }
 
-function logAdminAction(action, target, detail = "") {
+function recordLoginEvent(user, method = "email") {
+  if (!user || !D) return;
+  const emailLow = userEmailLower(user);
+  const role = getAdminTier(user) || user.role || "seeker";
+  const nowIso = new Date().toISOString();
+  D.loginLogs = D.loginLogs || [];
+  const entry = {
+    id: uid(),
+    uid: user.id || user.authId || "",
+    name: user.name || emailLow.split("@")[0] || "User",
+    email: user.email || "",
+    actorEmail: emailLow,
+    role,
+    actorRole: role,
+    company: user.company || "",
+    photo: user.photo || "",
+    method,
+    at: nowIso,
+    ua: (typeof navigator !== "undefined" ? navigator.userAgent : "").slice(0, 140)
+  };
+  D.loginLogs.unshift(entry);
+  if (D.loginLogs.length > 500) D.loginLogs.length = 500;
+  const localU = D.users.find(u => u.id === user.id || (emailLow && userEmailLower(u) === emailLow));
+  if (localU) {
+    localU.lastLoginAt = nowIso;
+    localU.loginCount = (localU.loginCount || 0) + 1;
+    localU.role = role;
+  }
+  if (location.protocol !== "file:") {
+    getFirebaseServices().then(({ db, doc, setDoc }) =>
+      setDoc(doc(db, "loginLogs", entry.id), entry)
+    ).catch(() => {});
+  }
+}
+
+function logAdminAction(action, target, detail = "", targetEmail = "", targetRole = "") {
   const actor = currentUser();
+  const actorEmail = userEmailLower(actor) || "admin";
+  const actorRole = getAdminTier(actor) || actor?.role || "admin";
   D.adminLogs = D.adminLogs || [];
-  D.adminLogs.unshift({
+  const entry = {
     id: uid(),
     action,
     target: String(target || ""),
     detail: String(detail || ""),
     by: actor?.email || actor?.name || "admin",
+    actorEmail,
+    actorRole,
+    targetEmail: String(targetEmail || "").toLowerCase(),
+    targetRole: String(targetRole || ""),
     at: new Date().toISOString()
-  });
+  };
+  D.adminLogs.unshift(entry);
   if (D.adminLogs.length > 300) D.adminLogs.length = 300;
+  if (location.protocol !== "file:") {
+    getFirebaseServices().then(({ db, doc, setDoc }) =>
+      setDoc(doc(db, "adminLogs", entry.id), entry)
+    ).catch(() => {});
+  }
+}
+
+function assignAdminRoleByEmail(email, role, displayName = "") {
+  const actor = currentUser();
+  const em = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { ok: false, msg: "Enter a valid Gmail / email address." };
+  if (em === DEVELOPER_ADMIN_EMAIL) return { ok: false, msg: "Developer Admin role is root-protected." };
+  if (!canAssignRole(actor, role)) return { ok: false, msg: "You do not have permission to assign this role." };
+  D.adminRoles = D.adminRoles || defaultAdminRoles();
+  const entry = {
+    email: em,
+    name: String(displayName || em.split("@")[0]).trim(),
+    role,
+    assignedBy: userEmailLower(actor),
+    assignedByRole: getAdminTier(actor),
+    at: new Date().toISOString()
+  };
+  D.adminRoles[em] = entry;
+  if (D.adminRolesRevoked) delete D.adminRolesRevoked[em];
+  const existing = D.users.find(u => userEmailLower(u) === em);
+  if (existing) existing.role = role;
+  logAdminAction("Assigned Role", em, ADMIN_ROLE_LABELS[role] || role, em, role);
+  saveDB();
+  if (location.protocol !== "file:") {
+    getFirebaseServices().then(({ db, doc, setDoc }) =>
+      setDoc(doc(db, "adminRoles", em), entry)
+    ).catch(() => {});
+  }
+  return { ok: true, entry };
+}
+
+function revokeAdminRoleByEmail(email) {
+  const actor = currentUser();
+  const em = String(email || "").trim().toLowerCase();
+  if (em === DEVELOPER_ADMIN_EMAIL) return { ok: false, msg: "Developer Admin cannot be revoked." };
+  const current = (D.adminRoles || {})[em];
+  if (!current) return { ok: false, msg: "Role assignment not found." };
+  if (!canAssignRole(actor, current.role)) return { ok: false, msg: "You do not have permission to revoke this role." };
+  delete D.adminRoles[em];
+  D.adminRolesRevoked = D.adminRolesRevoked || {};
+  D.adminRolesRevoked[em] = true;
+  const existing = D.users.find(u => userEmailLower(u) === em);
+  if (existing) existing.role = existing.company ? "employer" : "seeker";
+  logAdminAction("Revoked Role", em, `Removed ${ADMIN_ROLE_LABELS[current.role] || current.role}`, em, current.role);
+  saveDB();
+  if (location.protocol !== "file:") {
+    getFirebaseServices().then(({ db, doc, deleteDoc }) =>
+      deleteDoc(doc(db, "adminRoles", em))
+    ).catch(() => {});
+  }
+  return { ok: true };
 }
 
 function deleteUserAccount(userId) {
+  const actor = currentUser();
   const target = D.users.find(u => u.id === userId);
-  if (!target || target.role === "admin") return false;
+  if (!target || !canDeleteUser(actor, target)) return false;
   D.users = D.users.filter(u => u.id !== userId);
   D.apps = D.apps.filter(a => a.u !== userId);
   D.saved = D.saved.filter(s => s.u !== userId);
   D.notifications = (D.notifications || []).filter(n => n.u !== userId);
-  if (target.role !== "seeker") {
+  if (!["seeker", ...ADMIN_ROLES].includes(target.role)) {
     const ownedIds = new Set(D.jobs.filter(j => j.owner === userId).map(j => j.id));
     D.jobs = D.jobs.filter(j => j.owner !== userId);
     D.apps = D.apps.filter(a => !ownedIds.has(a.j));
     syncDynamicSEOIndex();
     if (typeof JobQueryCache !== "undefined") JobQueryCache.invalidate();
   }
-  logAdminAction("Deleted Profile", target.name || target.email, `${target.role}${target.company ? " · " + target.company : ""}`);
+  logAdminAction("Deleted Profile", target.name || target.email, `${target.role}${target.company ? " · " + target.company : ""}`, userEmailLower(target), getAdminTier(target) || target.role);
   saveDB();
   return true;
 }
