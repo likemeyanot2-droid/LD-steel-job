@@ -4,18 +4,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const LD_EMBLEM = (dark = false) => `<svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-  <path d="M12 45L19 19h8l-4.5 18h10L30 45H12z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
-  <path d="M29 19h10c9 0 14 5.5 12 14-1.8 7.5-7.8 12-16 12h-8l2-8h4.5c4.3 0 7.6-2 8.5-5.6.9-3.6-1.2-5.4-5.2-5.4H27l2-7z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
-  <path d="M26 42l5-5 7 3 4-4 3 1.5V44H26v-2z" fill="${dark ? "#10243A" : "#FFFFFF"}"/>
-  <path d="M28 43v-4l5-3 5 2.5 3-3 2 1V43H28z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
-  <rect x="40" y="29" width="2.4" height="7" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
-  <path d="M31 15c1.5-5.5 7-8.5 13-7 3.5.9 6.2 3.2 7.5 6.5l-21.5-3.5 1 4z" fill="#F36B21"/>
-  <path d="M30 15.5l22.5 3.6" stroke="#F36B21" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M40.5 7.5l1.5 6M45.5 8.5l.5 5.8" stroke="${dark ? "#10243A" : "#FFFFFF"}" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M10 49c16 3.5 33 1 42-10 3.2-4 4.2-8.5 2.5-13 2.8 4.8 3.2 11.2-1 17-7.8 10.6-25.5 12.2-43.5 6z" fill="#F36B21"/>
-</svg>`;
-const BRAND_MARK = LD_EMBLEM(false);
+const LD_EMBLEM = () => `<img class="ld-brand-img" src="images/ld-logo.jpg" alt="LD Steel Jobs" width="40" height="40">`;
+const BRAND_MARK = LD_EMBLEM();
 
 const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
   <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
@@ -133,11 +123,15 @@ function applySEO({ title, description, keywords, pagePath, jsonLd }) {
   setMeta("property", "og:site_name", "LD Steel Jobs");
   setMeta("name", "twitter:card", "summary_large_image");
 
-  if (!document.head.querySelector('link[rel="icon"]')) {
+  const favEl = document.head.querySelector('link[rel="icon"]');
+  if (favEl) {
+    favEl.type = "image/jpeg";
+    favEl.href = "images/ld-logo.jpg";
+  } else {
     const fav = document.createElement("link");
     fav.rel = "icon";
-    fav.type = "image/svg+xml";
-    fav.href = "images/favicon.svg";
+    fav.type = "image/jpeg";
+    fav.href = "images/ld-logo.jpg";
     document.head.append(fav);
   }
   if (pagePath && !document.head.querySelector('link[rel="canonical"]')) {
