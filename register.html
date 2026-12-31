@@ -23,7 +23,7 @@
   <script>
     (async function () {
       await initDB();
-      if (location.protocol !== "file:") getFirebaseServices().catch(() => {});
+      if (location.protocol !== "file:") getFirebaseServices().catch(() => { });
       renderChrome("register");
 
       applySEO({
@@ -33,12 +33,15 @@
       });
 
       const qs = getQuery();
-      const next = qs.get("next");
+      // Only same-site relative pages: blocks "javascript:" and external redirects.
+      const rawNext = qs.get("next") || "";
+      const next = /^[\w-]+\.html([?#].*)?$/.test(rawNext) ? rawNext : null;
       const nextQ = next ? "?next=" + encodeURIComponent(next) : "";
       let mode = qs.get("type") === "employer" ? "employer" : "seeker";
       let regPhoto = "";
       let regPhotoFile = null;
       let pickedInterests = [];
+      const typed = {}; // kept when switching account type
 
       $("#reg-root").innerHTML = `
         ${authSplitLeft()}
@@ -107,7 +110,7 @@
             </div>
 
             <label>Email ID *</label>
-            <input name="email" type="email" required placeholder="you@example.com">
+            <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
 
             ${mode === "seeker" ? `
               <label>Full Address (House/Street, Area, City) *</label>
@@ -128,8 +131,8 @@
             </div>
             <p class="ld-hint">Use at least 8 characters. You can also continue with Google below.</p>
 
-            <p class="err" id="fe"></p>
-            <button type="submit" class="btn ${mode === "employer" ? "navy" : ""}" style="width:100%;margin-top:.4rem">
+            <p class="err" id="fe" role="alert"></p>
+            <button type="submit" id="reg-btn" class="btn ${mode === "employer" ? "navy" : ""}" style="width:100%;margin-top:.4rem">
               ${mode === "employer" ? "Create Employer Account" : "Create Candidate Account"}
             </button>
 
@@ -150,6 +153,27 @@
             pwTog.textContent = show ? "Hide" : "Show";
           });
         }
+
+        const form = $("#reg-form");
+        form.querySelectorAll("input:not([type=file]):not([type=hidden]), select[name=role]").forEach(el => {
+          const k = el.name;
+          if (typed[k] && (k !== "role" || [...el.options].some(o => o.value === typed[k]))) el.value = typed[k];
+          el.addEventListener("input", () => { typed[k] = el.value; });
+        });
+        const meter = () => {
+          const v = $("#pw").value;
+          const score = !v ? 0 : v.length < 8 ? 1 : 1 + [/[a-z]/i, /\d/, /[^a-z0-9]/i, /.{12,}/].filter(r => r.test(v)).length;
+          $("#pw-meter i").style.width = (score * 20) + "%";
+          $("#pw-meter").classList.toggle("done", score >= 4);
+        };
+        $("#pw").addEventListener("input", meter);
+        meter();
+        $("#pw-eye").addEventListener("click", e => {
+          const show = $("#pw").type === "password";
+          $("#pw").type = show ? "text" : "password";
+          e.target.textContent = show ? "Hide" : "Show";
+          e.target.setAttribute("aria-pressed", show);
+        });
 
         if (mode === "seeker") {
           $("#int-chips").addEventListener("click", ev => {
@@ -222,10 +246,12 @@
             alerts: { enabled: true, city: matchedCity, minSal: "" }
           };
           let user;
+          $("#reg-btn").disabled = true;
           try {
             user = await createFirebaseEmailAccount(em, String(fd.get("pw") || ""), draft);
           } catch (error) {
             err.textContent = firebaseAuthErrorText(error);
+            $("#reg-btn").disabled = false;
             return;
           }
           D.users = D.users.filter(x => x.id !== user.id && String(x.email || "").toLowerCase() !== em);
