@@ -299,13 +299,20 @@ async function finalizeGoogleAuthUser(authUser, role, company = "") {
   if (location.protocol !== "file:") {
     try {
       const { db, doc, getDoc } = await getFirebaseServices();
-      const snap = await Promise.race([
-        getDoc(doc(db, "users", authUser.uid)),
+      const [snap, roleSnap] = await Promise.race([
+        Promise.all([
+          getDoc(doc(db, "users", authUser.uid)).catch(() => null),
+          emailLower ? getDoc(doc(db, "adminRoles", emailLower)).catch(() => null) : Promise.resolve(null)
+        ]),
         new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2500))
       ]);
       if (snap && snap.exists()) {
         remoteExists = true;
         remoteProfile = { ...snap.data(), id: authUser.uid, authId: authUser.uid };
+      }
+      if (roleSnap && roleSnap.exists()) {
+        D.adminRoles = D.adminRoles || defaultAdminRoles();
+        D.adminRoles[emailLower] = { email: emailLower, ...roleSnap.data() };
       }
     } catch (e) {
       console.warn("Could not check existing Firestore profile:", e);

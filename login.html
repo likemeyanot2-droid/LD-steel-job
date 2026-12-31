@@ -51,7 +51,7 @@
 
       const alreadySignedIn = await ensureSessionUser();
       if (alreadySignedIn) {
-        location.replace(next || "profile.html");
+        location.replace(next || (getAdminTier(alreadySignedIn) ? "admin.html" : "profile.html"));
         return;
       }
 
@@ -116,7 +116,7 @@
 
       $("#google-login-btn").addEventListener("click", () => {
         openModal("Choose Account Type for Google Sign-In", `
-          <p class="mut" style="margin-top:0;font-size:.9rem">Select how you want to use LD Steel Jobs before signing in with Google.</p>
+          <p class="mut" style="margin-top:0;font-size:.9rem">Select how you want to use LD Steel Jobs before signing in with Google. <br><small style="color:#315A7D">Authorized Admin, System Admin &amp; Developer Admin Gmails enter the Admin Panel automatically.</small></p>
           <form id="g-type-form">
             <div class="choice" style="margin-bottom:1rem">
               <button type="button" class="active" data-grole="seeker">

@@ -279,8 +279,9 @@
         try {
           const googleUser = await beginGoogleSignIn(mode, next, company);
           if (googleUser) {
-            toast("Account created & signed in with Google!");
-            location.href = next || "profile.html";
+            const isAdm = !!getAdminTier(googleUser);
+            toast(isAdm ? "Signed in to Admin Panel!" : "Account created & signed in with Google!");
+            location.href = next || (isAdm ? "admin.html" : "profile.html");
           }
         } catch (error) {
           const err = $("#fe");
@@ -293,8 +294,9 @@
         try {
           const googleUser = await finishGoogleSignIn();
           if (googleUser) {
-            toast("Account created & signed in with Google!");
-            location.replace(next || "profile.html");
+            const isAdm = !!getAdminTier(googleUser);
+            toast(isAdm ? "Signed in to Admin Panel!" : "Account created & signed in with Google!");
+            location.replace(next || (isAdm ? "admin.html" : "profile.html"));
           }
         } catch (error) {
           const err = $("#fe");
