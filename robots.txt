@@ -4,7 +4,7 @@ Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
-# Search Engine Crawlers
+# Search Engines
 User-agent: Googlebot
 Allow: /
 Disallow: /admin.html
@@ -17,7 +17,19 @@ Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
-# AI & LLM Crawlers (allowed for discovery & indexing)
+User-agent: Applebot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# OpenAI / ChatGPT
 User-agent: GPTBot
 Allow: /
 Disallow: /admin.html
@@ -36,19 +48,126 @@ Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
+# Google / Gemini
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: GoogleOther
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# Anthropic / Claude AI
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
+User-agent: Claude-Web
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# xAI / Grok
+User-agent: GrokBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: xAI-Bot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# Meta AI
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: FacebookBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+# Perplexity, Apple Intelligence, Amazon, Mistral, Cohere, DeepSeek & Other AI
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
-User-agent: Google-Extended
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: MistralAI-User
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: DeepSeekBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: YouBot
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /profile.html
+
+User-agent: Bytespider
 Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html

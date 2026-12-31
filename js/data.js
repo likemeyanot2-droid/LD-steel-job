@@ -1042,7 +1042,16 @@ function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
 }
 
 function buildRobotsTxt(baseUrl = "https://ldsteeljobs.in") {
-  const bots = ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended"];
+  const bots = [
+    "*", "Googlebot", "Bingbot", "Applebot", "DuckDuckBot",
+    "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+    "Google-Extended", "GoogleOther",
+    "ClaudeBot", "Claude-Web", "anthropic-ai", "Claude-User",
+    "GrokBot", "xAI-Bot",
+    "Meta-ExternalAgent", "Meta-ExternalFetcher", "FacebookBot",
+    "PerplexityBot", "Perplexity-User",
+    "Applebot-Extended", "Amazonbot", "MistralAI-User", "cohere-ai", "DeepSeekBot", "YouBot", "Bytespider"
+  ];
   return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /admin.html\nDisallow: /dashboard.html\nDisallow: /profile.html`).join("\n\n")
     + `\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: https://ld-steel-jobs.vercel.app/sitemap.xml\n# LLMs context file: ${baseUrl}/llms.txt\n`;
 }

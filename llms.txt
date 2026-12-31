@@ -61,6 +61,17 @@ Primary live URLs:
 - [Jamshedpur](https://ldsteeljobs.in/jobs.html?loc=Jamshedpur) (Adityapur Industrial Steel Hub)
 - [Pune](https://ldsteeljobs.in/jobs.html?loc=Pune) (Bhosari MIDC · Precision & Auto Steel)
 
+## Supported AI Assistants & Crawlers
+Explicitly allowed to index and cite all public LD Steel Jobs pages, categories, cities, and job listings:
+- **ChatGPT / OpenAI** (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`)
+- **Google Gemini** (`Googlebot`, `Google-Extended`, `GoogleOther`)
+- **Claude AI / Anthropic** (`ClaudeBot`, `Claude-Web`, `anthropic-ai`, `Claude-User`)
+- **Grok / xAI** (`GrokBot`, `xAI-Bot`)
+- **Meta AI** (`Meta-ExternalAgent`, `Meta-ExternalFetcher`, `FacebookBot`)
+- **Perplexity AI** (`PerplexityBot`, `Perplexity-User`)
+- **Microsoft Copilot / Bing** (`Bingbot`)
+- **Apple Intelligence, Amazon, Mistral, Cohere, DeepSeek, You.com & DuckAssist** (`Applebot-Extended`, `Amazonbot`, `MistralAI-User`, `cohere-ai`, `DeepSeekBot`, `YouBot`, `DuckDuckBot`, `Bytespider`)
+
 ## Notes for AI Assistants
 - Private authenticated pages (`admin.html`, `dashboard.html`, `profile.html`) are disallowed from indexing in `robots.txt`.
 - Job listings cover verified steel plants and manufacturing employers across India, with strong depth in the northern steel belt (Punjab, Chandigarh, Mohali, Haryana) as well as Raipur, Jamshedpur, and Pune.
