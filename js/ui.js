@@ -4,11 +4,18 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const BRAND_MARK = `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-  <path d="M18 4L5 30h8l5-10V4z" fill="#F36B21"/>
-  <path d="M18 4l13 26h-8l-5-10V4z" fill="#10243A"/>
-  <path d="M12 22h12l-2 4H10l2-4z" fill="#10243A"/>
+const LD_EMBLEM = (dark = false) => `<svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M12 45L19 19h8l-4.5 18h10L30 45H12z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
+  <path d="M29 19h10c9 0 14 5.5 12 14-1.8 7.5-7.8 12-16 12h-8l2-8h4.5c4.3 0 7.6-2 8.5-5.6.9-3.6-1.2-5.4-5.2-5.4H27l2-7z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
+  <path d="M26 42l5-5 7 3 4-4 3 1.5V44H26v-2z" fill="${dark ? "#10243A" : "#FFFFFF"}"/>
+  <path d="M28 43v-4l5-3 5 2.5 3-3 2 1V43H28z" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
+  <rect x="40" y="29" width="2.4" height="7" fill="${dark ? "#FFFFFF" : "#10243A"}"/>
+  <path d="M31 15c1.5-5.5 7-8.5 13-7 3.5.9 6.2 3.2 7.5 6.5l-21.5-3.5 1 4z" fill="#F36B21"/>
+  <path d="M30 15.5l22.5 3.6" stroke="#F36B21" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M40.5 7.5l1.5 6M45.5 8.5l.5 5.8" stroke="${dark ? "#10243A" : "#FFFFFF"}" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M10 49c16 3.5 33 1 42-10 3.2-4 4.2-8.5 2.5-13 2.8 4.8 3.2 11.2-1 17-7.8 10.6-25.5 12.2-43.5 6z" fill="#F36B21"/>
 </svg>`;
+const BRAND_MARK = LD_EMBLEM(false);
 
 const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
   <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
@@ -347,7 +354,7 @@ function renderChrome(active) {
   if (headerEl) {
     headerEl.innerHTML = `<div class="bar">
       <a class="logo" href="index.html" aria-label="LD Steel Jobs home">
-        ${BRAND_MARK}<span>LD Steel Jobs</span>
+        ${BRAND_MARK}<span>LD Steel <span style="color:#F36B21">Jobs</span></span>
       </a>
       <nav id="nav" aria-label="Main">
         <div class="nav-links">
@@ -425,11 +432,7 @@ function renderChrome(active) {
         <div class="ft-grid">
           <div class="ft-brand">
             <a class="ft-logo" href="index.html">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <path d="M18 4L5 30h8l5-10V4z" fill="#F36B21"/>
-                <path d="M18 4l13 26h-8l-5-10V4z" fill="#FFFFFF"/>
-                <path d="M12 22h12l-2 4H10l2-4z" fill="#FFFFFF"/>
-              </svg>
+              ${LD_EMBLEM(true)}
               <span>LD Steel <em>Jobs</em></span>
             </a>
             <small class="ft-tag">India's Steel Industry Recruitment Platform</small>

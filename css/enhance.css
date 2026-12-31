@@ -999,3 +999,51 @@ footer.ft-pro .ft-trust .ic{color:#F36B21}
   }
   .ld .btn{min-height:44px}
 }
+
+/* ===== Zero Text/Icon Overlap & Responsive Logo Fix ===== */
+.ld form .inp-ic{position:relative;display:flex;align-items:center}
+.ld form .inp-ic .left-ic{
+  position:absolute;
+  left:.9rem;
+  top:50%;
+  transform:translateY(-50%);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ld-mut);
+  pointer-events:none;
+  z-index:2;
+}
+.ld form .inp-ic input:not([type=checkbox]):not([type=file]):not([type=hidden]){
+  padding-left:2.75rem !important;
+  padding-right:2.75rem !important;
+}
+.ld form .inp-ic .right-btn{
+  position:absolute;
+  right:.45rem;
+  top:50%;
+  transform:translateY(-50%);
+  width:38px;
+  height:38px;
+  display:inline-grid;
+  place-items:center;
+  background:none;
+  border:0;
+  color:var(--ld-mut);
+  cursor:pointer;
+  z-index:2;
+}
+.ld form .inp-ic .right-btn:hover{color:var(--ld-navy)}
+.ld .logo{gap:.45rem}
+.ld .logo svg{width:38px;height:38px;flex:none}
+.ld .logo span{line-height:1.1;white-space:nowrap}
+.ld .auth-right{padding:1.5rem 1rem}
+.ld .auth-card{max-width:440px;width:100%}
+.ld .cat-search-box .ic,.ld .sb-fld .ic{flex:none}
+@media (max-width:640px){
+  .ld .logo svg{width:32px;height:32px}
+  .ld .logo{font-size:1.08rem;gap:.35rem}
+  .ld .auth-right{padding:1rem .75rem 1.5rem}
+  .ld .auth-card{padding:1.25rem 1.05rem;border-radius:16px}
+  .ld .seg-toggle a{min-height:42px;display:grid;place-items:center}
+}
