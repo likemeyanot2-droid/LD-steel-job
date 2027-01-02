@@ -1067,6 +1067,40 @@ footer.ft-pro .ft-logo .ld-brand-img{
   box-shadow:0 4px 12px rgba(0,0,0,.28);
 }
 .ld .logo span{line-height:1.1;white-space:nowrap}
+.ld .band-split{
+  padding:1.25rem 1.5rem;
+  border-radius:16px;
+  grid-template-columns:1.35fr .65fr;
+  gap:1.35rem;
+}
+.ld .band-split h2{
+  font-size:clamp(1.25rem,2.1vw,1.62rem);
+  line-height:1.2;
+  margin:0 0 .4rem;
+}
+.ld .band-split p{
+  font-size:.92rem;
+  line-height:1.5;
+  margin:0 0 .95rem;
+  max-width:560px;
+}
+.ld .band-img{
+  max-width:340px;
+  width:100%;
+  justify-self:end;
+  border-radius:12px;
+}
+.ld .band-img img{
+  aspect-ratio:16/9;
+  max-height:185px;
+  object-fit:cover;
+  object-position:center 20%;
+}
+@media (max-width:900px){
+  .ld .band-split{grid-template-columns:1fr;padding:1.1rem;gap:1rem}
+  .ld .band-img{max-width:none;justify-self:stretch}
+  .ld .band-img img{max-height:190px}
+}
 .ld .auth-right{padding:1.5rem 1rem}
 .ld .auth-card{max-width:440px;width:100%}
 .ld .cat-search-box .ic,.ld .sb-fld .ic{flex:none}
