@@ -137,7 +137,7 @@ function applySEO({ title, description, keywords, pagePath, jsonLd }) {
   if (pagePath && !document.head.querySelector('link[rel="canonical"]')) {
     const can = document.createElement("link");
     can.rel = "canonical";
-    can.href = `https://ldsteeljobs.in/${pagePath}`;
+    can.href = `https://ldsteeljobs.com/${pagePath}`;
     document.head.append(can);
   }
   if (!document.head.querySelector('link[rel="sitemap"]')) {

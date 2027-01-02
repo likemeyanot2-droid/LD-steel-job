@@ -173,6 +173,6 @@ Disallow: /admin.html
 Disallow: /dashboard.html
 Disallow: /profile.html
 
-Sitemap: https://ldsteeljobs.in/sitemap.xml
+Sitemap: https://ldsteeljobs.com/sitemap.xml
 Sitemap: https://ld-steel-jobs.vercel.app/sitemap.xml
-# LLMs context file: https://ldsteeljobs.in/llms.txt
+# LLMs context file: https://ldsteeljobs.com/llms.txt

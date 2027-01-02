@@ -995,7 +995,7 @@ function getDynamicSEOKeywords(extra = "") {
   return [...new Set(all)].join(", ");
 }
 
-function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
+function buildSitemapXml(baseUrl = "https://ldsteeljobs.com") {
   const staticPages = [
     ["index.html", "1.0", "daily"],
     ["jobs.html", "0.9", "hourly"],
@@ -1041,7 +1041,7 @@ function buildSitemapXml(baseUrl = "https://ldsteeljobs.in") {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 }
 
-function buildRobotsTxt(baseUrl = "https://ldsteeljobs.in") {
+function buildRobotsTxt(baseUrl = "https://ldsteeljobs.com") {
   const bots = [
     "*", "Googlebot", "Bingbot", "Applebot", "DuckDuckBot",
     "GPTBot", "OAI-SearchBot", "ChatGPT-User",
@@ -1056,7 +1056,67 @@ function buildRobotsTxt(baseUrl = "https://ldsteeljobs.in") {
     + `\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: https://ld-steel-jobs.vercel.app/sitemap.xml\n# LLMs context file: ${baseUrl}/llms.txt\n`;
 }
 
-function buildLlmsTxt(baseUrl = "https://ldsteeljobs.in") {
+function buildLlmsTxt(baseUrl = "https://ldsteeljobs.com") {
+  const locs = getDynamicLocations();
+  const cos = getDynamicCompanies();
+  const jobs = liveJobs();
+  return [
+    "# LD Steel Jobs",
+    "",
+    "> India's dedicated Steel & Manufacturing Industry recruitment portal connecting verified steel plants, induction furnaces, rolling mills, foundries, and fabrication units with skilled workers, engineers, technicians, and plant managers.",
+    "",
+    `- Website: ${baseUrl} (also hosted at https://ld-steel-jobs.vercel.app)`,
+    `- Sitemap: ${baseUrl}/sitemap.xml`,
+    `- Robots: ${baseUrl}/robots.txt`,
+    `- Live Jobs Indexed: ${jobs.length}`,
+    `- Active Cities Indexed: ${locs.length}`,
+    `- Hiring Companies Indexed: ${cos.length}`,
+    `- Updated: ${today()}`,
+    "",
+    "## Key Pages",
+    `- [Home](${baseUrl}/index.html)`,
+    `- [Find Jobs](${baseUrl}/jobs.html)`,
+    `- [Categories](${baseUrl}/categories.html)`,
+    `- [Companies](${baseUrl}/companies.html)`,
+    `- [Locations](${baseUrl}/locations.html)`,
+    `- [Post a Job](${baseUrl}/post-job.html)`,
+    `- [About Us](${baseUrl}/about.html)`,
+    `- [Help & Guide](${baseUrl}/help.html)`,
+    `- [Contact Us](${baseUrl}/contact.html)`,
+    `- [Privacy Policy](${baseUrl}/privacy.html)`,
+    `- [Terms & Conditions](${baseUrl}/terms.html)`,
+    "",
+    "## Job Categories",
+    ...CATS.map((c, i) => `- [${c.n}](${baseUrl}/jobs.html?cat=${i}): ${c.t.slice(0, 6).join(", ")}`),
+    "",
+    "## Active Industrial City Hubs",
+    ...locs.map(h => `- [${h.city}](${baseUrl}/jobs.html?loc=${encodeURIComponent(h.city)}) (${h.tag || h.state})`),
+    "",
+    "## Active Hiring Companies",
+    ...cos.slice(0, 50).map(c => `- [${c}](${baseUrl}/jobs.html?q=${encodeURIComponent(c)})`),
+    "",
+    "## Live SEO Keywords",
+    getDynamicSEOKeywords(),
+    ""
+  ].join("\n");
+}
+
+function buildRobotsTxt(baseUrl = "https://ldsteeljobs.com") {
+  const bots = [
+    "*", "Googlebot", "Bingbot", "Applebot", "DuckDuckBot",
+    "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+    "Google-Extended", "GoogleOther",
+    "ClaudeBot", "Claude-Web", "anthropic-ai", "Claude-User",
+    "GrokBot", "xAI-Bot",
+    "Meta-ExternalAgent", "Meta-ExternalFetcher", "FacebookBot",
+    "PerplexityBot", "Perplexity-User",
+    "Applebot-Extended", "Amazonbot", "MistralAI-User", "cohere-ai", "DeepSeekBot", "YouBot", "Bytespider"
+  ];
+  return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /admin.html\nDisallow: /dashboard.html\nDisallow: /profile.html`).join("\n\n")
+    + `\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: https://ld-steel-jobs.vercel.app/sitemap.xml\n# LLMs context file: ${baseUrl}/llms.txt\n`;
+}
+
+function buildLlmsTxt(baseUrl = "https://ldsteeljobs.com") {
   const locs = getDynamicLocations();
   const cos = getDynamicCompanies();
   const jobs = liveJobs();
