@@ -32,6 +32,7 @@
   <main>
     <section class="hero-light">
       <div class="hero-light-bg" aria-hidden="true"></div>
+      <div class="hero-light-navy-stripe" aria-hidden="true"></div>
       <div class="hero-light-stripe" aria-hidden="true"></div>
       <div class="hero-light-in">
         <div class="hero-light-copy">
@@ -42,6 +43,10 @@
             <span class="hero-trust-item"><span id="tr-1"></span> Verified<br>Companies</span>
             <span class="hero-trust-item"><span id="tr-2"></span> Real<br>Opportunities</span>
             <span class="hero-trust-item"><span id="tr-3"></span> Career<br>Growth</span>
+          </div>
+          <div class="hero-cta-row">
+            <a class="btn hero-cta-or" href="jobs.html">Explore Jobs &rarr;</a>
+            <a class="btn alt hero-cta-wh" href="help.html">How It Works</a>
           </div>
         </div>
 
@@ -120,7 +125,7 @@
       </div>
       <div class="ld-tracks ws-grid">
         <div class="ws-card ws-cand">
-          <div class="ws-media"><img src="images/steel-hiring.jpg" alt="Steel industry candidate workspace"></div>
+          <div class="ws-media"><img src="images/ws-candidate.jpg" alt="Smiling steel industry candidate with laptop"></div>
           <div class="ws-body">
             <div class="ws-kicker"><span class="ws-ic" id="track-1"></span><span class="role-tag seeker">Candidate Account</span></div>
             <h3>Apply Easily with Complete Profile</h3>
@@ -134,7 +139,7 @@
         </div>
 
         <div class="ws-card ws-emp">
-          <div class="ws-media"><img src="images/hero-steel-plant.jpg" alt="Steel plant employer workspace"></div>
+          <div class="ws-media"><img src="images/ws-employer.jpg" alt="Steel plant manager with hard hat and tablet"></div>
           <div class="ws-body">
             <div class="ws-kicker"><span class="ws-ic" id="track-2"></span><span class="role-tag">Employer Account</span></div>
             <h3>Post with Conditions &amp; Monitor System</h3>
@@ -227,8 +232,9 @@
 
       $("#title-list").innerHTML = TITLES.map(t => `<option value="${esc(t[0])}">`).join("");
       $("#loc-list").innerHTML = [...dynCities.map(h => h.city), ...STATES.filter(s => s !== "Other City")].map(l => `<option value="${esc(l)}">`).join("");
+      const popIcons = { "MIG Welder": "flame", "Rolling Mill Operator": "gear", "Mechanical Fitter": "wrench", "CNC Operator": "sliders", "Induction Furnace Operator": "factory", "Plant Supervisor": "helmet" };
       $("#pop-tags").innerHTML = `<span>Popular Searches:</span>` + POP.map(p =>
-        `<a class="pop-chip" href="jobs.html?q=${encodeURIComponent(p)}">${esc(p)}</a>`
+        `<a class="pop-chip" href="jobs.html?q=${encodeURIComponent(p)}">${ic(popIcons[p] || "search", 13)}<span>${esc(p)}</span></a>`
       ).join("");
 
       const jobs = liveJobs();

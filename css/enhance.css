@@ -553,7 +553,7 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
 
 .ld .hero-light{
   position:relative;
-  background:#F5F7FA;
+  background:linear-gradient(120deg,#F5F8FC 0%,#FFFFFF 48%,#E8F0FA 100%);
   overflow:hidden;
   padding:2.5rem 1.5rem 2.1rem;
 }
@@ -562,8 +562,8 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
   top:0;
   right:0;
   bottom:0;
-  width:50%;
-  background:url("../images/banner-find-jobs.jpg") right center/cover no-repeat;
+  width:49%;
+  background:url("../images/hero-engineer-coil.jpg") center 20%/cover no-repeat;
   clip-path:polygon(13% 0,100% 0,100% 100%,0% 100%);
   z-index:0;
 }
@@ -571,19 +571,51 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
   content:"";
   position:absolute;
   inset:0;
-  background:linear-gradient(90deg,rgba(244,247,252,.16) 0%,rgba(16,36,58,.12) 45%,rgba(16,36,58,.42) 100%);
+  background:linear-gradient(90deg,rgba(16,36,58,.18) 0%,rgba(16,36,58,.08) 45%,rgba(16,36,58,.32) 100%);
+}
+.ld .hero-light-navy-stripe{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  width:50.5%;
+  background:linear-gradient(180deg,#10243A 0%,#183A5E 100%);
+  clip-path:polygon(11.4% 0,14.8% 0,2.2% 100%,-1.2% 100%);
+  pointer-events:none;
+  z-index:1;
 }
 .ld .hero-light-stripe{
   position:absolute;
   top:0;
   right:0;
   bottom:0;
-  width:50%;
-  background:linear-gradient(180deg,#FF7A2F 0%,#F36B21 100%);
-  clip-path:polygon(12.2% 0,13.5% 0,0.5% 100%,-0.8% 100%);
+  width:50.5%;
+  background:linear-gradient(180deg,#FF8A3D 0%,#F36B21 100%);
+  clip-path:polygon(10.6% 0,12.2% 0,-0.4% 100%,-2% 100%);
   pointer-events:none;
   z-index:1;
 }
+.ld .hero-cta-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.7rem;
+  margin:-.4rem 0 1.45rem;
+}
+.ld .hero-cta-or{
+  background:#F36B21;border-color:#F36B21;color:#fff;
+  border-radius:999px;padding:.65rem 1.4rem;font-weight:700;
+  box-shadow:0 10px 20px -10px rgba(243,107,33,.65);
+}
+.ld .hero-cta-or:hover{background:#D85A17;border-color:#D85A17;color:#fff}
+.ld .hero-cta-wh{
+  background:#fff;border:1px solid #CBD5E1;color:#10243A;
+  border-radius:999px;padding:.65rem 1.35rem;font-weight:700;
+}
+.ld .hero-cta-wh:hover{border-color:#10243A;background:#F8FAFC}
+.ld .hero-light .pop-chip{
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.ld .hero-light .pop-chip .ic{color:#F36B21}
 .ld .hero-light-in{
   position:relative;
   z-index:2;
@@ -751,7 +783,7 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
   .ld .hero-light-bg::before{
     background:linear-gradient(180deg,rgba(16,36,58,.12) 0%,rgba(16,36,58,.32) 100%);
   }
-  .ld .hero-light-stripe{display:none}
+  .ld .hero-light-stripe,.ld .hero-light-navy-stripe{display:none}
   .ld .hero-light-in{padding:1.35rem 1rem 0}
   .ld .hero-light-copy{max-width:none}
   .ld .hero-light form.float-sb{grid-template-columns:1fr}
