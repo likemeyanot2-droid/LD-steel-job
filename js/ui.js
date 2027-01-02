@@ -510,13 +510,6 @@ function renderChrome(active) {
           </div>
         </div>
 
-        <div class="ft-seo-strip">
-          <strong>Popular Hubs:</strong>
-          ${getDynamicLocations().slice(0, 12).map(h => `<a href="jobs.html?loc=${encodeURIComponent(h.city)}">${esc(h.city)} Jobs</a>`).join("")}
-          <a href="sitemap.xml">Sitemap</a>
-          <a href="llms.txt">AI Info</a>
-        </div>
-
         <div class="ft-bot">
           <p class="ft-copy">&copy; ${new Date().getFullYear()} LD Steel Jobs. All rights reserved.</p>
           <div class="ft-trust">
