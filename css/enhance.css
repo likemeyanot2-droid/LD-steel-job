@@ -1164,13 +1164,13 @@ footer.ft-pro .ft-logo .ld-brand-img{
 .ld .jc-mono b{font-size:1.35rem;font-weight:800;letter-spacing:.02em;line-height:1}
 .ld .jc-mono i{display:block;width:36px;height:4px;border-radius:999px;background:#F36B21;margin-top:.32rem;transform:rotate(-6deg)}
 .ld .jc-main{min-width:0}
-.ld .jc-pro .jc-head{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.25rem}
-.ld .jc-pro .jc-head h3{margin:0;font-size:1.12rem;line-height:1.25}
+.ld .jc-pro .jc-head{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.25rem}
+.ld .jc-pro .jc-head h3{margin:0;font-size:1.08rem;line-height:1.25}
 .ld .jc-pro .jc-head h3 a{color:#10243A;text-decoration:none}
 .ld .jc-pro .jc-head h3 a:hover{color:#F36B21}
 .ld .jc-age{
-  background:#FFF4ED;color:#D85A17;border:1px solid #FAD4BD;
-  display:inline-flex;align-items:center;gap:.22rem;font-size:.74rem;font-weight:700;padding:.14rem .55rem;border-radius:999px;
+  background:#FFF4ED;color:#D85A17;border:1px solid #FAD4BD;white-space:nowrap;flex:none;
+  display:inline-flex;align-items:center;gap:.22rem;font-size:.73rem;font-weight:700;padding:.14rem .52rem;border-radius:999px;
 }
 .ld .jc-pro .co{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;font-size:.86rem;color:#334155;margin:0 0 .22rem}
 .ld .jc-dept{color:#64748B;display:inline-flex;align-items:center;gap:.22rem}
@@ -1181,11 +1181,18 @@ footer.ft-pro .ft-logo .ld-brand-img{
 }
 .ld .jc-foot-bar span{display:inline-flex;align-items:center;gap:.24rem}
 .ld .jc-specs{
-  list-style:none;margin:0;padding:0 0 0 1.15rem;border-left:1px solid #E2E8F0;
-  display:flex;flex-direction:column;gap:.42rem;font-size:.86rem;color:#334155;
+  list-style:none;margin:0;padding:0 0 0 1.05rem;border-left:1px solid #E2E8F0;
+  display:flex;flex-direction:column;gap:.4rem;font-size:.83rem;color:#334155;
 }
-.ld .jc-specs li{display:flex;align-items:center;gap:.4rem;line-height:1.25}
-.ld .jc-specs .jc-pay strong{font-size:.98rem;color:#10243A;font-variant-numeric:tabular-nums}
+.ld .jc-specs li{display:flex;align-items:center;gap:.38rem;line-height:1.25}
+.ld .jc-specs .jc-pay strong{font-size:.92rem;color:#10243A;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Keep jobs.html filter sidebar sleek so 3-column job cards never squeeze */
+.ld .cols{grid-template-columns:248px minmax(0,1fr);gap:1.15rem}
+.ld .cols article.jc.jc-pro{grid-template-columns:72px minmax(0,1.35fr) minmax(198px,.88fr) 140px;gap:.85rem 1rem;padding:1.05rem 1.1rem}
+.ld .cols .jc-mono{width:60px;height:60px;border-radius:14px}
+.ld .cols .jc-specs{padding-left:.85rem}
+.ld .cols .jc-pay strong{font-size:.88rem}
+.ld .cols .jc-ac .btn,.ld .cols .jc-save-btn{font-size:.8rem;padding:.48rem .65rem}
 .ld .jc-ac{display:flex;flex-direction:column;gap:.45rem;align-items:stretch}
 .ld .jc-apply{
   background:#F36B21;border-color:#F36B21;color:#fff;border-radius:10px;
