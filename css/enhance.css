@@ -555,40 +555,39 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
   position:relative;
   background:#F5F7FA;
   overflow:hidden;
-  padding:2.8rem 1.25rem 2.2rem;
+  padding:2.5rem 1.5rem 2.1rem;
 }
 .ld .hero-light-bg{
   position:absolute;
   top:0;
   right:0;
   bottom:0;
-  width:52%;
+  width:50%;
   background:url("../images/banner-find-jobs.jpg") right center/cover no-repeat;
-  clip-path:polygon(14% 0,100% 0,100% 100%,0% 100%);
+  clip-path:polygon(13% 0,100% 0,100% 100%,0% 100%);
   z-index:0;
 }
 .ld .hero-light-bg::before{
   content:"";
   position:absolute;
   inset:0;
-  background:linear-gradient(90deg,rgba(244,247,252,.18) 0%,rgba(16,36,58,.12) 45%,rgba(16,36,58,.42) 100%);
+  background:linear-gradient(90deg,rgba(244,247,252,.16) 0%,rgba(16,36,58,.12) 45%,rgba(16,36,58,.42) 100%);
 }
 .ld .hero-light-stripe{
   position:absolute;
-  top:14%;
-  right:43%;
-  width:10px;
-  height:58%;
-  border-radius:999px;
+  top:0;
+  right:0;
+  bottom:0;
+  width:50%;
   background:linear-gradient(180deg,#FF7A2F 0%,#F36B21 100%);
-  transform:rotate(14deg);
-  box-shadow:0 10px 24px rgba(243,107,33,.35);
+  clip-path:polygon(12.2% 0,13.5% 0,0.5% 100%,-0.8% 100%);
+  pointer-events:none;
   z-index:1;
 }
 .ld .hero-light-in{
   position:relative;
   z-index:2;
-  max-width:1200px;
+  max-width:1240px;
   margin:0 auto;
 }
 .ld .hero-light-copy{
@@ -655,18 +654,32 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
 }
 .ld .hero-trust-item .ic{color:#F36B21;flex:none}
 .ld .hero-light form.float-sb{
-  max-width:980px;
+  max-width:1180px;
+  width:100%;
   margin:0 auto;
   background:#fff;
   border:1px solid #E2E8F0;
   border-radius:16px;
   box-shadow:0 20px 44px -18px rgba(16,36,58,.24);
-  grid-template-columns:1.35fr 1fr .85fr auto;
+  grid-template-columns:1.55fr 1.15fr .92fr auto;
+  gap:0;
+}
+.ld .hero-light form.float-sb .sb-fld{
+  min-width:0;
+  padding:.35rem 1.05rem;
+}
+.ld .hero-light form.float-sb input,
+.ld .hero-light form.float-sb select{
+  width:100%;
+  min-width:0;
+  font-size:.94rem;
 }
 .ld .hero-light form.float-sb .btn{
   background:#F36B21;
   border-color:#F36B21;
   border-radius:12px;
+  padding:0 1.65rem;
+  white-space:nowrap;
   box-shadow:0 8px 18px -6px rgba(243,107,33,.55);
 }
 .ld .hero-light form.float-sb .btn:hover{background:#D85A17;border-color:#D85A17}
@@ -688,9 +701,9 @@ body.ld{overflow-x:clip;--ld-shadow-lg:0 18px 36px -18px rgba(16,36,58,.28)}
 }
 
 .ld .stats-wrap-dark{
-  max-width:1200px;
-  margin:1.2rem auto 0;
-  padding:0 1.25rem;
+  max-width:1240px;
+  margin:1.15rem auto 0;
+  padding:0 1.5rem;
 }
 .ld .stats-card-dark{
   background:
