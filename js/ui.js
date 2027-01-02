@@ -194,31 +194,41 @@ function jobCard(j) {
   const applied = u && D.apps.some(a => a.u === u.id && a.j === j.id);
   const m = (u && u.role === "seeker") ? computeMatch(j, u) : null;
   const appCount = D.apps.filter(a => a.j === j.id).length;
+  const isV = jobVerified(j);
+  const photo = companyPhoto(j);
+  const mono = esc((j.company || "LD").slice(0, 2).toUpperCase());
 
-  return `<article class="jc">
-    ${jobLogo(j)}
-    <div style="min-width:0">
+  return `<article class="jc jc-pro">
+    <div class="jc-logo-wrap">
+      ${isV ? `<span class="jc-v-rib">${ic("check", 10)} Verified Job</span>` : ""}
+      <span class="lg jc-mono">${photo ? `<img src="${photo}" alt="${esc(j.company)}">` : `<b>${mono}</b><i aria-hidden="true"></i>`}</span>
+    </div>
+    <div class="jc-main">
       <div class="jc-head">
-        <h3 style="margin:0"><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
-        <span class="pill recent">${relDate(j.date)}</span>
+        <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
+        <span class="pill jc-age">${ic("clock", 12)} ${relDate(j.date)}</span>
         ${matchPillHtml(m)}
       </div>
       <p class="co">
-        <strong>${esc(j.company)}</strong> ${badge(j)}
-        ${j.dept ? `<span>· ${esc(j.dept)}</span>` : ""}
+        ${ic("building", 14)} <strong>${esc(j.company)}</strong> ${isV ? `<span class="tag v">${ic("check", 11)} Verified</span>` : `<span class="tag u">Unverified</span>`}
+        ${j.dept ? `<span class="jc-dept">| ${ic("gear", 13)} ${esc(j.dept)}</span>` : ""}
       </p>
-      ${jobMeta(j)}
-      ${j.desc ? `<p class="jc-desc">${esc(j.desc)}</p>` : ""}
-      <div class="jc-foot">
+      <p class="jc-loc">${ic("pin", 14)} ${esc(j.city)}${j.state ? ", " + esc(j.state) : ""}</p>
+      <div class="jc-foot jc-foot-bar">
         <span><strong>Qualification:</strong> ${esc(j.edu || "Any")}</span>
-        ${j.vac ? `<span><strong>Openings:</strong> ${j.vac}</span>` : ""}
+        ${j.vac ? `<span>${ic("brief", 13)} <strong>Openings:</strong> ${j.vac}</span>` : ""}
         ${appCount ? `<span><strong>Applied:</strong> ${appCount}</span>` : ""}
-        ${j.conditions?.reqResume ? `<span><strong>Resume:</strong> Required</span>` : ""}
+        ${j.conditions?.reqResume ? `<span>${ic("file", 13)} <strong>Resume:</strong> Required</span>` : ""}
       </div>
     </div>
-    <div class="ac">
-      <button class="ib ${sv ? "sv" : ""}" data-a="save" data-v="${esc(j.id)}" aria-label="${sv ? "Unsave" : "Save"} job" title="${sv ? "Saved" : "Save job"}">${ic("bookmark", 20)}</button>
-      <a class="btn sm ${applied ? "alt" : ""}" href="job.html?id=${encodeURIComponent(j.id)}">${applied ? ic("check", 15) + "Applied" : "View & Apply"}</a>
+    <ul class="jc-specs">
+      <li class="jc-pay">${ic("rupee", 15)} <strong>${sal(j)}</strong></li>
+      <li>${ic("brief", 14)} ${j.exp ? j.exp + "+ yrs exp" : "Fresher ok"}</li>
+      <li>${ic("clock", 14)} ${esc(j.shift || "Day Shift")} · ${esc(j.type || "Full Time")}</li>
+    </ul>
+    <div class="ac jc-ac">
+      <a class="btn sm jc-apply ${applied ? "alt" : ""}" href="job.html?id=${encodeURIComponent(j.id)}">${applied ? ic("check", 15) + " Applied" : "View &amp; Apply &rarr;"}</a>
+      <button class="jc-save-btn ${sv ? "sv" : ""}" data-a="save" data-v="${esc(j.id)}" aria-label="${sv ? "Unsave" : "Save"} job">${ic("bookmark", 15)} ${sv ? "Saved" : "Save Job"}</button>
     </div>
   </article>`;
 }

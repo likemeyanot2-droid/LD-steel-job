@@ -79,8 +79,11 @@
 
     <section class="wrap sec">
       <div class="sec-head">
-        <h2 class="accent-bar">Browse Jobs by Category</h2>
-        <a class="head-link" href="categories.html">View All Categories &rarr;</a>
+        <div>
+          <h2 class="accent-bar">Browse Jobs <span style="color:#F36B21">by Category</span></h2>
+          <p class="sec-sub">Explore opportunities across the steel industry and grow your career.</p>
+        </div>
+        <a class="head-pill" href="categories.html">View All Categories &rarr;</a>
       </div>
       <div class="home-cat-grid" id="home-cats"></div>
     </section>
@@ -100,59 +103,68 @@
       <div class="sec-head">
         <div>
           <h2 class="accent-bar">Recent Steel Industry Jobs</h2>
-          <p class="mut" style="margin:.25rem 0 0 .95rem;font-size:.92rem">Latest verified openings from induction furnaces, rolling mills, foundries, and fabrication plants.</p>
+          <p class="sec-sub">Latest verified openings from induction furnaces, rolling mills, foundries, and fabrication plants.</p>
         </div>
-        <a class="head-link" href="jobs.html">See All Jobs &rarr;</a>
+        <a class="head-pill navy" href="jobs.html">See All Jobs &rarr;</a>
       </div>
       <div class="jobs" id="home-recent"></div>
     </section>
 
     <section class="wrap sec">
       <div class="sec-head">
-        <h2 class="accent-bar">Two Clear Workspaces: Candidates &amp; Steel Employers</h2>
-        <a class="head-link" href="help.html">Full Guide &rarr;</a>
+        <div>
+          <h2 class="accent-bar">Two Clear Workspaces: Candidates &amp; Steel Employers</h2>
+          <p class="sec-sub">Choose your role and get started with ease.</p>
+        </div>
+        <a class="head-pill" href="help.html">Explore All &rarr;</a>
       </div>
-      <div class="ld-tracks">
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
-            <span class="tic" id="track-1"></span>
-            <div>
-              <span class="role-tag seeker">Candidate Account</span>
-              <h3 style="margin:.2rem 0 0">Apply Easily with Complete Profile</h3>
-            </div>
+      <div class="ld-tracks ws-grid">
+        <div class="ws-card ws-cand">
+          <div class="ws-media"><img src="images/steel-hiring.jpg" alt="Steel industry candidate workspace"></div>
+          <div class="ws-body">
+            <div class="ws-kicker"><span class="ws-ic" id="track-1"></span><span class="role-tag seeker">Candidate Account</span></div>
+            <h3>Apply Easily with Complete Profile</h3>
+            <ul class="ws-list">
+              <li>Create a Candidate account with your Name, Contact, Email, Full Address &amp; 1–2 Interested Areas.</li>
+              <li>Upload your <strong>Profile Photo</strong>, Work Tenure &amp; Resume.</li>
+              <li>Receive <strong>Smart Job Notifications</strong> matching your trade skills.</li>
+            </ul>
+            <a class="btn ws-btn" href="register.html">Create Candidate Account &rarr;</a>
           </div>
-          <ol style="padding-left:1.15rem;margin:0 0 1rem;color:#475569;font-size:.92rem;line-height:1.65">
-            <li>Create a Candidate account with your Name, Contact, Email, Full Address &amp; 1–2 Interested Areas.</li>
-            <li>Upload your <strong>Profile Photo</strong>, Work Tenure &amp; Resume, and see your live <strong>Smart Match %</strong>.</li>
-            <li>Receive <strong>Smart Job Notifications</strong> when matching steel plant roles open in your area.</li>
-          </ol>
-          <a class="btn sm" href="register.html">Create Candidate Account</a>
         </div>
 
-        <div class="card" style="border-color:#CBD5E1;background:#F8FAFC">
-          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
-            <span class="tic" id="track-2" style="background:var(--navy);color:#fff"></span>
-            <div>
-              <span class="role-tag">Employer Account</span>
-              <h3 style="margin:.2rem 0 0">Post with Conditions &amp; Monitor System</h3>
-            </div>
+        <div class="ws-card ws-emp">
+          <div class="ws-media"><img src="images/hero-steel-plant.jpg" alt="Steel plant employer workspace"></div>
+          <div class="ws-body">
+            <div class="ws-kicker"><span class="ws-ic" id="track-2"></span><span class="role-tag">Employer Account</span></div>
+            <h3>Post with Conditions &amp; Monitor System</h3>
+            <ul class="ws-list">
+              <li>Register a dedicated <strong>Employer / Plant HR</strong> account with company details.</li>
+              <li>Post jobs in any city across India — new cities &amp; areas are auto-indexed automatically.</li>
+              <li>Track every job post &amp; inspect applicants in 1 click inside the <strong>Post Monitor System</strong>.</li>
+            </ul>
+            <a class="btn navy ws-btn" href="register.html?type=employer">Create Employer Account &rarr;</a>
           </div>
-          <ol style="padding-left:1.15rem;margin:0 0 1rem;color:#475569;font-size:.92rem;line-height:1.65">
-            <li>Register a dedicated <strong>Employer / Plant HR</strong> account with company details.</li>
-            <li>Post jobs in any city across India — new cities &amp; areas are auto-indexed automatically.</li>
-            <li>Track every job post &amp; inspect applicants in 1 click inside the <strong>Post Monitor System</strong>.</li>
-          </ol>
-          <a class="btn sm navy" href="register.html?type=employer">Create Employer Account</a>
         </div>
       </div>
     </section>
 
     <section class="wrap sec">
       <div class="sec-head">
-        <h2 class="accent-bar">Active Steel Cities &amp; Hubs (All India)</h2>
-        <a class="head-link" href="locations.html">Explore All Cities &rarr;</a>
+        <div>
+          <h2 class="accent-bar">Active Steel Cities &amp; Hubs (All India)</h2>
+          <p class="sec-sub">Find opportunities in major steel cities across India.</p>
+        </div>
+        <a class="head-pill" href="locations.html">Explore All Cities &rarr;</a>
       </div>
-      <div class="chips" id="home-locs"></div>
+      <div class="hubs-wrap">
+        <div class="hubs-badge" aria-hidden="true">
+          <span class="hubs-badge-ic" id="hubs-pin-ic"></span>
+          <strong>18+</strong>
+          <small>Industrial Hubs</small>
+        </div>
+        <div class="chips hubs-chips" id="home-locs"></div>
+      </div>
     </section>
 
     <section class="wrap sec">
@@ -230,12 +242,17 @@
         <div>${ic("pin", 32)}<div><b>${dynCities.length}+</b><span>Cities Across India</span></div></div>
         <div>${ic("shield", 32)}<div><b>${pctVerified}%</b><span>Verified Plant Jobs</span></div></div>`;
 
+      const hubsPin = $("#hubs-pin-ic");
+      if (hubsPin) hubsPin.innerHTML = ic("pin", 26);
+
       const featuredCats = [1, 3, 0, 5, 4, 2, 6, 8];
       $("#home-cats").innerHTML = featuredCats.map(idx => {
         const c = CATS[idx];
-        return `<a class="hcat-card" href="jobs.html?cat=${idx}">
-          <span>${ic(c.i, 32)}</span>
+        return `<a class="hcat-card hcat-pro" href="jobs.html?cat=${idx}">
+          <span class="hcat-ic">${ic(c.i, 30)}</span>
           <b>${esc(c.n.replace(" Jobs", ""))}</b>
+          <small>Jobs</small>
+          <i class="hcat-arr" aria-hidden="true">&rarr;</i>
         </a>`;
       }).join("");
 
@@ -258,8 +275,8 @@
       document.addEventListener("ld:saved-changed", renderLists);
 
       $("#home-locs").innerHTML = dynCities.map(h =>
-        `<a class="chip" href="jobs.html?loc=${encodeURIComponent(h.city)}">${esc(h.city)}</a>`
-      ).join("") + `<a class="chip" href="jobs.html?loc=Other">Other Cities</a>`;
+        `<a class="chip hub-chip" href="jobs.html?loc=${encodeURIComponent(h.city)}">${ic("building", 14)}<span>${esc(h.city)}</span></a>`
+      ).join("") + `<a class="chip hub-chip" href="jobs.html?loc=Other">${ic("globe", 14)}<span>Other Cities</span></a>`;
 
       $("#home-search").addEventListener("submit", e => {
         e.preventDefault();
