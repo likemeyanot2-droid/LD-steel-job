@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const LD_EMBLEM = () => `<img class="ld-brand-img" src="images/ld-logo.jpg" alt="LD Steel Jobs" width="40" height="40">`;
+const LD_EMBLEM = () => `<img class="ld-brand-img" src="images/ld-logo.jpg?v=2" alt="LD Steel Jobs" width="40" height="40">`;
 const BRAND_MARK = LD_EMBLEM();
 
 const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -126,12 +126,12 @@ function applySEO({ title, description, keywords, pagePath, jsonLd }) {
   const favEl = document.head.querySelector('link[rel="icon"]');
   if (favEl) {
     favEl.type = "image/jpeg";
-    favEl.href = "images/ld-logo.jpg";
+    favEl.href = "images/ld-logo.jpg?v=2";
   } else {
     const fav = document.createElement("link");
     fav.rel = "icon";
     fav.type = "image/jpeg";
-    fav.href = "images/ld-logo.jpg";
+    fav.href = "images/ld-logo.jpg?v=2";
     document.head.append(fav);
   }
   if (pagePath && !document.head.querySelector('link[rel="canonical"]')) {
